@@ -10,9 +10,29 @@ dependencies — open `index.html` and it runs.
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | The main site: intro gate, hero, services, process, portfolio, testimonials, pricing, contact, arcade game |
-| `coming-soon.html` | Standalone holding page. Fully self-contained (inline CSS/JS, no local assets) so it can be deployed on its own |
+| `index.html` | **The front door.** A holding page, while the studio is not being advertised yet. Fully self-contained — inline CSS and JS, no local assets |
+| `home.html` | The full site: intro gate, hero, services, process, portfolio, testimonials, pricing, contact, arcade game |
 | `the-vault.html` | **The Vault** — catalogue of 584 motion effects behind a password. Visitors star favourites and email the shortlist |
+
+### Launching
+
+To put the real site back on the front door, swap the two files:
+
+```bash
+git mv index.html coming-soon.html && git mv home.html index.html
+```
+
+Then point the Vault's two back-links at `index.html` again, and drop the
+`noindex` meta from both `index.html` and `the-vault.html`.
+
+Until then `home.html` and `the-vault.html` carry `<meta name="robots"
+content="noindex, nofollow">`. That is deliberately not a `robots.txt`
+disallow: a disallowed page is never fetched, so a crawler never reads the
+noindex and the URL can still surface from an external link. Letting it be
+fetched and told not to index is what actually keeps it out of results.
+
+**Neither page is secret.** They are unlisted, not protected — anyone with the
+URL can open `home.html`. Only the Vault asks for a password.
 
 ## Running locally
 
@@ -22,7 +42,7 @@ Any static file server works, for example:
 npx serve .
 ```
 
-Opening `index.html` directly from the filesystem mostly works, but
+Opening `home.html` directly from the filesystem mostly works, but
 `the-vault.html` will not unlock — it hashes the password with the Web Crypto
 API, which browsers only expose over HTTPS or on `localhost`.
 
@@ -35,7 +55,7 @@ in the inbox by the `_subject` each one sends:
 | --- | --- | --- |
 | `CONTACT_ENDPOINT` | `js/main.js` | New enquiry from orbitstudio |
 | `REWARD_ENDPOINT` | `js/main.js` | Reward claimed on orbitstudio (6RINGS) |
-| `NOTIFY_ENDPOINT` | `coming-soon.html` | (Formspree default) |
+| `NOTIFY_ENDPOINT` | `index.html` | (Formspree default) |
 
 Emptying any of them again is a supported state, and each degrades in the way
 that suits what it promises rather than silently discarding someone's details:

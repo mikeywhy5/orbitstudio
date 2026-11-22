@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <!-- Not advertised yet: the front door is the holding page at index.html.
+       This stays reachable for anyone given the link, but is kept out of
+       search results until the site is announced. -->
 <title>The Vault &mdash; Orbit Studio</title>
 <!-- the Orbit Studio favicon, copied verbatim from orbit-digital/index.html:
      cyan ring, violet orbiting dot, inline so it still works offline -->
@@ -582,7 +586,7 @@ body.locked .gate{display:flex}
       <button type="submit" class="gate__btn">Unlock</button>
     </form>
     <p class="gate__msg" id="gateMsg" role="alert" aria-live="polite"></p>
-    <a class="gate__back" href="index.html">&#8592; Back to orbitstudio.ca</a>
+    <a class="gate__back" href="home.html">&#8592; Back to the site</a>
   </div>
 </div>
 
@@ -627,7 +631,7 @@ body.locked .gate{display:flex}
         </button>
         <button class="mobbtn" id="mobFilter" aria-pressed="false"
                 title="Show only what works on a touch screen">Mobile friendly<span class="n" id="mobCount">0</span></button>
-        <a class="backlink" href="index.html">&#8592; Back to site</a>
+        <a class="backlink" href="home.html">&#8592; Back to site</a>
         <button class="exportbtn" id="exportBtn" title="Email or copy your favorites">Export</button>
         <button class="clearbtn" id="clearBtn" title="Unstar everything">Clear favorites</button>
       </div>
