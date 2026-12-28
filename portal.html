@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="modern">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,55 +7,10 @@
 <title>Client Portal — Orbit Studio</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23c0c0c0'/%3E%3Ccircle cx='8' cy='8' r='5' fill='none' stroke='%23000080' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/site.css">
-<link rel="stylesheet" href="css/modern.css">
-<script>
-  // Modern ships in the markup; undo it before the first paint for anyone who
-  // chose Old School, so they never watch this page draw and then flip.
-  try {
-    if (localStorage.getItem("orbit.theme") === "retro")
-      document.documentElement.removeAttribute("data-theme");
-  } catch (e) {}
-</script>
-<style>
-  /* Only the portal needs these. */
-  .preview-frame {
-    width: 100%;
-    height: 460px;
-    border: 0;
-    background: #ffffff;
-    display: block;
-  }
-  .preview-wrap {
-    border: 2px solid;
-    border-color: var(--shadow) var(--light) var(--light) var(--shadow);
-    box-shadow: inset 1px 1px 0 var(--dark), inset -1px -1px 0 var(--soft);
-    background: #ffffff;
-    padding: 2px;
-    margin-bottom: 10px;
-  }
-  .meta { margin: 0 0 14px; padding: 0; list-style: none; }
-  .meta li { display: flex; gap: 8px; padding: 2px 0; }
-  .meta span { flex: none; min-width: 72px; color: var(--dim); }
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-  [hidden] { display: none !important; }
-  @media (max-width: 560px) {
-    .preview-frame { height: 320px; }
-    .actions .btn { flex: 1; text-align: center; }
-  }
-</style>
 </head>
 <body>
 
 <main class="window">
-  <div class="titlebar">
-    <span class="titlebar__text">Client Portal — Orbit Studio</span>
-    <span class="titlebar__buttons" aria-hidden="true">
-      <span class="titlebar__box">_</span>
-      <span class="titlebar__box">□</span>
-      <span class="titlebar__box">×</span>
-    </span>
-  </div>
-
   <div class="window__body">
 
     <!-- locked -->

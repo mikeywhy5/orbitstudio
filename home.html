@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="modern">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,38 +11,11 @@
 <meta name="description" content="Orbit Studio builds custom websites and designs logos and business cards. Based in the Fraser Valley, B.C.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23c0c0c0'/%3E%3Ccircle cx='8' cy='8' r='5' fill='none' stroke='%23000080' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/site.css">
-<link rel="stylesheet" href="css/modern.css">
-<script>
-  // Modern ships in the markup; undo it before the first paint for anyone who
-  // chose Old School, so they never watch this page draw and then flip.
-  try {
-    if (localStorage.getItem("orbit.theme") === "retro")
-      document.documentElement.removeAttribute("data-theme");
-  } catch (e) {}
-</script>
 </head>
 <body>
 
 <main class="window">
-  <div class="titlebar">
-    <span class="titlebar__text">Orbit Studio</span>
-    <span class="titlebar__buttons" aria-hidden="true">
-      <span class="titlebar__box">_</span>
-      <span class="titlebar__box">□</span>
-      <span class="titlebar__box">×</span>
-    </span>
-  </div>
-
   <div class="window__body">
-
-    <div class="themebar">
-      <span class="themebar__name" data-for="retro">Old School</span>
-      <button type="button" class="switch" id="theme-toggle" role="switch" aria-checked="false">
-        <span class="switch__track"><span class="switch__thumb"></span></span>
-        <span class="switch__sr">Modern style</span>
-      </button>
-      <span class="themebar__name" data-for="modern">Modern</span>
-    </div>
 
     <h1>Orbit Studio</h1>
     <p class="lede"><strong>Minimal websites with maximum character.</strong> From nostalgic throwbacks to fully custom themes, Orbit Studio keeps it simple and makes it yours.</p>

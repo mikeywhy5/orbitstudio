@@ -83,34 +83,3 @@
     });
   });
 })();
-
-/* ==========================================================================
-   Theme switch — Modern (default) <-> Old School.
-
-   The attribute lives on <html> rather than <body> so the inline script in
-   each page's <head> can undo it before anything paints. All this file does
-   is flip it and remember the choice.
-   ========================================================================== */
-(function () {
-  "use strict";
-
-  var KEY = "orbit.theme";
-  var toggle = document.getElementById("theme-toggle");
-  if (!toggle) return;
-
-  function apply(modern) {
-    if (modern) document.documentElement.setAttribute("data-theme", "modern");
-    else document.documentElement.removeAttribute("data-theme");
-    // role=switch carries the state; the label stays the thing it switches on
-    toggle.setAttribute("aria-checked", modern ? "true" : "false");
-  }
-
-  // the inline script has already settled the attribute; catch the button up
-  apply(document.documentElement.getAttribute("data-theme") === "modern");
-
-  toggle.addEventListener("click", function () {
-    var modern = toggle.getAttribute("aria-checked") !== "true";
-    apply(modern);
-    try { localStorage.setItem(KEY, modern ? "modern" : "retro"); } catch (e) {}
-  });
-})();
