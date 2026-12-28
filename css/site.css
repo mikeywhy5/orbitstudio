@@ -131,15 +131,15 @@ h1 {
   font-weight: 700;
   letter-spacing: -0.015em;
   color: var(--accent);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 8px 14px;
+  background: none;
+  border: 0;
+  padding: 6px 2px;
   cursor: pointer;
-  transition: border-color 140ms ease, background 140ms ease;
+  transition: color 140ms ease;
 }
 
-.menu__btn:hover { border-color: #cfd4dd; background: var(--bg); }
+/* nothing left to outline, so the hover lives in the colour */
+.menu__btn:hover { color: var(--accent-hover); }
 
 .menu__chev { width: 11px; height: 8px; transition: transform 140ms ease; }
 .menu__btn[aria-expanded="true"] .menu__chev { transform: rotate(180deg); }
