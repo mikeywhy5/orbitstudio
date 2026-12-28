@@ -178,6 +178,16 @@ select:focus-visible {
 .services h3 { font-size: 13px; font-weight: bold; margin-bottom: 1px; }
 .services p { color: var(--dim); margin: 0; }
 
+/* ---------- features ----------
+   Same rhythm as the services list without the numbering: these are examples,
+   not a sequence, so nothing should imply an order. */
+
+.features { margin: 0 0 16px; padding: 0; list-style: none; }
+.features li { padding: 9px 0; }
+.features li + li { border-top: 1px solid var(--shadow); box-shadow: 0 -1px 0 var(--light); }
+.features h3 { font-size: 13px; font-weight: bold; margin-bottom: 1px; }
+.features p { color: var(--dim); margin: 0; }
+
 /* ---------- buttons ---------- */
 
 .btn {

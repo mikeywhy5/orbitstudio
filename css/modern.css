@@ -132,6 +132,26 @@
 
 [data-theme="modern"] .services p { color: var(--m-muted); font-size: 15px; }
 
+/* ---------- features ---------- */
+
+[data-theme="modern"] .features { margin-bottom: 24px; }
+
+[data-theme="modern"] .features li {
+  padding: 16px 0;
+  border-top: 1px solid var(--m-line);
+  box-shadow: none;
+}
+
+[data-theme="modern"] .features li:first-child { border-top: 0; padding-top: 0; }
+
+[data-theme="modern"] .features h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+[data-theme="modern"] .features p { color: var(--m-muted); font-size: 15px; }
+
 /* ---------- buttons ---------- */
 
 [data-theme="modern"] .btn {
