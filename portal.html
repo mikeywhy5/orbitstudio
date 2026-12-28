@@ -7,6 +7,14 @@
 <title>Client Portal — Orbit Studio</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23c0c0c0'/%3E%3Ccircle cx='8' cy='8' r='5' fill='none' stroke='%23000080' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/modern.css">
+<script>
+  // set the saved theme before anything paints — see css/modern.css
+  try {
+    if (localStorage.getItem("orbit.theme") === "modern")
+      document.documentElement.setAttribute("data-theme", "modern");
+  } catch (e) {}
+</script>
 <style>
   /* Only the portal needs these. */
   .preview-frame {
