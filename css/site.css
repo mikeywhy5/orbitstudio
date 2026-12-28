@@ -432,3 +432,61 @@ a.btn:active { color: var(--on-accent); }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+.seemore { margin: 6px 0 0; font-size: 14px; font-weight: 500; }
+
+/* ---------- examples ---------- */
+
+.eg-head {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 28px 0 14px;
+}
+
+.eg { margin: 0 0 16px; padding: 0; list-style: none; }
+
+.eg--grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.eg__item { margin: 0; }
+
+.eg__item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+/* The logos are every shape there is — one square, one wide, one tall. Equal
+   boxes with the mark fitted inside keeps the rows level and the captions in
+   line, instead of four tiles of four different heights. */
+.eg--grid .eg__item img {
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  padding: 14px;
+  background: var(--surface);
+}
+
+/* A screenshot of a whole page is tall; showing the top of it is enough to
+   say what the site looks like without the card turning into a scroll. */
+.eg__item--wide img { max-height: 340px; object-fit: cover; object-position: top; }
+
+.eg__cap { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.eg__cap strong { color: var(--ink); font-weight: 600; }
+
+/* the brand lockup is a link on every page but the one it points at */
+.brand a { color: inherit; text-decoration: none; display: flex; align-items: center; gap: inherit; }
+.brand a:hover { text-decoration: none; opacity: 0.85; }
+
+@media (max-width: 560px) {
+  .eg--grid { grid-template-columns: 1fr; gap: 14px; }
+  .eg__item--wide img { max-height: 240px; }
+}

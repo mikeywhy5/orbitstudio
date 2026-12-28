@@ -14,6 +14,7 @@ repository.
 | --- | --- |
 | `index.html` | **The front door:** the holding page. A name, two words and two services on white. Self-contained — no stylesheet, script or image, and both fonts embedded, so it can sit on any domain |
 | `portal.html` | **Client portal** — a client enters their password to see their in-progress build |
+| `services.html` | What the studio builds, with examples: one site screenshot and four client logos |
 | `the-vault.html` | **The Vault** — catalogue of 584 motion effects behind a password |
 | `home.html` | The real homepage: `css/site.css` + `js/site.js`. Reached from the front door by clicking "Coming Soon" |
 | `old-site.html` | The previous dark space-themed design, kept for reference. Nothing links to it |
