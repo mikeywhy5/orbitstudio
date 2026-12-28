@@ -193,6 +193,18 @@ h1 {
 
 @keyframes orbit-spin { to { transform: rotate(360deg); } }
 
+/* With the name up in the header bar, this is the first thing the body says
+   and the only heading it has, so it carries the weight the <h1> used to. */
+.tagline {
+  margin: 0 0 10px;
+  font-size: 26px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  max-width: 20ch;
+}
+
 .lede {
   font-size: 17px;
   color: var(--muted);
@@ -404,6 +416,7 @@ a.btn:active { color: var(--on-accent); }
   .siteheader__in { padding: 12px 14px; }
   #services, #contact { scroll-margin-top: 74px; }
   h1 { font-size: 30px; }
+  .tagline { font-size: 22px; max-width: none; }
   .brand { gap: 11px; }
   .statusbar { padding: 18px 20px; }
   .statusbar p:last-child { flex: 1; }
