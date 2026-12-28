@@ -127,7 +127,7 @@ h1 {
   /* the same face, weight and colour as the wordmark it sits beside; the
      chevron is on currentColor, so it follows */
   font-family: var(--font);
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.015em;
   color: var(--accent);
@@ -141,7 +141,7 @@ h1 {
 /* nothing left to outline, so the hover lives in the colour */
 .menu__btn:hover { color: var(--accent-hover); }
 
-.menu__chev { width: 11px; height: 8px; transition: transform 140ms ease; }
+.menu__chev { width: 13px; height: 9px; transition: transform 140ms ease; }
 .menu__btn[aria-expanded="true"] .menu__chev { transform: rotate(180deg); }
 
 .menu__list {
@@ -399,6 +399,7 @@ a.btn:active { color: var(--on-accent); }
   body { padding: 0 14px 40px; }
   .window__body { padding: 26px 20px; }
   .siteheader h1 { font-size: 20px; }
+  .menu__btn { font-size: 16px; }
   .siteheader .orbit-logo { width: 28px; height: 28px; }
   .siteheader__in { padding: 12px 14px; }
   #services, #contact { scroll-margin-top: 74px; }
