@@ -155,3 +155,33 @@
 
   check();   // a reload partway down the page starts stuck
 })();
+
+/* ==========================================================================
+   Sections arriving.
+
+   The class is added here rather than written into the markup on purpose: if
+   the browser cannot observe elements, or the reader has asked for less
+   movement, nothing is ever hidden in the first place. A page that depends on
+   script to reveal itself is a page that breaks when the script does not run.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  if (!("IntersectionObserver" in window)) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  var targets = document.querySelectorAll(".window__body > section, .tagline, .lede");
+  if (!targets.length) return;
+
+  Array.prototype.forEach.call(targets, function (el) { el.classList.add("reveal"); });
+
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-in");
+      io.unobserve(entry.target);        // it only has to arrive once
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+
+  Array.prototype.forEach.call(targets, function (el) { io.observe(el); });
+})();
