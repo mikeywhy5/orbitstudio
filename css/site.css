@@ -44,7 +44,7 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   padding: 24px 16px 48px;
-  background: #ffffff;
+  background: #000000;
   font-family: var(--font);
   font-size: 13px;
   line-height: 1.5;
