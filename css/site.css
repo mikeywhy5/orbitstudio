@@ -1,0 +1,284 @@
+/* ==========================================================================
+   Orbit Studio — Windows 95.
+
+   Plain on purpose. The whole look is three greys, one navy, and the 4-tone
+   bevel the old Windows widgets were drawn with: a light edge top-left, a
+   dark edge bottom-right, and a softer pair just inside them. Nothing here
+   fades, slides, rounds or casts a shadow, because none of that existed.
+   ========================================================================== */
+
+:root {
+  --face:    #c0c0c0;  /* the grey everything is made of */
+  --light:   #ffffff;  /* top-left highlight */
+  --shadow:  #808080;  /* bottom-right shadow */
+  --dark:    #000000;  /* outer dark edge */
+  --soft:    #dfdfdf;  /* inner highlight */
+  --navy:    #000080;  /* active title bar */
+  --well:    #ffffff;  /* sunken content / input background */
+  --ink:     #000000;
+  --dim:     #404040;
+
+  --font: "MS Sans Serif", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* A raised control: button, window frame, panel. */
+.raised {
+  border: 2px solid;
+  border-color: var(--light) var(--dark) var(--dark) var(--light);
+  box-shadow: inset 1px 1px 0 var(--soft), inset -1px -1px 0 var(--shadow);
+  background: var(--face);
+}
+
+/* A sunken well: text inputs, content areas, anything recessed. */
+.sunken {
+  border: 2px solid;
+  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
+  box-shadow: inset 1px 1px 0 var(--dark), inset -1px -1px 0 var(--soft);
+  background: var(--well);
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  padding: 24px 16px 48px;
+  background: #008080;        /* the teal desktop everyone remembers */
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+/* ---------- window ---------- */
+
+.window {
+  max-width: 720px;
+  margin: 0 auto;
+  background: var(--face);
+  border: 2px solid;
+  border-color: var(--light) var(--dark) var(--dark) var(--light);
+  box-shadow: inset 1px 1px 0 var(--soft), inset -1px -1px 0 var(--shadow);
+  padding: 3px;
+}
+
+.window + .window { margin-top: 18px; }
+
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--navy);
+  color: #ffffff;
+  font-weight: bold;
+  padding: 3px 3px 3px 6px;
+  user-select: none;
+}
+
+.titlebar__text {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Decorative only — they are not controls, so they are not buttons and are
+   hidden from screen readers rather than announced as dead ends. */
+.titlebar__buttons { display: flex; gap: 2px; }
+
+.titlebar__box {
+  width: 16px;
+  height: 14px;
+  background: var(--face);
+  border: 1px solid;
+  border-color: var(--light) var(--dark) var(--dark) var(--light);
+  box-shadow: inset 1px 1px 0 var(--soft), inset -1px -1px 0 var(--shadow);
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  line-height: 1;
+  color: var(--ink);
+  font-weight: bold;
+}
+
+.window__body { padding: 16px; }
+
+/* ---------- type ---------- */
+
+h1, h2, h3 { font-family: var(--font); margin: 0; }
+
+h1 {
+  font-size: 22px;
+  letter-spacing: 0.02em;
+  margin-bottom: 2px;
+}
+
+.lede {
+  margin: 0 0 18px;
+  color: var(--dim);
+}
+
+h2 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0 0 10px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--shadow);
+  box-shadow: 0 1px 0 var(--light);
+}
+
+section + section { margin-top: 22px; }
+
+p { margin: 0 0 10px; }
+p:last-child { margin-bottom: 0; }
+
+a { color: #0000ee; }
+a:visited { color: #551a8b; }
+a:hover { color: #0000ee; }
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 1px dotted var(--ink);
+  outline-offset: 1px;
+}
+
+/* ---------- services ---------- */
+
+.services {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: svc;
+}
+
+.services li {
+  counter-increment: svc;
+  display: flex;
+  gap: 10px;
+  padding: 9px 0;
+}
+
+.services li + li { border-top: 1px solid var(--shadow); box-shadow: 0 -1px 0 var(--light); }
+
+.services li::before {
+  content: counter(svc) ".";
+  font-weight: bold;
+  flex: none;
+  min-width: 16px;
+}
+
+.services h3 { font-size: 13px; font-weight: bold; margin-bottom: 1px; }
+.services p { color: var(--dim); margin: 0; }
+
+/* ---------- buttons ---------- */
+
+.btn {
+  display: inline-block;
+  font-family: var(--font);
+  font-size: 13px;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--face);
+  border: 2px solid;
+  border-color: var(--light) var(--dark) var(--dark) var(--light);
+  box-shadow: inset 1px 1px 0 var(--soft), inset -1px -1px 0 var(--shadow);
+  padding: 5px 16px;
+  cursor: pointer;
+  min-height: 28px;
+}
+
+/* the press is the bevel inverting — the only "animation" the era had */
+.btn:active {
+  border-color: var(--dark) var(--light) var(--light) var(--dark);
+  box-shadow: inset 1px 1px 0 var(--shadow), inset -1px -1px 0 var(--soft);
+  padding: 6px 15px 4px 17px;
+}
+
+.btn[disabled] { color: var(--shadow); text-shadow: 1px 1px 0 var(--light); cursor: default; }
+.btn[disabled]:active {
+  border-color: var(--light) var(--dark) var(--dark) var(--light);
+  box-shadow: inset 1px 1px 0 var(--soft), inset -1px -1px 0 var(--shadow);
+  padding: 5px 16px;
+}
+
+/* ---------- forms ---------- */
+
+.field { margin-bottom: 10px; }
+.field label { display: block; margin-bottom: 3px; }
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  font-family: var(--font);
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--well);
+  padding: 4px 5px;
+  border: 2px solid;
+  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
+  box-shadow: inset 1px 1px 0 var(--dark), inset -1px -1px 0 var(--soft);
+}
+
+.field textarea { resize: vertical; min-height: 72px; }
+
+.field__row { display: flex; gap: 10px; }
+.field__row > * { flex: 1; min-width: 0; }
+
+.formnote { color: var(--dim); margin: 10px 0 0; }
+.formnote.is-error { color: #800000; font-weight: bold; }
+
+/* ---------- contact list ---------- */
+
+.contact { margin: 0 0 14px; padding: 0; list-style: none; }
+.contact li { display: flex; gap: 8px; padding: 2px 0; }
+.contact span { flex: none; min-width: 58px; color: var(--dim); }
+
+/* ---------- footer ---------- */
+
+.statusbar {
+  display: flex;
+  gap: 3px;
+  margin-top: 3px;
+  padding: 0;
+}
+
+.statusbar p {
+  margin: 0;
+  flex: 1;
+  padding: 3px 6px;
+  color: var(--dim);
+  border: 2px solid;
+  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
+  box-shadow: inset 1px 1px 0 var(--dark), inset -1px -1px 0 var(--soft);
+  background: var(--face);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statusbar p:last-child { flex: none; }
+
+/* ---------- phone ---------- */
+
+@media (max-width: 560px) {
+  body { padding: 12px 8px 32px; }
+  .window__body { padding: 12px; }
+  h1 { font-size: 19px; }
+  .field__row { flex-direction: column; gap: 0; }
+  .statusbar { flex-direction: column; gap: 3px; }
+  .statusbar p:last-child { flex: 1; }
+  /* a 28px button is fine with a mouse and not with a thumb */
+  .btn { min-height: 40px; padding: 10px 16px; }
+  .btn:active { padding: 11px 15px 9px 17px; }
+  /* same for the fields: 27px is a mouse-era target */
+  .field input, .field select { min-height: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
