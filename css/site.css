@@ -27,6 +27,10 @@
 
 html { -webkit-text-size-adjust: 100%; }
 
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
 body {
   margin: 0;
   padding: 48px 20px 64px;
@@ -67,11 +71,64 @@ h1 {
   margin-bottom: 12px;
 }
 
+/* ---------- menu ---------- */
+
+.menu { position: relative; display: flex; justify-content: flex-end; margin-bottom: 18px; }
+
+.menu__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.menu__btn:hover { border-color: #cfd4dd; background: var(--bg); }
+
+.menu__chev { width: 11px; height: 8px; transition: transform 140ms ease; }
+.menu__btn[aria-expanded="true"] .menu__chev { transform: rotate(180deg); }
+
+.menu__list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 10;
+  min-width: 196px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.22);
+}
+
+.menu__list a {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 6px;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.menu__list a:hover { background: var(--bg); text-decoration: none; }
+
+/* an anchor that lands flush against the top edge reads as a cut-off page */
+#services, #contact { scroll-margin-top: 24px; }
+
 /* ---------- brand lockup ----------
    Only the heading that carries the mark becomes a row; the portal's plain
    <h1> is left alone. */
 
-.brand { display: flex; align-items: center; gap: 14px; }
+.brand { display: flex; align-items: center; gap: 14px; color: var(--accent); }
 
 .orbit-logo { width: 42px; height: 42px; flex: none; }
 .orbit-logo svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -299,6 +356,8 @@ a.btn:active { color: var(--on-accent); }
   .statusbar p:last-child { flex: 1; }
   .field__row { flex-direction: column; gap: 0; }
   .btn { min-height: 44px; }           /* a thumb, not a mouse */
+  .menu__btn { min-height: 44px; }
+  .menu__list a { padding: 12px; }
   .field input, .field select { min-height: 44px; }
   .preview-frame { height: 320px; }
   .actions .btn { flex: 1; text-align: center; }

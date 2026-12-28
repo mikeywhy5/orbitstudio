@@ -17,6 +17,23 @@
 <main class="window">
   <div class="window__body">
 
+    <nav class="menu" aria-label="Site">
+      <button type="button" class="menu__btn" id="menu-btn"
+              aria-expanded="false" aria-controls="menu-list">
+        Menu
+        <svg class="menu__chev" viewBox="0 0 12 8" aria-hidden="true">
+          <path d="M1 1.5 6 6.5l5-5" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <ul class="menu__list" id="menu-list" hidden>
+        <li><a href="#services">Services</a></li>
+        <li><a href="the-vault.html">Features Vault</a></li>
+        <li><a href="portal.html">Client Portal</a></li>
+        <li><a href="#contact">Contact / About</a></li>
+      </ul>
+    </nav>
+
     <h1 class="brand">
       <span class="orbit-logo" aria-hidden="true">
         <svg viewBox="0 0 200 200" fill="currentColor" stroke="currentColor">
@@ -34,7 +51,7 @@
     </h1>
     <p class="lede">From simple one-pagers to feature-packed, interactive sites, Orbit Studio builds it all.</p>
 
-    <section>
+    <section id="services">
       <h2>Services</h2>
       <ol class="services">
         <li>
@@ -78,7 +95,7 @@
       <p><a class="btn" href="portal.html">Open Client Portal</a></p>
     </section>
 
-    <section>
+    <section id="contact">
       <h2>Contact</h2>
       <ul class="contact">
         <li><span>Email</span> <a href="mailto:mikeyounie@hotmail.com">mikeyounie@hotmail.com</a></li>

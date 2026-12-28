@@ -83,3 +83,47 @@
     });
   });
 })();
+
+/* ==========================================================================
+   Header menu.
+
+   Four entries, two of which are sections of this page and two of which are
+   other pages — so it is a list of links, not a set of tabs, and the keyboard
+   already walks it without help.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var btn = document.getElementById("menu-btn");
+  if (!btn) return;
+
+  var list = document.getElementById("menu-list");
+
+  function open(yes) {
+    btn.setAttribute("aria-expanded", yes ? "true" : "false");
+    list.hidden = !yes;
+  }
+
+  btn.addEventListener("click", function (e) {
+    e.stopPropagation();              // or the document handler shuts it again
+    open(btn.getAttribute("aria-expanded") !== "true");
+  });
+
+  /* A menu that only closes by its own button is a menu you have to fight. */
+  document.addEventListener("click", function (e) {
+    if (!list.hidden && !list.contains(e.target)) open(false);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !list.hidden) {
+      open(false);
+      btn.focus();                    // not stranded somewhere behind the panel
+    }
+  });
+
+  /* Jumping to a section on this page does not reload anything, so without
+     this the menu stays hanging open over whatever you jumped to. */
+  list.addEventListener("click", function (e) {
+    if (e.target.closest("a")) open(false);
+  });
+})();
