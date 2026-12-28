@@ -150,6 +150,11 @@
 
 [data-theme="modern"] .btn:hover { background: #3135c4; text-decoration: none; }
 [data-theme="modern"] .btn:active { transform: translateY(1px); padding: 11px 20px; box-shadow: none; }
+[data-theme="modern"] a.btn,
+[data-theme="modern"] a.btn:visited,
+[data-theme="modern"] a.btn:hover,
+[data-theme="modern"] a.btn:active { color: var(--m-accent-ink); }
+
 [data-theme="modern"] .btn[disabled] { background: var(--m-line); color: var(--m-muted); text-shadow: none; }
 
 /* ---------- forms ---------- */

@@ -202,12 +202,22 @@ select:focus-visible {
   padding: 6px 15px 4px 17px;
 }
 
+a.btn,
+a.btn:visited,
+a.btn:hover,
+a.btn:active { color: var(--ink); }
+
 .btn[disabled] { color: var(--shadow); text-shadow: 1px 1px 0 var(--light); cursor: default; }
 .btn[disabled]:active {
   border-color: var(--light) var(--dark) var(--dark) var(--light);
   box-shadow: inset 1px 1px 0 var(--soft), inset -1px -1px 0 var(--shadow);
   padding: 5px 16px;
 }
+
+/* A button stays a button in every link state. Without this the label is
+   repainted the moment the link has been followed: "a:visited" carries one
+   element more than ".btn", so it wins on specificity and the text turns the
+   visited-link colour. In Modern that is indigo on an indigo button. */
 
 /* ---------- forms ---------- */
 
