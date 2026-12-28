@@ -114,6 +114,9 @@ h1 {
   margin-bottom: 2px;
 }
 
+/* the hook carries the ink colour too, so bold is not grey-on-grey */
+.lede strong { color: var(--ink); }
+
 .lede {
   margin: 0 0 18px;
   color: var(--dim);
