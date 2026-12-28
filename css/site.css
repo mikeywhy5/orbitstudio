@@ -14,7 +14,6 @@
   --muted:   #5b6474;
   --line:    #e4e7ec;
   --accent:  #3b3fd8;
-  --accent-2: #8b5cf6;   /* the far end of the logo gradient */
   --accent-hover: #3135c4;
   --on-accent: #ffffff;
   --error:   #b42318;
@@ -76,7 +75,7 @@ h1 {
 
 .orbit-logo { width: 42px; height: 42px; flex: none; }
 .orbit-logo svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.orbit-mark { font-family: var(--font); font-weight: 700; font-size: 62px; fill: var(--ink); }
+.orbit-mark { font-family: var(--font); font-weight: 700; font-size: 62px; }
 
 /* Both groups pivot on the logo centre rather than their own bounding box —
    without this the dot swings around its own middle and wobbles off the
