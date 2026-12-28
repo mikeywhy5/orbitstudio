@@ -1,7 +1,7 @@
 # Orbit Studio
 
-Marketing site for Orbit Studio — custom websites and vlog-style video, based
-in the Fraser Valley, B.C. and serving customers worldwide.
+Marketing site for Orbit Studio — custom websites, logo and business card
+design, based in the Fraser Valley, B.C. and serving customers worldwide.
 
 Hand-written HTML, CSS and JavaScript. No framework, no build step, no
 dependencies — open `index.html` and it runs. The one generated file is the
