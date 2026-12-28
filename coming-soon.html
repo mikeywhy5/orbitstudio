@@ -1,82 +1,71 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="modern">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orbit Studio — Coming Soon</title>
-<meta name="description" content="Orbit Studio is a website and brand design studio in British Columbia, Canada. A new site is on its way.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23c0c0c0'/%3E%3Ccircle cx='8' cy='8' r='5' fill='none' stroke='%23000080' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/site.css">
-<link rel="stylesheet" href="css/modern.css">
-<script>
-  // Modern ships in the markup; undo it before the first paint for anyone who
-  // chose Old School, so they never watch this page draw and then flip.
-  try {
-    if (localStorage.getItem("orbit.theme") === "retro")
-      document.documentElement.removeAttribute("data-theme");
-  } catch (e) {}
-</script>
+<meta name="description" content="Orbit Studio — website building, logo and business card design. Coming soon.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23ffffff'/%3E%3Ccircle cx='8' cy='8' r='5' fill='none' stroke='%23111111' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+  /* Everything inline and nothing else loaded, so this file stands on its own
+     and can sit on any domain without the rest of the site behind it. */
+
+  /* Without border-box the 24px padding is added to height:100%, so the page
+     overflows by 48px, gains a scrollbar, and the block sits off centre. */
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { height: 100%; }
+
+  body {
+    min-height: 100%;
+    margin: 0;
+    padding: 24px;
+    background: #ffffff;
+    color: #111111;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                 "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    display: flex;
+    align-items: center;      /* centred in the middle, not just across */
+    justify-content: center;
+    text-align: center;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .soon {
+    margin: 0 0 26px;
+    color: #666666;
+  }
+
+  ul { margin: 0; padding: 0; list-style: none; }
+
+  /* The dash is drawn rather than typed: it reads the same, and a screen
+     reader announces a list instead of a stray hyphen before every item. */
+  li::before { content: "- "; }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 27px; }
+  }
+</style>
 </head>
 <body>
 
-<main class="window">
-  <div class="titlebar">
-    <span class="titlebar__text">Orbit Studio</span>
-    <span class="titlebar__buttons" aria-hidden="true">
-      <span class="titlebar__box">_</span>
-      <span class="titlebar__box">□</span>
-      <span class="titlebar__box">×</span>
-    </span>
-  </div>
-
-  <div class="window__body">
-
-    <div class="themebar">
-      <span class="themebar__name" data-for="retro">Old School</span>
-      <button type="button" class="switch" id="theme-toggle" role="switch" aria-checked="true">
-        <span class="switch__track"><span class="switch__thumb"></span></span>
-        <span class="switch__sr">Modern style</span>
-      </button>
-      <span class="themebar__name" data-for="modern">Modern</span>
-    </div>
-
-    <h1>Orbit Studio</h1>
-    <p class="lede"><strong>A new site is on its way.</strong> Website building, logo and business card design &mdash; minimal work with maximum character, made in British Columbia, Canada.</p>
-
-    <section>
-      <h2>Get in touch</h2>
-      <p>Not waiting? We are already taking on work. Email or call and we will get started.</p>
-      <ul class="contact">
-        <li><span>Email</span> <a href="mailto:mikeyounie@hotmail.com">mikeyounie@hotmail.com</a></li>
-        <li><span>Phone</span> <a href="tel:+16043168878">(604) 316-8878</a></li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Tell me when it is live</h2>
-      <p>Leave an address and we will send one message when the site goes up. Nothing else, ever.</p>
-
-      <form id="notify-form" novalidate
-            data-formspree
-            data-subject="Launch notification signup — orbitstudio"
-            data-sent="Thanks &mdash; we will let you know the moment it is live.">
-        <div class="field">
-          <label for="n-email">Email</label>
-          <input type="email" id="n-email" name="email" autocomplete="email" required>
-        </div>
-        <button type="submit" class="btn">Notify Me</button>
-        <p class="formnote" role="status" aria-live="polite"></p>
-      </form>
-    </section>
-
-  </div>
-
-  <div class="statusbar">
-    <p>Based in the Fraser Valley, B.C. Canada &mdash; serving customers worldwide.</p>
-    <p>&copy; <span id="year">2026</span> Orbit Studio</p>
-  </div>
+<main>
+  <h1>Orbit Studio</h1>
+  <p class="soon">Coming Soon</p>
+  <ul>
+    <li>Website building</li>
+    <li>Logo &amp; Business Card Design</li>
+  </ul>
 </main>
 
-<script src="js/site.js"></script>
 </body>
 </html>

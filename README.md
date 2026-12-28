@@ -15,7 +15,7 @@ repository.
 | `index.html` | The homepage. Windows 95 styling: `css/site.css` + `js/site.js` |
 | `portal.html` | **Client portal** — a client enters their password to see their in-progress build |
 | `the-vault.html` | **The Vault** — catalogue of 584 motion effects behind a password |
-| `coming-soon.html` | Holding page, in case the front door needs to go back to one. Same two themes as the rest |
+| `coming-soon.html` | Holding page: a name, two words and two services on white. Self-contained — no stylesheet, script or image, so it can sit on any domain |
 | `old-site.html` | The previous dark space-themed design, kept for reference. Nothing links to it |
 
 `portal.html`, `the-vault.html` and `old-site.html` carry a `noindex` meta so
@@ -113,7 +113,6 @@ from `data-subject` and `data-sent`:
 | Setting | Location | Subject line |
 | --- | --- | --- |
 | Contact form | `index.html` | New enquiry from orbitstudio |
-| Notify box | `coming-soon.html` | Launch notification signup — orbitstudio |
 | `CONTACT_ENDPOINT` | `js/main.js` (old site) | New enquiry from orbitstudio |
 | `REWARD_ENDPOINT` | `js/main.js` (old site) | Reward claimed on orbitstudio (6RINGS) |
 
