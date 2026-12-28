@@ -161,7 +161,7 @@ h1 {
   padding: 9px 12px;
   border-radius: 6px;
   font-size: 15px;
-  color: var(--ink);
+  color: var(--accent);
 }
 
 .menu__list a:hover { background: var(--bg); text-decoration: none; }
