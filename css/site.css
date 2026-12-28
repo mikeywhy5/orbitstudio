@@ -33,7 +33,7 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  padding: 48px 20px 64px;
+  padding: 0 20px 64px;
   background: var(--bg);
   font-family: var(--font);
   font-size: 16px;
@@ -72,30 +72,49 @@ h1 {
 }
 
 /* ---------- site header ----------
-   A bar of its own at the top of the card, so the brand and the menu sit on
-   one line and the card is bracketed by a header and the footer it already
-   had. The wordmark drops from display size to header size here: at 38px it
-   was a page heading, and a page heading is not what a header bar is. */
+   Invisible at rest and pinned to the top of the page as you scroll.
+
+   It had to leave the card to do that: position:sticky resolves against the
+   nearest scrolling ancestor, and .window has overflow:hidden, which makes
+   it one. Inside, the header would have pinned to a box that never scrolls
+   and so never moved at all.
+
+   It cannot stay invisible once it is over the page, though: the words
+   would scroll straight through the name. So it carries nothing at the top
+   and fades in a frosted backdrop the moment it starts covering anything. */
 
 .siteheader {
-  position: relative;   /* the menu panel hangs off the bar, not the button */
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: transparent;
+  transition: background 180ms ease, box-shadow 180ms ease;
+}
+
+.siteheader__in {
+  position: relative;   /* the menu panel measures from this */
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px 40px;
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 16px 20px;
+}
+
+.siteheader.is-stuck {
+  background: rgba(246, 247, 249, 0.82);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+@supports (backdrop-filter: blur(10px)) {
+  .siteheader.is-stuck { background: rgba(246, 247, 249, 0.7); backdrop-filter: blur(10px); }
 }
 
 .siteheader h1 { font-size: 24px; letter-spacing: -0.015em; margin: 0; }
 .siteheader .orbit-logo { width: 32px; height: 32px; }
-.siteheader .menu { margin: 0; }
-
-/* Measured from the bar rather than the button, so the panel clears the
-   bottom border instead of straddling it. */
 .siteheader .menu { position: static; }
-.siteheader .menu__list { top: calc(100% + 8px); right: 40px; }
+.siteheader .menu__list { top: calc(100% + 8px); right: 20px; }
 
 /* ---------- menu ---------- */
 
@@ -148,7 +167,8 @@ h1 {
 .menu__list a:hover { background: var(--bg); text-decoration: none; }
 
 /* an anchor that lands flush against the top edge reads as a cut-off page */
-#services, #contact { scroll-margin-top: 24px; }
+/* clear the pinned bar, not just the viewport edge */
+#services, #contact { scroll-margin-top: 88px; }
 
 /* ---------- brand lockup ----------
    Only the heading that carries the mark becomes a row; the portal's plain
@@ -373,15 +393,13 @@ a.btn:active { color: var(--on-accent); }
 /* ---------- phone ---------- */
 
 @media (max-width: 560px) {
-  body { padding: 24px 14px 40px; }
+  body { padding: 0 14px 40px; }
   .window__body { padding: 26px 20px; }
-  .siteheader { padding: 14px 20px; }
   .siteheader h1 { font-size: 20px; }
   .siteheader .orbit-logo { width: 28px; height: 28px; }
-  .siteheader .menu__list { right: 20px; }
-  .brand { gap: 10px; }
+  .siteheader__in { padding: 12px 14px; }
+  #services, #contact { scroll-margin-top: 74px; }
   h1 { font-size: 30px; }
-  .orbit-logo { width: 34px; height: 34px; }
   .brand { gap: 11px; }
   .statusbar { padding: 18px 20px; }
   .statusbar p:last-child { flex: 1; }

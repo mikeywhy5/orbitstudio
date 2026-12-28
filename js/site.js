@@ -127,3 +127,31 @@
     if (e.target.closest("a")) open(false);
   });
 })();
+
+/* ==========================================================================
+   Pinned header.
+
+   The bar is transparent until it actually covers something, then it fades in
+   a backdrop — otherwise the page would scroll straight through the name.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var header = document.getElementById("siteheader");
+  if (!header) return;
+
+  var ticking = false;
+
+  function check() {
+    header.classList.toggle("is-stuck", window.scrollY > 4);
+    ticking = false;
+  }
+
+  /* Scroll fires far faster than the screen redraws, so the work is deferred
+     to the next frame and coalesced rather than run on every event. */
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(check); }
+  }, { passive: true });
+
+  check();   // a reload partway down the page starts stuck
+})();
