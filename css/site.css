@@ -71,9 +71,35 @@ h1 {
   margin-bottom: 12px;
 }
 
+/* ---------- site header ----------
+   A bar of its own at the top of the card, so the brand and the menu sit on
+   one line and the card is bracketed by a header and the footer it already
+   had. The wordmark drops from display size to header size here: at 38px it
+   was a page heading, and a page heading is not what a header bar is. */
+
+.siteheader {
+  position: relative;   /* the menu panel hangs off the bar, not the button */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 40px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.siteheader h1 { font-size: 24px; letter-spacing: -0.015em; margin: 0; }
+.siteheader .orbit-logo { width: 32px; height: 32px; }
+.siteheader .menu { margin: 0; }
+
+/* Measured from the bar rather than the button, so the panel clears the
+   bottom border instead of straddling it. */
+.siteheader .menu { position: static; }
+.siteheader .menu__list { top: calc(100% + 8px); right: 40px; }
+
 /* ---------- menu ---------- */
 
-.menu { position: relative; display: flex; justify-content: flex-end; margin-bottom: 18px; }
+.menu { position: relative; display: flex; justify-content: flex-end; }
 
 .menu__btn {
   display: inline-flex;
@@ -349,6 +375,11 @@ a.btn:active { color: var(--on-accent); }
 @media (max-width: 560px) {
   body { padding: 24px 14px 40px; }
   .window__body { padding: 26px 20px; }
+  .siteheader { padding: 14px 20px; }
+  .siteheader h1 { font-size: 20px; }
+  .siteheader .orbit-logo { width: 28px; height: 28px; }
+  .siteheader .menu__list { right: 20px; }
+  .brand { gap: 10px; }
   h1 { font-size: 30px; }
   .orbit-logo { width: 34px; height: 34px; }
   .brand { gap: 11px; }
