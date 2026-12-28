@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="modern">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<!-- The holding page is the front door for now. This is the real homepage,
+     reachable for anyone given the link but kept out of search until it is
+     announced. Remove this when the two files swap back. -->
+<title>Orbit Studio</title>
+<meta name="description" content="Orbit Studio builds custom websites and designs logos and business cards. Based in the Fraser Valley, B.C.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23c0c0c0'/%3E%3Ccircle cx='8' cy='8' r='5' fill='none' stroke='%23000080' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/modern.css">
+<script>
+  // Modern ships in the markup; undo it before the first paint for anyone who
+  // chose Old School, so they never watch this page draw and then flip.
+  try {
+    if (localStorage.getItem("orbit.theme") === "retro")
+      document.documentElement.removeAttribute("data-theme");
+  } catch (e) {}
+</script>
+</head>
+<body>
+
+<main class="window">
+  <div class="titlebar">
+    <span class="titlebar__text">Orbit Studio</span>
+    <span class="titlebar__buttons" aria-hidden="true">
+      <span class="titlebar__box">_</span>
+      <span class="titlebar__box">□</span>
+      <span class="titlebar__box">×</span>
+    </span>
+  </div>
+
+  <div class="window__body">
+
+    <div class="themebar">
+      <span class="themebar__name" data-for="retro">Old School</span>
+      <button type="button" class="switch" id="theme-toggle" role="switch" aria-checked="false">
+        <span class="switch__track"><span class="switch__thumb"></span></span>
+        <span class="switch__sr">Modern style</span>
+      </button>
+      <span class="themebar__name" data-for="modern">Modern</span>
+    </div>
+
+    <h1>Orbit Studio</h1>
+    <p class="lede"><strong>Minimal websites with maximum character.</strong> From nostalgic throwbacks to fully custom themes, Orbit Studio keeps it simple and makes it yours.</p>
+
+    <section>
+      <h2>Services</h2>
+      <ol class="services">
+        <li>
+          <div>
+            <h3>Website Building</h3>
+            <p>Custom-coded sites, built from scratch rather than assembled from a template. Domain, hosting and launch handled for you.</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Logo &amp; Business Card Design</h3>
+            <p>A mark that works as well on a van door as it does on a phone screen, and cards to match. Supplied in print and web formats, so you own the files and are not tied to us to use them.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Features</h2>
+      <p>A few of the effects we can build into your site. There are hundreds more in the vault &mdash; ask us for the password and we&rsquo;ll send it over.</p>
+      <ul class="features">
+        <li>
+          <h3>Before / After Slider</h3>
+          <p>Drag a handle to wipe between two photos of the same job. The most persuasive thing you can put on a trade portfolio.</p>
+        </li>
+        <li>
+          <h3>Sticky Stacking Cards</h3>
+          <p>Cards pile up on one another as you scroll, walking someone through your key points without them leaving the screen.</p>
+        </li>
+        <li>
+          <h3>Magnetic Button</h3>
+          <p>The button leans toward the cursor as it gets close, then springs back. Makes a call to action feel like it wants to be clicked.</p>
+        </li>
+      </ul>
+      <p><a class="btn" href="the-vault.html">Open Features Vault</a></p>
+    </section>
+
+    <section>
+      <h2>Clients</h2>
+      <p>Already working with us? Your build is on the client portal &mdash; enter the password we gave you to see how it looks before it goes live.</p>
+      <p><a class="btn" href="portal.html">Open Client Portal</a></p>
+    </section>
+
+    <section>
+      <h2>Contact</h2>
+      <ul class="contact">
+        <li><span>Email</span> <a href="mailto:mikeyounie@hotmail.com">mikeyounie@hotmail.com</a></li>
+        <li><span>Phone</span> <a href="tel:+16043168878">(604) 316-8878</a></li>
+      </ul>
+
+      <form id="contact-form" novalidate
+              data-formspree
+              data-subject="New enquiry from orbitstudio"
+              data-sent="Thanks &mdash; that is sent. We will reply within one business day.">
+        <div class="field__row">
+          <div class="field">
+            <label for="f-name">Name</label>
+            <input type="text" id="f-name" name="name" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="f-email">Email</label>
+            <input type="email" id="f-email" name="email" autocomplete="email" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-message">What do you need?</label>
+          <textarea id="f-message" name="message" rows="4" required></textarea>
+        </div>
+        <button type="submit" class="btn" id="f-submit">Send</button>
+        <p class="formnote" id="f-note" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+  </div>
+
+  <div class="statusbar">
+    <p>Based in the Fraser Valley, B.C. Canada &mdash; serving customers worldwide.</p>
+    <p>&copy; <span id="year">2026</span> Orbit Studio</p>
+  </div>
+</main>
+
+<script src="js/site.js"></script>
+</body>
+</html>

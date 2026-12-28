@@ -12,19 +12,31 @@ repository.
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | The homepage. Windows 95 styling: `css/site.css` + `js/site.js` |
+| `index.html` | **The front door:** the holding page. A name, two words and two services on white. Self-contained — no stylesheet, script or image, and both fonts embedded, so it can sit on any domain |
 | `portal.html` | **Client portal** — a client enters their password to see their in-progress build |
 | `the-vault.html` | **The Vault** — catalogue of 584 motion effects behind a password |
-| `coming-soon.html` | Holding page: a name, two words and two services on white. Self-contained — no stylesheet, script or image, so it can sit on any domain |
+| `home.html` | The real homepage, Old School / Modern: `css/site.css` + `css/modern.css` + `js/site.js`. Not linked from the front door while the holding page is up |
 | `old-site.html` | The previous dark space-themed design, kept for reference. Nothing links to it |
 
-`portal.html`, `the-vault.html` and `old-site.html` carry a `noindex` meta so
+`home.html`, `portal.html`, `the-vault.html` and `old-site.html` carry a `noindex` meta so
 they stay out of search results. That is deliberately not a `robots.txt`
 disallow: a disallowed page is never fetched, so the crawler never reads the
 noindex and the URL can still surface from an external link.
 
 **Only the portal and the Vault ask for a password.** `old-site.html` and
 `coming-soon.html` are unlisted, not protected.
+
+### Going live
+
+To put the real homepage back on the front door, swap the two files:
+
+```bash
+git mv index.html coming-soon.html && git mv home.html index.html
+```
+
+Then point the three homepage links back at `index.html` — two in
+`the-vault.html`, one in `portal.html` — and drop the `noindex` meta from the
+new `index.html`.
 
 ## Running locally
 
@@ -112,7 +124,7 @@ from `data-subject` and `data-sent`:
 
 | Setting | Location | Subject line |
 | --- | --- | --- |
-| Contact form | `index.html` | New enquiry from orbitstudio |
+| Contact form | `home.html` | New enquiry from orbitstudio |
 | `CONTACT_ENDPOINT` | `js/main.js` (old site) | New enquiry from orbitstudio |
 | `REWARD_ENDPOINT` | `js/main.js` (old site) | Reward claimed on orbitstudio (6RINGS) |
 
