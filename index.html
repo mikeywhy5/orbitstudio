@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="modern">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,10 +9,11 @@
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/modern.css">
 <script>
-  // set the saved theme before anything paints — see css/modern.css
+  // Modern ships in the markup; undo it before the first paint for anyone who
+  // chose Old School, so they never watch this page draw and then flip.
   try {
-    if (localStorage.getItem("orbit.theme") === "modern")
-      document.documentElement.setAttribute("data-theme", "modern");
+    if (localStorage.getItem("orbit.theme") === "retro")
+      document.documentElement.removeAttribute("data-theme");
   } catch (e) {}
 </script>
 </head>
