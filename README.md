@@ -15,7 +15,7 @@ repository.
 | `index.html` | The homepage. Windows 95 styling: `css/site.css` + `js/site.js` |
 | `portal.html` | **Client portal** — a client enters their password to see their in-progress build |
 | `the-vault.html` | **The Vault** — catalogue of 584 motion effects behind a password |
-| `coming-soon.html` | Holding page, kept in case the front door needs to go back to one. Self-contained |
+| `coming-soon.html` | Holding page, in case the front door needs to go back to one. Same two themes as the rest |
 | `old-site.html` | The previous dark space-themed design, kept for reference. Nothing links to it |
 
 `portal.html`, `the-vault.html` and `old-site.html` carry a `noindex` meta so
@@ -106,14 +106,16 @@ revealed never loads its iframe — that is what keeps 584 live demos affordable
 ## Forms
 
 Every form posts to one Formspree form, `xppqjblz`, told apart in the inbox by
-the `_subject` each one sends:
+the `_subject` each one sends. Any form marked `data-formspree` is picked up by
+the shared handler in `js/site.js`, which reads its subject and confirmation
+from `data-subject` and `data-sent`:
 
 | Setting | Location | Subject line |
 | --- | --- | --- |
-| `ENDPOINT` | `js/site.js` | New enquiry from orbitstudio |
+| Contact form | `index.html` | New enquiry from orbitstudio |
+| Notify box | `coming-soon.html` | Launch notification signup — orbitstudio |
 | `CONTACT_ENDPOINT` | `js/main.js` (old site) | New enquiry from orbitstudio |
 | `REWARD_ENDPOINT` | `js/main.js` (old site) | Reward claimed on orbitstudio (6RINGS) |
-| `NOTIFY_ENDPOINT` | `coming-soon.html` | (Formspree default) |
 
 Nothing reports success it has not had. A failed send keeps the typed message
 in the form and offers the email address and phone number instead, because an
