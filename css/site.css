@@ -204,7 +204,7 @@ body {
 .menu__list a:hover { background: var(--accent-soft); text-decoration: none; }
 
 /* clear the pinned bar, not just the viewport edge */
-#services, #contact { scroll-margin-top: 92px; }
+[id] { scroll-margin-top: 92px; }
 
 /* ---------- brand lockup ---------- */
 
@@ -549,7 +549,7 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
   .siteheader h1 { font-size: 19px; }
   .siteheader .orbit-logo { width: 28px; height: 28px; }
   .siteheader .menu__list { right: 14px; }
-  #services, #contact { scroll-margin-top: 76px; }
+  [id] { scroll-margin-top: 76px; }
   .brand { gap: 10px; }
   h1 { font-size: 30px; }
   .tagline { font-size: 23px; max-width: none; }
