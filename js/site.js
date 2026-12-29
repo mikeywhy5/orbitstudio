@@ -299,87 +299,83 @@
 })();
 
 /* ==========================================================================
-   Hold to confirm.
+   Tabs with a sliding indicator.
 
-   Chosen over the magnetic button it replaced because a thumb has no hover:
-   the magnet simply did nothing on a phone, while a press-and-hold reads the
-   same on both.
+   The underline is one element whose offset and width are taken from the
+   active button, so it fits any label and survives a rename. Both go into
+   custom properties: transform and width are the only two things that
+   animate, and neither forces a layout.
 
-   The progress is written to a custom property once a frame and the fill is a
-   scaled pseudo-element, so the hold runs on the compositor rather than
-   relaying out the button sixty times a second.
+   The measuring is the fragile part. Label widths depend on the font, and
+   Inter arrives after first paint, so a width measured too early belongs to
+   the fallback face and the underline sits wrong until something moves. The
+   fonts are waited for, and the bar is re-measured on resize.
    ========================================================================== */
 (function () {
   "use strict";
 
-  var btn = document.getElementById("hld");
-  var label = document.getElementById("hld-label");
-  if (!btn || !label) return;
+  var bar = document.getElementById("tbs-bar");
+  var ink = document.getElementById("tbs-ink");
+  var panelBox = document.getElementById("tbs-panels");
+  if (!bar || !ink || !panelBox) return;
 
-  var HOLD = 1200;
-  var IDLE = "Hold to confirm";
-  var start = 0;
-  var raf = null;
-  var done = false;
+  var tabs = Array.prototype.slice.call(bar.querySelectorAll('[role="tab"]'));
+  var panels = Array.prototype.slice.call(panelBox.children);
+  if (!tabs.length) return;
 
-  function set(p) { btn.style.setProperty("--p", p); }
-
-  function frame(now) {
-    var p = Math.min((now - start) / HOLD, 1);
-    set(p);
-    if (p >= 1) { finish(); return; }
-    raf = requestAnimationFrame(frame);
+  function current() {
+    var i = tabs.findIndex(function (t) {
+      return t.getAttribute("aria-selected") === "true";
+    });
+    return i < 0 ? 0 : i;
   }
 
-  function finish() {
-    done = true;
-    cancelAnimationFrame(raf);
-    btn.classList.add("is-done");
-    label.textContent = "Confirmed";
-    setTimeout(reset, 1500);
+  function moveInk(tab) {
+    ink.style.setProperty("--x", tab.offsetLeft + "px");
+    ink.style.setProperty("--w", tab.offsetWidth + "px");
   }
 
-  function reset() {
-    done = false;
-    cancelAnimationFrame(raf);
-    btn.classList.remove("is-done");
-    set(0);
-    label.textContent = IDLE;
+  function select(i, focus) {
+    tabs.forEach(function (t, ti) {
+      var on = ti === i;
+      t.setAttribute("aria-selected", String(on));
+      /* Roving tabindex: the tab strip is one stop, and the arrows move
+         within it. Leaving every tab tabbable makes a keyboard user walk
+         through all of them to get past. */
+      t.tabIndex = on ? 0 : -1;
+    });
+    panels.forEach(function (p, pi) { p.classList.toggle("is-on", pi === i); });
+    moveInk(tabs[i]);
+    if (focus) tabs[i].focus();
   }
 
-  btn.addEventListener("pointerdown", function (e) {
-    if (done) return;
-    /* Keeps the hold alive if the finger slides off the button. It is a
-       nicety, not the mechanism, so a browser that refuses the capture must
-       not take the whole control down with it. */
-    try { btn.setPointerCapture(e.pointerId); } catch (err) {}
-    start = performance.now();
-    raf = requestAnimationFrame(frame);
+  bar.addEventListener("click", function (e) {
+    var tab = e.target.closest('[role="tab"]');
+    if (tab) select(tabs.indexOf(tab), false);
   });
 
-  /* Released early: unwind rather than fire. That is the whole promise of the
-     pattern — letting go has to be a reliable way out. */
-  function abort() {
-    if (done) return;
-    cancelAnimationFrame(raf);
-    set(0);
-  }
+  bar.addEventListener("keydown", function (e) {
+    var i = current();
+    var to = null;
 
-  ["pointerup", "pointercancel", "pointerleave"].forEach(function (type) {
-    btn.addEventListener(type, abort);
+    if (e.key === "ArrowRight") to = (i + 1) % tabs.length;
+    else if (e.key === "ArrowLeft") to = (i - 1 + tabs.length) % tabs.length;
+    else if (e.key === "Home") to = 0;
+    else if (e.key === "End") to = tabs.length - 1;
+
+    if (to !== null) { e.preventDefault(); select(to, true); }
   });
 
-  /* Keyboard users get the same deliberateness without holding a key down. */
-  btn.addEventListener("keydown", function (e) {
-    /* Holding a key auto-repeats keydown every few tens of ms. Without this
-       guard each repeat resets the clock and the fill never advances. */
-    if (e.repeat) return;
-    if ((e.key === "Enter" || e.key === " ") && !done) {
-      e.preventDefault();
-      start = performance.now();
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(frame);
-    }
-  });
-  btn.addEventListener("keyup", abort);
+  /* A width measured before the webfont lands belongs to the fallback face.
+     Waiting is what keeps the underline on the label it points at. */
+  function place() { moveInk(tabs[current()]); }
+  place();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+
+  var pending = null;
+  window.addEventListener("resize", function () {
+    cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(place);
+  }, { passive: true });
 })();
+

@@ -112,13 +112,24 @@
           <p class="baf__hint">Drag the handle, or use the arrow keys.</p>
         </li>
         <li>
-          <h3>Hold to Confirm</h3>
-          <p>The button fills while it is held and only fires at the end; let go early and it unwinds. Makes a serious action deliberate without an extra are-you-sure box &mdash; and it works the same under a thumb as under a cursor.</p>
+          <h3>Tabs with Sliding Indicator</h3>
+          <p>The underline slides and resizes to meet whichever tab is active, rather than jumping between them. It adapts to any label length, so it keeps working when you rename a tab.</p>
 
-          <div class="hld-field">
-            <button type="button" class="hld" id="hld"><span id="hld-label">Hold to confirm</span></button>
+          <div class="tbs">
+            <div class="tbs__bar" id="tbs-bar" role="tablist" aria-label="Services">
+              <button type="button" role="tab" id="tbs-t0" aria-controls="tbs-p0" aria-selected="true">Roofing</button>
+              <button type="button" role="tab" id="tbs-t1" aria-controls="tbs-p1" aria-selected="false" tabindex="-1">Siding</button>
+              <button type="button" role="tab" id="tbs-t2" aria-controls="tbs-p2" aria-selected="false" tabindex="-1">Gutters</button>
+              <span class="tbs__ink" id="tbs-ink" aria-hidden="true"></span>
+            </div>
+
+            <div class="tbs__panels" id="tbs-panels">
+              <div class="is-on" id="tbs-p0" role="tabpanel" aria-labelledby="tbs-t0">Torch-on, asphalt shingle and metal, residential and light commercial.</div>
+              <div id="tbs-p1" role="tabpanel" aria-labelledby="tbs-t1">Hardie board, vinyl and cedar, including full tear-off and re-wrap.</div>
+              <div id="tbs-p2" role="tabpanel" aria-labelledby="tbs-t2">Seamless 5in and 6in aluminium, plus leaf guard and downpipe work.</div>
+            </div>
           </div>
-          <p class="baf__hint">Press and hold. Let go early to cancel.</p>
+          <p class="baf__hint">Pick a tab, or use the arrow keys.</p>
         </li>
       </ul>
       <p><a class="btn" href="the-vault.html">Open Features Vault</a></p>
