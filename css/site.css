@@ -663,29 +663,65 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
   .baf__img { padding: 12px; }
 }
 
-/* ---------- magnetic button ----------
-   The catchment area is deliberately wider than the button: the pull has to
-   begin before the cursor arrives, or there is nothing to feel. */
+/* ---------- hold to confirm ----------
+   The fill is a scaled pseudo-element rather than an animated width, so the
+   whole hold runs on the compositor. --p is written once a frame by script
+   and read by the transform; nothing else is touched.
 
-.mag {
+   Unlike the magnet it replaced, this works the same under a thumb as under
+   a cursor — which is the point of choosing it. */
+
+.hld-field {
   display: grid;
   place-items: center;
-  padding: 40px 16px;
+  padding: 36px 16px;
   margin: 16px 0 0;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--bg);
 }
 
-/* the spring back, handed to CSS the moment the cursor leaves */
-.mag__btn { transition: transform 520ms cubic-bezier(.34, 1.56, .64, 1), background 160ms ease; }
-.mag__btn span { display: inline-block; transition: transform 520ms cubic-bezier(.34, 1.56, .64, 1); }
+.hld {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 22px;
+  cursor: pointer;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;        /* a hold must not become a scroll */
+  transition: color 200ms ease, border-color 200ms ease;
+}
 
-/* the lift would fight the magnet for the same property */
-.mag__btn:hover { transform: none; }
+.hld::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent-soft);
+  transform: scaleX(var(--p, 0));
+  transform-origin: 0 50%;
+  transition: transform 80ms linear;
+}
+
+.hld span { position: relative; z-index: 1; }
+
+.hld.is-done { color: #0f7a52; border-color: #0f7a52; }
+.hld.is-done::before { background: rgba(15, 122, 82, 0.14); }
 
 @media (max-width: 560px) {
-  .mag { padding: 28px 16px; }
+  .hld-field { padding: 26px 16px; }
+  .hld { min-height: 46px; }
+}
+
+@media (max-width: 560px) {
 }
 
 /* ---------- header actions ---------- */

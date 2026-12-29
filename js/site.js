@@ -239,40 +239,87 @@
 })();
 
 /* ==========================================================================
-   Magnetic button.
+   Hold to confirm.
 
-   The field listens, not the button: by the time the pointer is over the
-   button there is nothing left to lean toward. The label drifts a little
-   further than the button so the two separate slightly, which is what reads
-   as depth rather than as one flat thing sliding about.
+   Chosen over the magnetic button it replaced because a thumb has no hover:
+   the magnet simply did nothing on a phone, while a press-and-hold reads the
+   same on both.
+
+   The progress is written to a custom property once a frame and the fill is a
+   scaled pseudo-element, so the hold runs on the compositor rather than
+   relaying out the button sixty times a second.
    ========================================================================== */
 (function () {
   "use strict";
 
-  var field = document.getElementById("mag-field");
-  var btn = document.getElementById("mag-btn");
-  var label = document.getElementById("mag-label");
-  if (!field || !btn || !label) return;
+  var btn = document.getElementById("hld");
+  var label = document.getElementById("hld-label");
+  if (!btn || !label) return;
 
-  /* A control that chases the cursor is exactly what "reduce motion" is asking
-     us not to do, so it simply stays a button. */
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var HOLD = 1200;
+  var IDLE = "Hold to confirm";
+  var start = 0;
+  var raf = null;
+  var done = false;
 
-  var PULL = 0.32;        // above about 0.5 it stops reading as attraction
-  var LABEL_PULL = 0.14;
+  function set(p) { btn.style.setProperty("--p", p); }
 
-  field.addEventListener("pointermove", function (e) {
-    var r = btn.getBoundingClientRect();
-    var dx = e.clientX - (r.left + r.width / 2);
-    var dy = e.clientY - (r.top + r.height / 2);
-    btn.style.transition = "transform 260ms ease-out";
-    btn.style.transform = "translate(" + dx * PULL + "px," + dy * PULL + "px)";
-    label.style.transform = "translate(" + dx * LABEL_PULL + "px," + dy * LABEL_PULL + "px)";
+  function frame(now) {
+    var p = Math.min((now - start) / HOLD, 1);
+    set(p);
+    if (p >= 1) { finish(); return; }
+    raf = requestAnimationFrame(frame);
+  }
+
+  function finish() {
+    done = true;
+    cancelAnimationFrame(raf);
+    btn.classList.add("is-done");
+    label.textContent = "Confirmed";
+    setTimeout(reset, 1500);
+  }
+
+  function reset() {
+    done = false;
+    cancelAnimationFrame(raf);
+    btn.classList.remove("is-done");
+    set(0);
+    label.textContent = IDLE;
+  }
+
+  btn.addEventListener("pointerdown", function (e) {
+    if (done) return;
+    /* Keeps the hold alive if the finger slides off the button. It is a
+       nicety, not the mechanism, so a browser that refuses the capture must
+       not take the whole control down with it. */
+    try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+    start = performance.now();
+    raf = requestAnimationFrame(frame);
   });
 
-  field.addEventListener("pointerleave", function () {
-    btn.style.transition = "";      // hand the spring back to the stylesheet
-    btn.style.transform = "";
-    label.style.transform = "";
+  /* Released early: unwind rather than fire. That is the whole promise of the
+     pattern — letting go has to be a reliable way out. */
+  function abort() {
+    if (done) return;
+    cancelAnimationFrame(raf);
+    set(0);
+  }
+
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function (type) {
+    btn.addEventListener(type, abort);
   });
+
+  /* Keyboard users get the same deliberateness without holding a key down. */
+  btn.addEventListener("keydown", function (e) {
+    /* Holding a key auto-repeats keydown every few tens of ms. Without this
+       guard each repeat resets the clock and the fill never advances. */
+    if (e.repeat) return;
+    if ((e.key === "Enter" || e.key === " ") && !done) {
+      e.preventDefault();
+      start = performance.now();
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(frame);
+    }
+  });
+  btn.addEventListener("keyup", abort);
 })();
