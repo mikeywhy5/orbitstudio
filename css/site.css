@@ -570,3 +570,95 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* ---------- before / after slider ----------
+   The vault's own demo, brought onto the page so the feature shows itself
+   rather than describing itself. Both panels are the same scene: one dulled
+   and one graded, which is the comparison a trade portfolio is actually
+   making. --p is the handle position, written by script and read by the
+   clip-path, so dragging touches one custom property and nothing else. */
+
+.baf {
+  --p: 50%;
+  position: relative;
+  width: 100%;
+  height: 230px;
+  margin: 16px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  touch-action: none;          /* or the browser scrolls instead of dragging */
+  cursor: ew-resize;
+  user-select: none;
+}
+
+.baf__img {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end start;
+  padding: 16px;
+}
+
+.baf__img span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+}
+
+/* the same scene twice: flat and grey, then lit and graded */
+.baf__before {
+  background:
+    radial-gradient(120% 90% at 20% 15%, #6b7280 0%, transparent 60%),
+    linear-gradient(145deg, #4b5260, #2d323c);
+}
+.baf__before span { background: rgba(255, 255, 255, 0.14); color: #e7e9ee; }
+
+.baf__after {
+  background:
+    radial-gradient(120% 90% at 20% 15%, #ffc46b 0%, transparent 62%),
+    linear-gradient(145deg, #ff7a1a, #b02a6b);
+  clip-path: inset(0 0 0 var(--p));     /* only the right of the handle shows */
+}
+/* The after panel is clipped from the left, so a label in the bottom-left
+   corner is inside the hidden part until the handle is almost at the edge.
+   It belongs on the side that is actually showing. */
+.baf__after { place-items: end end; }
+.baf__after span { background: rgba(0, 0, 0, 0.22); color: #fff6ec; }
+
+.baf__handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--p);
+  width: 2px;
+  background: #fff;
+  transform: translateX(-1px);
+  box-shadow: 0 0 0 1px rgba(13, 18, 34, 0.12);
+}
+
+.baf__handle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(13, 18, 34, 0.35);
+}
+
+.baf:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.baf__hint { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+
+@media (max-width: 560px) {
+  .baf { height: 180px; }
+  .baf__img { padding: 12px; }
+}

@@ -185,3 +185,55 @@
 
   Array.prototype.forEach.call(targets, function (el) { io.observe(el); });
 })();
+
+/* ==========================================================================
+   Before / after slider.
+
+   Ported from the vault so the feature demonstrates itself on the page that
+   names it. Pointer events cover mouse, pen and touch in one path, and
+   setPointerCapture keeps the drag alive when the cursor leaves the element —
+   without it the wipe sticks the moment you overshoot the edge.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var baf = document.getElementById("baf");
+  if (!baf) return;
+
+  var dragging = false;
+
+  function setTo(pct) {
+    pct = Math.min(100, Math.max(0, pct));
+    baf.style.setProperty("--p", pct + "%");
+    baf.setAttribute("aria-valuenow", Math.round(pct));
+  }
+
+  function setFromX(clientX) {
+    var r = baf.getBoundingClientRect();
+    setTo(((clientX - r.left) / r.width) * 100);
+  }
+
+  baf.addEventListener("pointerdown", function (e) {
+    dragging = true;
+    baf.setPointerCapture(e.pointerId);
+    setFromX(e.clientX);
+  });
+
+  baf.addEventListener("pointermove", function (e) {
+    if (dragging) setFromX(e.clientX);
+  });
+
+  /* pointercancel matters on touch: a gesture the browser takes over never
+     fires pointerup, and the slider would stay stuck to the finger. */
+  ["pointerup", "pointercancel"].forEach(function (type) {
+    baf.addEventListener(type, function () { dragging = false; });
+  });
+
+  baf.addEventListener("keydown", function (e) {
+    var now = Number(baf.getAttribute("aria-valuenow"));
+    if (e.key === "ArrowLeft") { e.preventDefault(); setTo(now - 4); }
+    if (e.key === "ArrowRight") { e.preventDefault(); setTo(now + 4); }
+    if (e.key === "Home") { e.preventDefault(); setTo(0); }
+    if (e.key === "End") { e.preventDefault(); setTo(100); }
+  });
+})();
