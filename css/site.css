@@ -662,3 +662,86 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
   .baf { height: 180px; }
   .baf__img { padding: 12px; }
 }
+
+/* ---------- sticky stacking cards ----------
+   The pile needs a scroller of its own. The page cannot be it: every card
+   would park against the pinned header instead of against the one before it,
+   and the stack would never form. So the demo brings its own box, and sticky
+   resolves against that. */
+
+.stk {
+  height: 290px;
+  margin: 16px 0 0;
+  padding: 0 16px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.stk:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.stk__gap {
+  height: 70px;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stk__card {
+  position: sticky;
+  top: calc(14px + var(--i) * 13px);   /* each card parks a little lower */
+  height: 118px;
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  color: #fff;
+  box-shadow: 0 -8px 26px rgba(13, 18, 34, 0.18);
+}
+
+/* The runway is an element rather than padding on the scroller. Padding sits
+   outside the content box, and the content box is what a sticky card is
+   confined to — so with padding the stack came unstuck at the end of the
+   scroll and all four slid off together. A real child extends the box, and
+   they stay parked right to the bottom. */
+.stk__runway { height: 180px; }
+
+.stk__card h4 { margin: 0 0 4px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.stk__card p { margin: 0; font-size: 13px; opacity: 0.82; }
+
+/* a ramp rather than four unrelated colours, so the pile reads as one set */
+.stk__card:nth-child(2) { background: #2f33b8; }
+.stk__card:nth-child(3) { background: #4c3fd0; }
+.stk__card:nth-child(4) { background: #6b46c1; }
+.stk__card:nth-child(5) { background: #8b5cf6; }
+
+/* ---------- magnetic button ----------
+   The catchment area is deliberately wider than the button: the pull has to
+   begin before the cursor arrives, or there is nothing to feel. */
+
+.mag {
+  display: grid;
+  place-items: center;
+  padding: 40px 16px;
+  margin: 16px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+/* the spring back, handed to CSS the moment the cursor leaves */
+.mag__btn { transition: transform 520ms cubic-bezier(.34, 1.56, .64, 1), background 160ms ease; }
+.mag__btn span { display: inline-block; transition: transform 520ms cubic-bezier(.34, 1.56, .64, 1); }
+
+/* the lift would fight the magnet for the same property */
+.mag__btn:hover { transform: none; }
+
+@media (max-width: 560px) {
+  .stk { height: 240px; padding-bottom: 150px; }
+  .stk__card { height: 104px; }
+  .mag { padding: 28px 16px; }
+}

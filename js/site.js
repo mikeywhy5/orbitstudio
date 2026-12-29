@@ -237,3 +237,42 @@
     if (e.key === "End") { e.preventDefault(); setTo(100); }
   });
 })();
+
+/* ==========================================================================
+   Magnetic button.
+
+   The field listens, not the button: by the time the pointer is over the
+   button there is nothing left to lean toward. The label drifts a little
+   further than the button so the two separate slightly, which is what reads
+   as depth rather than as one flat thing sliding about.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var field = document.getElementById("mag-field");
+  var btn = document.getElementById("mag-btn");
+  var label = document.getElementById("mag-label");
+  if (!field || !btn || !label) return;
+
+  /* A control that chases the cursor is exactly what "reduce motion" is asking
+     us not to do, so it simply stays a button. */
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  var PULL = 0.32;        // above about 0.5 it stops reading as attraction
+  var LABEL_PULL = 0.14;
+
+  field.addEventListener("pointermove", function (e) {
+    var r = btn.getBoundingClientRect();
+    var dx = e.clientX - (r.left + r.width / 2);
+    var dy = e.clientY - (r.top + r.height / 2);
+    btn.style.transition = "transform 260ms ease-out";
+    btn.style.transform = "translate(" + dx * PULL + "px," + dy * PULL + "px)";
+    label.style.transform = "translate(" + dx * LABEL_PULL + "px," + dy * LABEL_PULL + "px)";
+  });
+
+  field.addEventListener("pointerleave", function () {
+    btn.style.transition = "";      // hand the spring back to the stylesheet
+    btn.style.transform = "";
+    label.style.transform = "";
+  });
+})();

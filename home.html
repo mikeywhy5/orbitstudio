@@ -96,10 +96,25 @@
         <li>
           <h3>Sticky Stacking Cards</h3>
           <p>Cards pile up on one another as you scroll, walking someone through your key points without them leaving the screen.</p>
+
+          <div class="stk" tabindex="0" aria-label="Scrollable demonstration of stacking cards">
+            <div class="stk__gap">Scroll inside</div>
+            <article class="stk__card" style="--i:0"><h4>Discover</h4><p>Sticks first, stays put.</p></article>
+            <article class="stk__card" style="--i:1"><h4>Design</h4><p>Parks just below it.</p></article>
+            <article class="stk__card" style="--i:2"><h4>Build</h4><p>And so on down the stack.</p></article>
+            <article class="stk__card" style="--i:3"><h4>Launch</h4><p>Last card lands on top.</p></article>
+            <div class="stk__runway" aria-hidden="true"></div>
+          </div>
+          <p class="baf__hint">Scroll inside the panel to stack them.</p>
         </li>
         <li>
           <h3>Magnetic Button</h3>
           <p>The button leans toward the cursor as it gets close, then springs back. Makes a call to action feel like it wants to be clicked.</p>
+
+          <div class="mag" id="mag-field">
+            <a class="btn mag__btn" id="mag-btn" href="#contact"><span id="mag-label">Get in touch</span></a>
+          </div>
+          <p class="baf__hint">Move the cursor near it.</p>
         </li>
       </ul>
       <p><a class="btn" href="the-vault.html">Open Features Vault</a></p>
