@@ -24,38 +24,25 @@
 
       <nav class="menu" aria-label="Site">
         <button type="button" class="menu__btn" id="menu-btn"
-                aria-expanded="false" aria-controls="menu-drawer">
+                aria-expanded="false" aria-controls="menu-list">
           Menu
           <svg class="menu__chev" viewBox="0 0 12 8" aria-hidden="true">
             <path d="M1 1.5 6 6.5l5-5" fill="none" stroke="currentColor"
                   stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
+
+        <ul class="menu__list" id="menu-list" hidden>
+          <li><a href="home.html">Home</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="the-vault.html">Features Vault</a></li>
+          <li><a href="portal.html">Client Portal</a></li>
+          <li><a href="#contact">Contact / About</a></li>
+        </ul>
       </nav>
     </div>
   </div>
 </header>
-
-<div class="drawer" id="menu-drawer" hidden>
-  <div class="drawer__scrim" data-drawer-close></div>
-
-  <aside class="drawer__panel" role="dialog" aria-modal="true" aria-label="Site menu">
-    <button type="button" class="drawer__close" data-drawer-close aria-label="Close menu">
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor"
-              stroke-width="1.8" stroke-linecap="round"/>
-      </svg>
-    </button>
-
-    <ul class="drawer__list">
-      <li><a href="home.html">Home</a></li>
-      <li><a href="services.html">Services</a></li>
-      <li><a href="the-vault.html">Features Vault</a></li>
-      <li><a href="portal.html">Client Portal</a></li>
-      <li><a href="#contact">Contact / About</a></li>
-    </ul>
-  </aside>
-</div>
 
 <main class="window">
   <div class="window__body">
