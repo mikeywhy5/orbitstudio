@@ -435,6 +435,19 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
 
 .eg--grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 
+/* One client's whole identity set, kept on a row of its own so three pieces
+   of the same job do not read as three different clients in the grid below. */
+.eg--trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+.eg__lead { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+
+/* Each client set is a lead line and its own row. These two rules are what
+   keep the sets apart: without them a two-up set butts straight against the
+   next one and the groups blur into a single run of tiles. */
+.eg + .eg__lead { margin-top: 30px; }
+.eg + .eg { margin-top: 30px; }
+.eg__lead strong { color: var(--ink); font-weight: 600; }
+
 .eg__item { margin: 0; }
 
 .eg__item img {
@@ -453,7 +466,8 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
 /* The logos are every shape there is — one square, one wide, one tall. Equal
    boxes with the mark fitted inside keeps the rows level and the captions in
    line, instead of four tiles of four different heights. */
-.eg--grid .eg__item img {
+.eg--grid .eg__item img,
+.eg--trio .eg__item img {
   aspect-ratio: 4 / 3;
   object-fit: contain;
   padding: 16px;
@@ -521,7 +535,7 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
   .btn { min-height: 46px; }           /* a thumb, not a mouse */
   .field input, .field select { min-height: 46px; }
   .services li { padding: 16px; }
-  .eg--grid { grid-template-columns: 1fr; gap: 14px; }
+  .eg--grid, .eg--trio { grid-template-columns: 1fr; gap: 14px; }
   .eg__item--wide img { max-height: 240px; }
   .preview-frame { height: 320px; }
   .actions .btn { flex: 1; text-align: center; }
