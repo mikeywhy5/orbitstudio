@@ -114,7 +114,6 @@ body{
           background-clip:text;
   color:transparent;
 }
-.brand-sep{width:1px;height:19px;background:var(--rule-2)}
 .toolname{
   font-family:var(--display);font-weight:500;font-size:19px;letter-spacing:.01em;
   color:var(--chalk-2);
@@ -127,7 +126,6 @@ body{
   font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;
   color:var(--chalk-3);margin-right:auto;
 }
-.tagline-sub{color:var(--chalk-3)}
 .tagline b{color:var(--chalk-2);font-weight:400}
 
 /* Six controls plus a search field outgrow a mid-width masthead, so let the
@@ -610,12 +608,10 @@ body.locked .gate{display:flex}
           </svg>
         </span>
         <span class="wordmark">Orbit</span>
-        <span class="brand-sep" aria-hidden="true"></span>
-        <span class="toolname">The Vault</span>
+        <span class="toolname">Features Vault</span>
       </h1>
       <span class="tagline">
-        <span class="tagline-main">This catalogue was created by Orbit Studio</span>
-        <span class="tagline-sub"><b id="total">0</b> effects &middot; star the ones you like</span>
+        <span class="tagline-main">We curate the features. You choose your favourites.</span>
       </span>
       <div class="tools">
         <button class="pickbtn" id="pickFilter" aria-pressed="false">
@@ -13852,7 +13848,6 @@ function build(){
     });
   });
 
-  document.getElementById('total').textContent = EFFECTS.length;
   document.getElementById('mobCount').textContent =
     cards.filter(function(c){ return c.mobile === 'yes'; }).length;
   refreshPickCount();
