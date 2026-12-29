@@ -441,6 +441,23 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
 .statusbar p { margin: 0; flex: 1; font-size: 13px; color: var(--muted); }
 .statusbar p:last-child { flex: none; }
 
+/* A globe beside the word, drawn at the size and weight of the text itself:
+   one em tall, currentColor so it takes the footer grey, and a non-scaling
+   stroke so the line lands at a true 1.2px instead of being scaled down by
+   the viewBox and ending up finer than the letter stems beside it. */
+.globe {
+  width: 1em;
+  height: 1em;
+  margin-left: 0.45em;
+  vertical-align: -0.14em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2px;
+}
+
+/* vector-effect is not inherited, so it goes on the shapes themselves */
+.globe > * { vector-effect: non-scaling-stroke; }
+
 /* ---------- examples ---------- */
 
 .eg-head {
