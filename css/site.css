@@ -687,3 +687,23 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
 @media (max-width: 560px) {
   .mag { padding: 28px 16px; }
 }
+
+/* ---------- header actions ---------- */
+
+.siteheader__actions { display: flex; align-items: center; gap: 14px; }
+
+/* A header-sized button. The page-level .btn is built for a line of its own
+   and is too heavy beside a 23px wordmark. */
+.btn--sm {
+  font-size: 14px;
+  padding: 9px 16px;
+  border-radius: 9px;
+  box-shadow: 0 1px 2px rgba(13, 18, 34, 0.10), 0 6px 14px -8px var(--accent);
+}
+
+@media (max-width: 640px) {
+  /* Brand, button and menu will not share 375px without crowding — and the
+     menu already carries Client Portal, so nothing is lost by dropping it
+     here rather than squeezing all three. */
+  .siteheader__actions .btn--sm { display: none; }
+}
