@@ -13365,24 +13365,6 @@ pairing({
    .wfa-hero, .wfa-block, .wfa-footer, .wfa-hi (accent highlight),
    .wfa-tag (the pointing label chip). */
 
-/* ===================== CHEAT SHEET — LINGO GLOSSARIES =====================
-   Reusable definition-list template (.gls-*) instead of the anatomy
-   wireframe: an eyebrow topic label, then term/definition pairs. Copy still
-   copies the underlying markup, so a starred card doubles as a ready-made
-   reference block for an internal wiki or client onboarding doc. */
-
-function gloss(o){
-  fx({
-    id:o.id, cat:'guide', title:o.title, static:true,
-    desc:o.desc, meta:o.meta, tags:o.tags,
-    code:
-`<span class="chtnote-eyebrow">${o.eyebrow}</span>
-<dl class="chtnote-dl">
-  ${o.rows.map(r => `<div class="chtnote-row"><div class="chtnote-t"><b>${r.t}</b>${r.full ? '<span>' + r.full + '</span>' : ''}</div><p class="chtnote-d">${r.d}</p></div>`).join('\n  ')}
-</dl>`
-  });
-}
-
 /* EFFECTS_END */
 
 /* ============================================================
