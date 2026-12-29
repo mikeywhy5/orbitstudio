@@ -154,18 +154,6 @@ body{
 .pickbtn .star{font-size:13px;line-height:1}
 .pickbtn .n{font-variant-numeric:tabular-nums}
 
-/* Orbit's own curated shortlist — violet, so it reads as "ours" next to the
-   visitor's cyan Favorites rather than as a second copy of the same control */
-.studiobtn{
-  display:flex;align-items:center;gap:7px;background:var(--slab);border:1px solid var(--rule);
-  color:var(--chalk-2);font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;
-  text-transform:uppercase;padding:8px 12px;border-radius:var(--r-sm);cursor:pointer;
-}
-.studiobtn:hover{border-color:var(--rule-2);color:var(--chalk)}
-.studiobtn[aria-pressed="true"]{background:var(--signal-2);border-color:var(--signal-2);color:#fff}
-.studiobtn .star{font-size:12px;line-height:1;color:var(--signal-2)}
-.studiobtn[aria-pressed="true"] .star{color:#fff}
-.studiobtn .n{font-variant-numeric:tabular-nums;opacity:.75}
 
 .exportbtn,.mobbtn,.clearbtn{
   background:var(--slab);border:1px solid var(--rule);color:var(--chalk-2);
@@ -546,7 +534,7 @@ body.locked .gate{display:flex}
 
   /* Same for the toolbar: these were 32px tall, which is a miss waiting to
      happen next to a filter that changes what you are looking at. */
-  .pickbtn,.studiobtn,.mobbtn,.exportbtn,.clearbtn,.backlink{min-height:44px}
+  .pickbtn,.mobbtn,.exportbtn,.clearbtn,.backlink{min-height:44px}
 
   /* Three buttons across a 320px dialog forces "Email my list" onto two lines
      and leaves each one barely a thumb wide. Stack them, most-used first. */
@@ -623,10 +611,6 @@ body.locked .gate{display:flex}
       <div class="tools">
         <button class="pickbtn" id="pickFilter" aria-pressed="false">
           <span class="star">&#9733;</span><span>Favorites</span><span class="n" id="pickCount">0</span>
-        </button>
-        <button class="studiobtn" id="studioFilter" aria-pressed="false"
-                title="Show only Orbit Studio's own picks">
-          <span class="star">&#9679;</span><span>Studio Favorites</span><span class="n" id="studioCount">0</span>
         </button>
         <button class="mobbtn" id="mobFilter" aria-pressed="false"
                 title="Show only what works on a touch screen">Mobile friendly<span class="n" id="mobCount">0</span></button>
@@ -13466,23 +13450,8 @@ const toastEl= document.getElementById('toast');
 
 // `only` is null or 'yes' (touch-friendly). Kept as a value rather than a
 // boolean so another suitability filter can be added without reworking apply().
-let state = { cat:'all', q:'', onlyPicked:false, only:null, onlyStudio:false, limit:25 };
+let state = { cat:'all', q:'', onlyPicked:false, only:null, limit:25 };
 
-/* Orbit Studio's own curated shortlist — the specimens picked to carry a
-   client demo, spanning every category. Separate from the visitor's starred
-   Favorites: this list is fixed content, not something a user builds. */
-const STUDIO_PICKS = new Set([
-  'sticky-stack','curtain-wipe','fade-rise','bar-chart-fill','timeline-progress',
-  'magnetic-btn','tilt-card','spotlight-card','gooey-merge','card-lift',
-  'modal-pop','drawer','circle-wipe','accordion','slide-carousel',
-  'glitch-text','shimmer-text','handwriting-draw','marquee',
-  'holo-card','css-cube','ring-carousel','coverflow',
-  'aurora-mesh','glassmorphism','starfield','gradient-border-beam',
-  'toggle-switch','stepper-progress','btn-loading',
-  'before-after','holy-grail','bento-grid','card-swipe',
-  'pal-orbit','scheme-wheel','contrast-checker',
-  'font-grotesk-inter','type-scale'
-]);
 const cards = [];
 const railCounts = {};
 let toastTimer;
@@ -13877,7 +13846,6 @@ function build(){
   document.getElementById('total').textContent = EFFECTS.length;
   document.getElementById('mobCount').textContent =
     cards.filter(function(c){ return c.mobile === 'yes'; }).length;
-  document.getElementById('studioCount').textContent = STUDIO_PICKS.size;
   refreshPickCount();
   apply();
 }
@@ -13933,7 +13901,6 @@ function apply(){
   // reads as the filter being broken.
   function passesRest(c){
     return (!state.onlyPicked || picks.has(c.e.id)) &&
-           (!state.onlyStudio || STUDIO_PICKS.has(c.e.id)) &&
            (!state.only || c.mobile === state.only) &&
            (!q || c.hay.indexOf(q) > -1);
   }
@@ -14012,14 +13979,6 @@ mobBtn.addEventListener('click', function(){
   apply();
 });
 
-const studioBtn = document.getElementById('studioFilter');
-
-studioBtn.addEventListener('click', function(){
-  state.onlyStudio = !state.onlyStudio;
-  studioBtn.setAttribute('aria-pressed', state.onlyStudio);
-  resetPage();
-  apply();
-});
 
 /* ---- export ---------------------------------------------------------------
    Asks for a business name first, so the pasted list is headed and ready to
