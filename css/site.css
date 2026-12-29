@@ -794,3 +794,25 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
   .drawer__panel { width: min(300px, 88vw); padding: 18px; }
   .drawer__list a { padding: 15px 12px; font-size: 18px; }
 }
+
+/* ---------- portal: back to homepage ----------
+   .btn is already inline-flex and centred, so the arrow needs only a gap to
+   sit beside the label rather than any layout of its own. */
+
+.gate-back { margin: 24px 0 0; text-align: right; }
+
+.gate-back .btn { gap: 9px; }
+
+.gate-back .btn svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  transition: transform 160ms ease;
+}
+
+/* The arrow points the way out, so it leads on hover. */
+.gate-back .btn:hover svg { transform: translateX(-3px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .gate-back .btn svg { transition: none; }
+}
