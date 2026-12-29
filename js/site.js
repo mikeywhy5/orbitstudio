@@ -85,46 +85,106 @@
 })();
 
 /* ==========================================================================
-   Header menu.
+   Slide-out drawer.
 
-   Four entries, two of which are sections of this page and two of which are
-   other pages — so it is a list of links, not a set of tabs, and the keyboard
-   already walks it without help.
+   A panel that covers the page is a dialog, not a list, so it is treated as
+   one: focus moves into it, Tab is kept inside it while it is open, Escape
+   shuts it, and focus returns to the button that opened it. Without the trap
+   a keyboard user tabs straight out of the panel and starts operating a page
+   they cannot see behind the scrim.
    ========================================================================== */
 (function () {
   "use strict";
 
   var btn = document.getElementById("menu-btn");
-  if (!btn) return;
+  var drawer = document.getElementById("menu-drawer");
+  if (!btn || !drawer) return;
 
-  var list = document.getElementById("menu-list");
+  var panel = drawer.querySelector(".drawer__panel");
+  var SLIDE = 300;                   // keep in step with the transition
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var closeTimer = null;
+  var open = false;
 
-  function open(yes) {
-    btn.setAttribute("aria-expanded", yes ? "true" : "false");
-    list.hidden = !yes;
+  function focusables() {
+    return panel.querySelectorAll('a[href], button:not([disabled])');
   }
 
-  btn.addEventListener("click", function (e) {
-    e.stopPropagation();              // or the document handler shuts it again
-    open(btn.getAttribute("aria-expanded") !== "true");
-  });
+  /* Hiding the body's overflow removes the scrollbar, and the page jumps
+     sideways by its width unless that width is handed back as padding. */
+  function lockScroll(on) {
+    if (on) {
+      var gap = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.overflow = "hidden";
+      if (gap > 0) document.body.style.paddingRight = gap + "px";
+    } else {
+      document.body.style.overflow = "";
+      document.body.style.paddingRight = "";
+    }
+  }
 
-  /* A menu that only closes by its own button is a menu you have to fight. */
-  document.addEventListener("click", function (e) {
-    if (!list.hidden && !list.contains(e.target)) open(false);
+  function show() {
+    if (open) return;
+    open = true;
+    clearTimeout(closeTimer);
+
+    drawer.hidden = false;
+    void drawer.offsetWidth;        // let the shut state paint before sliding
+    drawer.classList.add("is-open");
+
+    btn.setAttribute("aria-expanded", "true");
+    lockScroll(true);
+
+    var first = focusables()[0];
+    if (first) first.focus();
+  }
+
+  function hide(returnFocus) {
+    if (!open) return;
+    open = false;
+
+    drawer.classList.remove("is-open");
+    btn.setAttribute("aria-expanded", "false");
+    lockScroll(false);
+
+    /* A timer rather than transitionend: with motion turned down there is no
+       transition, so the event would never arrive and the panel would stay in
+       the document for ever. */
+    closeTimer = setTimeout(function () {
+      drawer.hidden = true;
+    }, still.matches ? 0 : SLIDE);
+
+    if (returnFocus) btn.focus();
+  }
+
+  btn.addEventListener("click", function () { open ? hide(true) : show(); });
+
+  /* The scrim and the close button both carry the attribute, and a link that
+     has been followed should not leave the panel standing over the page. */
+  drawer.addEventListener("click", function (e) {
+    if (e.target.closest("[data-drawer-close]")) { hide(true); return; }
+    if (e.target.closest(".drawer__list a")) hide(false);
   });
 
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !list.hidden) {
-      open(false);
-      btn.focus();                    // not stranded somewhere behind the panel
-    }
-  });
+    if (!open) return;
 
-  /* Jumping to a section on this page does not reload anything, so without
-     this the menu stays hanging open over whatever you jumped to. */
-  list.addEventListener("click", function (e) {
-    if (e.target.closest("a")) open(false);
+    if (e.key === "Escape") { e.preventDefault(); hide(true); return; }
+
+    if (e.key === "Tab") {
+      var items = focusables();
+      if (!items.length) return;
+      var first = items[0];
+      var last = items[items.length - 1];
+
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
   });
 })();
 

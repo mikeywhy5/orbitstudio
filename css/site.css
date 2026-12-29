@@ -137,73 +137,7 @@ body {
 .siteheader h1 { font-size: 23px; letter-spacing: -0.01em; margin: 0; }
 .siteheader .orbit-logo { width: 32px; height: 32px; }
 .siteheader .menu { position: static; }
-.siteheader .menu__list { top: calc(100% + 8px); right: 20px; }
-
-/* ---------- menu ---------- */
-
-.menu { position: relative; display: flex; justify-content: flex-end; }
-
-.menu__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  /* the same face, weight and colour as the wordmark it sits beside; the
-     chevron is on currentColor, so it follows */
-  font-family: var(--display);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--accent);
-  background: none;
-  border: 0;
-  padding: 6px 2px;
-  cursor: pointer;
-  transition: color 140ms ease;
-}
-
-/* nothing left to outline, so the hover lives in the colour */
-.menu__btn:hover { color: var(--accent-hover); }
-
-.menu__chev { width: 13px; height: 9px; transition: transform 200ms cubic-bezier(.2,.8,.2,1); }
-.menu__btn[aria-expanded="true"] .menu__chev { transform: rotate(180deg); }
-
-.menu__list {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 10;
-  min-width: 204px;
-  margin: 0;
-  padding: 7px;
-  list-style: none;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: var(--lift-hi);
-  transform-origin: top right;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .menu__list:not([hidden]) { animation: menu-in 160ms cubic-bezier(.2,.8,.2,1) both; }
-  @keyframes menu-in {
-    from { opacity: 0; transform: translateY(-6px) scale(0.98); }
-    to   { opacity: 1; transform: none; }
-  }
-}
-
-.menu__list a {
-  display: block;
-  padding: 10px 12px;
-  border-radius: 9px;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--accent);
-  transition: background 120ms ease;
-}
-
-.menu__list a:hover { background: var(--accent-soft); text-decoration: none; }
-
-/* clear the pinned bar, not just the viewport edge */
+.siteheader /* clear the pinned bar, not just the viewport edge */
 [id] { scroll-margin-top: 92px; }
 
 /* ---------- brand lockup ---------- */
@@ -548,13 +482,11 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
   .siteheader__in { padding: 12px 14px; }
   .siteheader h1 { font-size: 19px; }
   .siteheader .orbit-logo { width: 28px; height: 28px; }
-  .siteheader .menu__list { right: 14px; }
   [id] { scroll-margin-top: 76px; }
   .brand { gap: 10px; }
   h1 { font-size: 30px; }
   .tagline { font-size: 23px; max-width: none; }
   .menu__btn { font-size: 15px; min-height: 44px; }
-  .menu__list a { padding: 12px; }
   .statusbar { padding: 18px 20px; }
   .statusbar p:last-child { flex: 1; }
   .field__row { flex-direction: column; gap: 0; }
@@ -742,4 +674,87 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
      menu already carries Client Portal, so nothing is lost by dropping it
      here rather than squeezing all three. */
   .siteheader__actions .btn--sm { display: none; }
+}
+
+/* ---------- slide-out drawer ----------
+   It sits outside the header, because a panel covering the full height of
+   the window has no business being laid out inside a sticky bar sized to its
+   own contents.
+
+   [hidden] keeps it out of the document entirely when shut — out of the tab
+   order, out of the accessibility tree, and not painting a fixed layer over
+   the page. The open class is added a frame later so there is something to
+   transition from. */
+
+.drawer { position: fixed; inset: 0; z-index: 50; }
+
+.drawer__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(13, 18, 34, 0.45);
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.drawer__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: min(330px, 84vw);
+  padding: 22px;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  box-shadow: -18px 0 46px -22px rgba(13, 18, 34, 0.4);
+  transform: translateX(100%);
+  transition: transform 300ms cubic-bezier(.2, .8, .2, 1);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.drawer.is-open .drawer__scrim { opacity: 1; }
+.drawer.is-open .drawer__panel { transform: none; }
+
+.drawer__close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0 0 14px auto;     /* sits at the top right of the panel */
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: color 140ms ease, background 140ms ease;
+}
+
+.drawer__close svg { width: 16px; height: 16px; }
+.drawer__close:hover { color: var(--ink); background: var(--bg); }
+
+.drawer__list { margin: 0; padding: 0; list-style: none; }
+
+.drawer__list a {
+  display: block;
+  padding: 14px 12px;
+  border-radius: 10px;
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--accent);
+  transition: background 140ms ease;
+}
+
+.drawer__list a:hover { background: var(--accent-soft); text-decoration: none; }
+
+/* The panel slides; with movement turned down it simply appears. */
+@media (prefers-reduced-motion: reduce) {
+  .drawer__panel, .drawer__scrim { transition: none; }
+}
+
+@media (max-width: 560px) {
+  .drawer__panel { width: min(300px, 88vw); padding: 18px; }
+  .drawer__list a { padding: 15px 12px; font-size: 18px; }
 }
