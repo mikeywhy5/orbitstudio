@@ -23,26 +23,32 @@
    #10141f) reaches just 3.87:1, so those are lifted to clear 4.5:1. Surfaces,
    accents, gradient, radii and easings are brand-exact. */
 :root{
-  --ink:#05070D;        /* Orbit --bg */
-  --slab:#10141F;       /* Orbit --surface */
-  --slab-2:#161B29;     /* Orbit --surface-2 */
-  --stage:#02040A;      /* a shade under --bg so stages read as recessed */
-  --rule:rgba(255,255,255,.09);        /* Orbit --border */
-  --rule-2:rgba(255,255,255,.20);      /* Orbit --border-strong */
-  --chalk:#EEF1F8;      /* Orbit --text-primary, 15.9:1 on surface */
-  --chalk-2:#AEB6CA;    /* lifted from #9aa3ba  →  9.1:1 */
-  --chalk-3:#8A93AB;    /* lifted from #6b7386  →  6.0:1 (was 3.9:1) */
-  --signal:#22D3EE;     /* Orbit --cyan */
-  --signal-2:#8B5CF6;   /* Orbit --violet */
-  --grad:linear-gradient(135deg,#22D3EE,#8B5CF6);   /* Orbit --gradient */
-  --signal-soft:rgba(34,211,238,.14);
-  --signal-dim:rgba(34,211,238,.35);
-  --on-signal:#05070D;
-  --veil:rgba(5,7,13,.88);
-  --chip:#1B2131;
-  --shadow:0 1px 2px rgba(0,0,0,.4);
-  /* the deep-space wash from the Orbit intro, flattened for a working page */
-  --wash:radial-gradient(ellipse 1100px 620px at 50% -10%, #0F1830 0%, transparent 64%);
+  /* Values match the homepage (css/site.css). The names date from the
+     original dark site and now read inverted — --ink is the page ground and
+     --chalk the text on it — so go by the comments, not the words. */
+  --ink:#F4F5F8;        /* Orbit --bg,        the page ground */
+  --slab:#FFFFFF;       /* Orbit --surface,   card faces */
+  --slab-2:#ECEEF4;     /* Orbit --bg-deep */
+  /* The one thing that stays dark. All 351 demos were authored against this
+     ground and light them from it; the code panel sits on it too. */
+  --stage:#05070D;
+  --rule:#E6E9F0;       /* Orbit --line */
+  --rule-2:#D3D8E4;     /* a step stronger, for controls */
+  --chalk:#0D1222;      /* Orbit --ink,       16.6:1 on white */
+  --chalk-2:#5B6474;    /* Orbit --muted,      6.3:1 */
+  --chalk-3:#767F91;    /* lightest text still clearing AA at 4.6:1 */
+  --signal:#3B3FD8;     /* Orbit --accent */
+  --signal-2:#3135C4;   /* Orbit --accent-hover */
+  --grad:linear-gradient(135deg,#3B3FD8,#6D5AE6);
+  --signal-soft:rgba(59,63,216,.08);   /* Orbit --accent-soft */
+  --signal-dim:rgba(59,63,216,.35);
+  --on-signal:#FFFFFF;  /* Orbit --on-accent */
+  --veil:rgba(255,255,255,.82);        /* the masthead, frosted */
+  --chip:#EEF0F5;       /* Orbit --line-soft */
+  --shadow:0 1px 2px rgba(13,18,34,.05);
+  /* the homepage's own ground: a light above the page, not a field behind it */
+  --wash:radial-gradient(900px 420px at 50% -120px, rgba(59,63,216,.10), transparent 70%),
+         linear-gradient(#F4F5F8,#ECEEF4);
 
   --r:16px;             /* Orbit --radius-md */
   --r-sm:10px;          /* Orbit --radius-sm */
@@ -163,9 +169,9 @@ body{
 .exportbtn:hover,.mobbtn:hover{border-color:var(--rule-2);color:var(--chalk)}
 /* always present, at the end of the toolbar next to Export — tinted on
    hover so it still reads as the destructive one of the group */
-.clearbtn:hover{border-color:#D2566B;color:#D2566B}
+.clearbtn:hover{border-color:#B42318;color:#B42318}
 /* the active state matches the card badge color, so button and card agree */
-.mobbtn[aria-pressed="true"]{background:#2FBF8F;border-color:#2FBF8F;color:#05070D}
+.mobbtn[aria-pressed="true"]{background:#0F7A52;border-color:#0F7A52;color:#fff}
 .mobbtn .n{margin-left:7px;font-variant-numeric:tabular-nums;opacity:.75}
 
 /* ---------- filter rail ---------- */
@@ -249,7 +255,7 @@ body.locked .gate{display:flex}
 .spec:hover{
   border-color:var(--rule-2);
   transform:translateY(-3px);
-  box-shadow:0 14px 34px rgba(0,0,0,.38);
+  box-shadow:0 1px 2px rgba(13,18,34,.04), 0 14px 38px -16px rgba(13,18,34,.16);
 }
 @media (prefers-reduced-motion:reduce){ .spec{transition:none} .spec:hover{transform:none} }
 /* gradient border: a flat fill painted over the padding box, with the gradient
@@ -344,9 +350,10 @@ body.locked .gate{display:flex}
   font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
   border:1px solid;border-radius:4px;padding:2px 6px;cursor:help;
 }
-.mob.yes{color:#2FBF8F;border-color:rgba(47,191,143,.45);background:rgba(47,191,143,.09)}
-.mob.tap{color:#C9911A;border-color:rgba(201,145,26,.45);background:rgba(201,145,26,.09)}
-.mob.no {color:#D2566B;border-color:rgba(210,86,107,.45);background:rgba(210,86,107,.09)}
+/* darkened for a white card — the dark-theme versions sat at about 2.3:1 here */
+.mob.yes{color:#0F7A52;border-color:rgba(15,122,82,.35);background:rgba(15,122,82,.07)}
+.mob.tap{color:#8A6410;border-color:rgba(138,100,16,.35);background:rgba(138,100,16,.07)}
+.mob.no {color:#B42318;border-color:rgba(180,35,24,.35);background:rgba(180,35,24,.07)}
 /* Sized to be hit confidently mid-conversation, not hunted for. */
 .star-btn{
   display:grid;place-items:center;width:34px;height:34px;margin:-6px -6px -6px 0;
@@ -454,9 +461,9 @@ body.locked .gate{display:flex}
   border:1px solid var(--rule-2);border-radius:var(--r);
   background:var(--slab);color:var(--chalk);
   padding:22px;width:min(320px,88vw);
-  box-shadow:0 24px 60px rgba(0,0,0,.6);
+  box-shadow:0 1px 2px rgba(13,18,34,.05), 0 22px 48px -18px rgba(13,18,34,.22);
 }
-.expdlg::backdrop{background:rgba(5,7,13,.7);backdrop-filter:blur(3px)}
+.expdlg::backdrop{background:rgba(13,18,34,.45);backdrop-filter:blur(3px)}
 
 .expdlg h3{
   margin:0 0 4px;font-family:var(--display);font-weight:700;font-size:20px;
@@ -472,7 +479,9 @@ body.locked .gate{display:flex}
 }
 .expdlg label span{color:var(--chalk-3);text-transform:none;letter-spacing:0;font-size:10.5px}
 .expdlg input{
-  width:100%;background:var(--stage);border:1px solid var(--rule-2);color:var(--chalk);
+  /* not --stage: that is the demo ground and is still dark, which left this
+     field dark with dark text on it */
+  width:100%;background:var(--slab);border:1px solid var(--rule-2);color:var(--chalk);
   border-radius:var(--r-sm);padding:11px 12px;outline:none;
   font-family:var(--body);font-size:14px;
 }
@@ -497,7 +506,7 @@ body.locked .gate{display:flex}
 .clrdlg-warn{
   margin:0;font-family:var(--body);font-size:12.5px;line-height:1.5;color:var(--chalk-2);
 }
-.clrdlg-go{background:#D2566B;border:0;color:#05070D}
+.clrdlg-go{background:#B42318;border:0;color:#fff}
 .clrdlg-go:hover{filter:brightness(1.08)}
 
 /* ---------- toast ---------- */
