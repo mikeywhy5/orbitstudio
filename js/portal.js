@@ -75,6 +75,121 @@
     return null;
   }
 
+  function el(id) { return document.getElementById(id); }
+
+  /* Show a block only when there is something to put in it, so a client with
+     no build sheet gets the preview alone rather than a column of empty
+     headings. */
+  function block(id, has) { el(id).hidden = !has; return has; }
+
+  function text(id, value) {
+    el(id).textContent = value || "";
+    return !!value;
+  }
+
+  /* ------------------------------------------------------------------
+     The build sheet: what the site is made of, above the preview of it.
+     ------------------------------------------------------------------ */
+  function sheet(entry) {
+    var any = false;
+
+    el("sheet-overview").hidden = !text("sheet-overview", entry.overview);
+    any = any || !!entry.overview;
+
+    if (block("cell-logo", !!entry.logo)) {
+      var logo = el("sheet-logo");
+      logo.src = entry.logo;
+      logo.alt = entry.client + " logo";
+      any = true;
+    }
+
+    if (block("cell-favicon", !!entry.favicon)) {
+      var fav = el("sheet-favicon");
+      fav.src = entry.favicon;
+      fav.alt = entry.client + " favicon";
+      el("sheet-favicon-note").hidden = !text("sheet-favicon-note", entry.faviconNote);
+      any = true;
+    }
+
+    var hero = entry.hero || {};
+    if (block("cell-hero", !!(hero.title || hero.phrase))) {
+      el("sheet-hero-title").hidden = !text("sheet-hero-title", hero.title);
+      el("sheet-hero-phrase").hidden = !text("sheet-hero-phrase", hero.phrase);
+      any = true;
+    }
+
+    var colors = entry.colors || [];
+    if (block("cell-colors", colors.length > 0)) {
+      var list = el("sheet-colors");
+      list.textContent = "";
+      colors.forEach(function (c) {
+        var li = document.createElement("li");
+        li.className = "swatch";
+
+        var chip = document.createElement("span");
+        chip.className = "swatch__chip";
+        /* Set as a property, never interpolated into markup: these values
+           come out of the decrypted blob, and a stray quote in one would
+           otherwise be writing CSS. */
+        chip.style.background = c.hex || "transparent";
+
+        var name = document.createElement("b");
+        name.textContent = c.name || "";
+
+        var hex = document.createElement("code");
+        hex.textContent = (c.hex || "").toUpperCase();
+
+        var use = document.createElement("span");
+        use.className = "swatch__use";
+        use.textContent = c.use || "";
+
+        li.appendChild(chip);
+        li.appendChild(name);
+        li.appendChild(hex);
+        li.appendChild(use);
+        list.appendChild(li);
+      });
+      any = true;
+    }
+
+    var assets = entry.assets || [];
+    if (block("cell-assets", assets.length > 0)) {
+      var ul = el("sheet-assets");
+      ul.textContent = "";
+      assets.forEach(function (a) {
+        var li = document.createElement("li");
+
+        if (a.file) {
+          var thumb = document.createElement("span");
+          thumb.className = "sheet__thumb";
+          var img = document.createElement("img");
+          img.src = a.file;
+          img.alt = "";
+          img.loading = "lazy";
+          thumb.appendChild(img);
+          li.appendChild(thumb);
+        }
+
+        var body = document.createElement("div");
+        var b = document.createElement("b");
+        b.textContent = a.name || a.file || "";
+        body.appendChild(b);
+
+        if (a.note) {
+          var p = document.createElement("p");
+          p.textContent = a.note;
+          body.appendChild(p);
+        }
+
+        li.appendChild(body);
+        ul.appendChild(li);
+      });
+      any = true;
+    }
+
+    el("build-sheet").hidden = !any;
+  }
+
   function show(entry) {
     document.getElementById("build-client").textContent = entry.client;
 
@@ -91,7 +206,16 @@
     document.getElementById("build-updated").textContent = entry.updated || "";
     updatedRow.hidden = !entry.updated;
 
-    frame.src = entry.url;
+    sheet(entry);
+
+    /* A pane that is blank because the host forbids framing looks like a
+       broken build. Say which it is. */
+    var framed = entry.framed !== false;
+    el("preview-blocked").hidden = framed;
+    document.querySelector(".preview-wrap").hidden = !framed;
+    el("build-reload").hidden = !framed;
+    if (framed) frame.src = entry.url;
+    else frame.removeAttribute("src");
 
     gate.hidden = true;
     build.hidden = false;
@@ -162,7 +286,8 @@
   document.getElementById("build-lock").addEventListener("click", lock);
 
   document.getElementById("build-reload").addEventListener("click", function () {
-    var src = frame.src;
+    var src = frame.getAttribute("src");
+    if (!src) return;
     frame.removeAttribute("src");
     // cache-bust so a rebuilt page is actually re-fetched, not re-shown
     frame.src = src + (src.indexOf("?") > -1 ? "&" : "?") + "r=" + Date.now();

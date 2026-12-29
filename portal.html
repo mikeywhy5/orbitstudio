@@ -55,11 +55,57 @@
         <li id="build-updated-row"><span>Updated</span> <span id="build-updated" style="color:var(--ink);min-width:0"></span></li>
       </ul>
 
+      <!-- The build sheet. Every block hides itself when its field is empty,
+           so a client with no sheet still gets the plain preview. -->
+      <section class="sheet" id="build-sheet" hidden>
+        <h2 class="sheet__head">The build</h2>
+        <p class="sheet__overview" id="sheet-overview" hidden></p>
+
+        <div class="sheet__row">
+          <div class="sheet__block" id="cell-logo" hidden>
+            <h3>Logo</h3>
+            <div class="sheet__logo"><img id="sheet-logo" alt="" loading="lazy"></div>
+          </div>
+
+          <div class="sheet__block" id="cell-favicon" hidden>
+            <h3>Favicon</h3>
+            <div class="sheet__fav">
+              <span class="sheet__favtab"><img id="sheet-favicon" alt="" loading="lazy"></span>
+              <p class="sheet__favnote" id="sheet-favicon-note"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet__block" id="cell-hero" hidden>
+          <h3>Hero section</h3>
+          <p class="sheet__herotitle" id="sheet-hero-title"></p>
+          <p class="sheet__herophrase" id="sheet-hero-phrase"></p>
+        </div>
+
+        <div class="sheet__block" id="cell-colors" hidden>
+          <h3>Colour scheme</h3>
+          <ul class="swatches" id="sheet-colors"></ul>
+        </div>
+
+        <div class="sheet__block" id="cell-assets" hidden>
+          <h3>Files and images</h3>
+          <ul class="sheet__assets" id="sheet-assets"></ul>
+        </div>
+      </section>
+
+      <h2 class="sheet__head">Preview</h2>
+
       <div class="actions">
         <a class="btn" id="build-open" href="#" target="_blank" rel="noopener noreferrer">Open in New Tab</a>
         <button type="button" class="btn" id="build-reload">Reload Preview</button>
         <button type="button" class="btn" id="build-lock">Lock</button>
       </div>
+
+      <p class="preview-blocked" id="preview-blocked" hidden>
+        Your site&rsquo;s host will not allow it to be shown inside another page,
+        so it cannot be embedded here. Use <strong>Open in New Tab</strong> above to
+        see it &mdash; everything else on this page is your build either way.
+      </p>
 
       <div class="preview-wrap">
         <iframe class="preview-frame" id="build-frame" title="Your website build, in progress"
