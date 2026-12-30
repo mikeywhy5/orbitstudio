@@ -1008,40 +1008,53 @@ h2.sheet__head + .actions { margin-top: 0; }
    bottom margin is zero. */
 .formnote + .sheet__head { margin-top: 30px; }
 
-/* ---------- client portal: the upload field ---------- */
+/* ---------- client portal: the change board ----------
+   Posted requests, newest first, so a client can see what they have already
+   asked for rather than wondering whether it sent. */
 
-.field input[type="file"] {
-  width: 100%;
-  padding: 11px 12px;
-  font-family: var(--font);
-  font-size: 14px;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px dashed var(--line);
-  border-radius: 10px;
-  cursor: pointer;
-}
+.board { margin: 22px 0 26px; }
 
-.field input[type="file"]:hover { border-color: var(--accent); }
-.field input[type="file"]:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
-
-/* The browser's own button inside the control. */
-.field input[type="file"]::file-selector-button {
-  margin-right: 12px;
-  padding: 7px 14px;
-  font-family: var(--font);
+.board__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 12px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--on-accent);
-  background: var(--accent);
-  border: 0;
-  border-radius: 8px;
-  cursor: pointer;
+  color: var(--ink);
 }
 
-.field input[type="file"]::file-selector-button:hover { background: var(--accent-hover); }
+/* Says where the list is kept, because it is kept in one browser and a
+   client opening the portal on their phone will find it empty. */
+.board__where { font-weight: 400; font-size: 12px; color: var(--muted); }
 
-.fieldhint { margin: 7px 0 0; font-size: 13px; color: var(--muted); }
+.board__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+
+.board__list li {
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+}
+
+.board__when {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+/* Typed by a client, so it wraps and breaks wherever it has to rather than
+   stretching the card. */
+.board__text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 
 /* ---------- a disclosure row ----------
    Closed by default: the palette is reference, wanted occasionally, and six

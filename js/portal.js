@@ -368,10 +368,6 @@
     currentClient = entry.client;
     renderBoard(entry.client);
 
-    var uproject = el("u-project");
-    if (uproject) uproject.value = entry.client;
-    var files = document.getElementById("files-form");
-    if (files) files.dataset.subject = "Files — " + entry.client;
 
     /* The address the finished site will answer on, which is not the
        address of the preview. Shown as plain text rather than a link: it
