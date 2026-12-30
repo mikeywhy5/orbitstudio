@@ -93,9 +93,6 @@
   function sheet(entry) {
     var any = false;
 
-    el("sheet-overview").hidden = !text("sheet-overview", entry.overview);
-    any = any || !!entry.overview;
-
     if (block("cell-logo", !!entry.logo)) {
       var logo = el("sheet-logo");
       logo.src = entry.logo;

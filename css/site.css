@@ -881,7 +881,6 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
 
 h2.sheet__head + .actions { margin-top: 0; }
 
-.sheet__overview { margin: 0 0 22px; color: var(--muted); }
 
 .sheet__block { margin: 0 0 22px; }
 
