@@ -761,28 +761,6 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
   .siteheader--portal .siteheader__actions .btn--sm { display: inline-flex; }
 }
 
-/* ---------- portal: back to homepage ----------
-   .btn is already inline-flex and centred, so the arrow needs only a gap to
-   sit beside the label rather than any layout of its own. */
-
-.gate-back { margin: 24px 0 0; text-align: left; }
-
-.gate-back .btn { gap: 9px; }
-
-.gate-back .btn svg {
-  width: 15px;
-  height: 15px;
-  flex: none;
-  transition: transform 160ms ease;
-}
-
-/* The arrow points the way out, so it leads on hover. */
-.gate-back .btn:hover svg { transform: translateX(-3px); }
-
-@media (prefers-reduced-motion: reduce) {
-  .gate-back .btn svg { transition: none; }
-}
-
 /* ---------- client portal: the build sheet ----------
    What the site is made of, above the preview of it. Every block hides
    itself when its field is empty, so a client without a sheet sees the
