@@ -457,58 +457,95 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent);
-  margin: 30px 0 16px;
+  margin: 34px 0 16px;
 }
 
-.eg { margin: 0 0 16px; padding: 0; list-style: none; }
+/* ---------- a site, shown whole ---------- */
 
-.eg--grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.shot { margin: 0 0 16px; }
 
-/* One client's whole identity set, kept on a row of its own so three pieces
-   of the same job do not read as three different clients in the grid below. */
-.eg--trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.shot a { display: block; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
 
-.eg__lead { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
-
-/* Each client set is a lead line and its own row. These two rules are what
-   keep the sets apart: without them a two-up set butts straight against the
-   next one and the groups blur into a single run of tiles. */
-.eg + .eg__lead { margin-top: 30px; }
-.eg + .eg { margin-top: 30px; }
-.eg__lead strong { color: var(--ink); font-weight: 600; }
-
-.eg__item { margin: 0; }
-
-.eg__item img {
+/* The top of a page says what it looks like; the rest is scrolling anyone
+   can do on the site itself. */
+.shot img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 340px;
+  object-fit: cover;
+  object-position: top;
+  transition: transform 260ms cubic-bezier(.2, .8, .2, 1);
+}
+
+.shot a:hover img { transform: scale(1.015); }
+
+.shot figcaption { margin: 12px 2px 0; font-size: 14px; color: var(--muted); }
+.shot figcaption strong { color: var(--ink); font-weight: 600; }
+
+/* ---------- the brand work ----------
+   Six pieces, three across, each naming the client it belongs to. One grid
+   rather than a row per client: three rows of different widths, each with a
+   paragraph of its own above it, read as three false starts. */
+
+.work {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work li { margin: 0; }
+
+.work__tile {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: var(--bg);
-  transition: transform 220ms cubic-bezier(.2,.8,.2,1), box-shadow 220ms ease;
-}
-
-.eg__item a { display: block; }
-.eg__item a:hover img { transform: translateY(-3px); box-shadow: var(--lift-hi); }
-
-/* The logos are every shape there is — one square, one wide, one tall. Equal
-   boxes with the mark fitted inside keeps the rows level and the captions in
-   line, instead of four tiles of four different heights. */
-.eg--grid .eg__item img,
-.eg--trio .eg__item img {
-  aspect-ratio: 4 / 3;
-  object-fit: contain;
-  padding: 16px;
   background: var(--surface);
+  cursor: zoom-in;
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
 }
 
-/* A screenshot of a whole page is tall; showing the top of it is enough to
-   say what the site looks like without the card turning into a scroll. */
-.eg__item--wide img { max-height: 340px; object-fit: cover; object-position: top; }
+.work__tile:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: var(--lift);
+}
 
-.eg__cap { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
-.eg__cap strong { color: var(--ink); font-weight: 600; }
+.work__tile img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; }
+
+/* A mark drawn on nothing needs room around it, or it reads as cramped. */
+.work__tile--mark { padding: 24px; }
+
+/* A proof carries its own ground, so it goes edge to edge. */
+.work__tile--shot { padding: 0; background: var(--bg); }
+.work__tile--shot img { width: 100%; height: 100%; object-fit: contain; }
+
+/* Artwork drawn on black: a white tile around it reads as a mistake. */
+.work__tile--dark { padding: 0; background: #0A0A0C; border-color: #26282E; }
+.work__tile--dark img { width: 100%; height: 100%; object-fit: contain; }
+
+.work__who { margin: 11px 2px 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.work__what { margin: 1px 2px 0; font-size: 13px; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .shot img, .work__tile { transition: none; }
+  .shot a:hover img { transform: none; }
+  .work__tile:hover { transform: none; }
+}
+
+@media (max-width: 760px) {
+  .work { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+}
+
+@media (max-width: 420px) {
+  .work { grid-template-columns: 1fr; }
+  .work__tile--mark { padding: 28px; }
+}
 
 /* ---------- client portal ---------- */
 
@@ -566,8 +603,7 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
   .btn { min-height: 46px; }           /* a thumb, not a mouse */
   .field input, .field select { min-height: 46px; }
   .services li { padding: 16px; }
-  .eg--grid, .eg--trio { grid-template-columns: 1fr; gap: 14px; }
-  .eg__item--wide img { max-height: 240px; }
+  .shot img { height: 240px; }
   .preview-frame { height: 320px; }
   .actions .btn { flex: 1; text-align: center; }
 }
