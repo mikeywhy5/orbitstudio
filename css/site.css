@@ -989,3 +989,7 @@ h2.sheet__head + .actions { margin-top: 0; }
   .portalbar { gap: 12px; margin-bottom: 22px; padding-bottom: 14px; }
   .portalbar__title { font-size: 20px; }
 }
+
+/* An address that is stated rather than offered: no href, so it must not
+   look like something to click. */
+.meta a.is-plain { color: var(--ink); text-decoration: none; cursor: default; }

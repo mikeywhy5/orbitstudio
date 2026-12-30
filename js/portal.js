@@ -208,9 +208,26 @@
     var changes = document.getElementById("changes-form");
     if (changes) changes.dataset.subject = "Change request — " + entry.client;
 
+    /* The address the finished site will answer on, which is not the
+       address of the preview. Shown as plain text rather than a link: it
+       would otherwise read "www.theirdomain.ca" and open the preview, or
+       open the old site from inside the portal for the new one. The
+       preview stays one click away on Open in New Tab.
+
+       Without a website field it falls back to linking the preview URL,
+       which is what every entry did before. */
     var urlEl = document.getElementById("build-url");
-    urlEl.textContent = entry.url;
-    urlEl.href = entry.url;
+    if (entry.website) {
+      urlEl.textContent = entry.website;
+      urlEl.removeAttribute("href");
+      urlEl.removeAttribute("target");
+      urlEl.classList.add("is-plain");
+    } else {
+      urlEl.textContent = entry.url;
+      urlEl.href = entry.url;
+      urlEl.setAttribute("target", "_blank");
+      urlEl.classList.remove("is-plain");
+    }
     document.getElementById("build-open").href = entry.url;
 
     var updatedRow = document.getElementById("build-updated-row");
