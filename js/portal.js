@@ -93,9 +93,6 @@
   function sheet(entry) {
     var any = false;
 
-    el("sheet-overview").hidden = !text("sheet-overview", entry.overview);
-    any = any || !!entry.overview;
-
     if (block("cell-logo", !!entry.logo)) {
       var logo = el("sheet-logo");
       logo.src = entry.logo;
@@ -245,8 +242,8 @@
 
   function sharedBoard() { return !!(SUPABASE_URL && SUPABASE_KEY); }
 
-  function restUrl(query) {
-    return SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/" + SUPABASE_TABLE +
+  function restUrl(table, query) {
+    return SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/" + table +
            (query ? "?" + query : "");
   }
 
@@ -321,7 +318,7 @@
   async function fetchPosts(client) {
     try {
       var res = await fetch(
-        restUrl("project=eq." + encodeURIComponent(client) +
+        restUrl(SUPABASE_TABLE, "project=eq." + encodeURIComponent(client) +
                 "&select=at,text&order=at.desc"),
         { headers: restHeaders() }
       );
@@ -354,7 +351,7 @@
     }
 
     try {
-      var res = await fetch(restUrl(), {
+      var res = await fetch(restUrl(SUPABASE_TABLE), {
         method: "POST",
         headers: restHeaders({
           "Content-Type": "application/json",
@@ -374,6 +371,223 @@
     }
 
     renderBoard(client);
+  }
+
+  /* ------------------------------------------------------------------
+     Site checklist: what is done, and what is still outstanding.
+
+     The list is the same for every build, so it lives here rather than in
+     each client's encrypted sheet — one place to edit, and no re-encrypting
+     a build just to add a line to it.
+
+     The ids are half the primary key in the database. Renaming a label is
+     free; changing an id orphans whatever was ticked against the old one,
+     so they are written once and then left alone.
+     ------------------------------------------------------------------ */
+  var CHECK_TABLE = "checklist";
+  var CHECK_KEY = "orbit.portal.checklist.v1";
+
+  /* Split by who it is waiting on, which is the thing a client actually
+     wants from a checklist: not just what is left, but what is left for
+     them as against what is left for us. */
+  var CHECK_GROUPS = [
+    { title: "From you",
+      note: "What we need from your side before the build can finish.",
+      items: [
+        { id: "logo",    label: "Logo files" },
+        { id: "photos",  label: "Photos of your work" },
+        { id: "details", label: "Business details \u2014 phone, email, hours" },
+        { id: "areas",   label: "Areas you cover" },
+        { id: "reviews", label: "Google reviews link" },
+        { id: "domain",  label: "Domain name" },
+      ] },
+    { title: "From us",
+      note: "What we build once the above is in.",
+      items: [
+        { id: "favicon",    label: "Favicon" },
+        { id: "hero-title", label: "Hero title" },
+        { id: "hero-copy",  label: "Hero write-up" },
+        { id: "pages",      label: "Page copy" },
+        { id: "colours",    label: "Colour scheme" },
+        { id: "form",       label: "Contact form" },
+        { id: "mobile",     label: "Mobile layout" },
+        { id: "search",     label: "Search listing" },
+        { id: "live",       label: "Final check and go live" },
+      ] },
+  ];
+
+  function checkKeyFor(client) { return CHECK_KEY + ":" + client; }
+
+  function readChecks(client) {
+    try {
+      var raw = localStorage.getItem(checkKeyFor(client));
+      var parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function writeChecks(client, state) {
+    try { localStorage.setItem(checkKeyFor(client), JSON.stringify(state)); }
+    catch (err) {}
+  }
+
+  function checkTrouble(message) {
+    var note = el("checklist-trouble");
+    note.textContent = message;
+    note.hidden = !message;
+  }
+
+  /* A failed read returns nothing, which draws every box unticked — the same
+     picture as a build nobody has started. Said out loud rather than left to
+     look like progress that was lost. */
+  async function fetchChecks(client) {
+    try {
+      var res = await fetch(
+        restUrl(CHECK_TABLE, "project=eq." + encodeURIComponent(client) +
+                "&select=item,done,at"),
+        { headers: restHeaders() }
+      );
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      var state = {};
+      (await res.json()).forEach(function (row) {
+        state[row.item] = { done: !!row.done, at: row.at };
+      });
+      checkTrouble("");
+      return state;
+    } catch (err) {
+      console.warn("[orbit] could not read the checklist:", err);
+      checkTrouble("The checklist could not be loaded just now, so the ticks " +
+                   "below may be out of date. Reload in a moment.");
+      return {};
+    }
+  }
+
+  async function saveCheck(client, item, done) {
+    if (!sharedBoard()) {
+      var state = readChecks(client);
+      state[item] = { done: done, at: new Date().toISOString() };
+      writeChecks(client, state);
+      return true;
+    }
+
+    try {
+      var res = await fetch(restUrl(CHECK_TABLE), {
+        method: "POST",
+        headers: restHeaders({
+          "Content-Type": "application/json",
+          /* One row per project and item, so ticking a box a second time
+             updates that row instead of adding another next to it. */
+          Prefer: "resolution=merge-duplicates,return=minimal",
+        }),
+        body: JSON.stringify({
+          project: client, item: item, done: done,
+          at: new Date().toISOString(),
+        }),
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      checkTrouble("");
+      return true;
+    } catch (err) {
+      console.warn("[orbit] could not save the checklist:", err);
+      checkTrouble("That tick did not save, so it has been put back. " +
+                   "Try again in a moment.");
+      return false;
+    }
+  }
+
+  function paintTotals(state) {
+    var done = 0, all = 0;
+    CHECK_GROUPS.forEach(function (group) {
+      group.items.forEach(function (item) {
+        all++;
+        if (state[item.id] && state[item.id].done) done++;
+      });
+    });
+    el("checklist-count").textContent = done + " of " + all + " done";
+    el("checklist-fill").style.width = all ? (done / all * 100) + "%" : "0%";
+  }
+
+  async function renderChecklist(client) {
+    var groups = el("checklist-groups");
+    var state = sharedBoard() ? await fetchChecks(client) : readChecks(client);
+
+    groups.textContent = "";
+
+    CHECK_GROUPS.forEach(function (group) {
+      var sec = document.createElement("section");
+      sec.className = "checkgroup";
+
+      var head = document.createElement("h3");
+      head.textContent = group.title;
+      sec.appendChild(head);
+
+      var note = document.createElement("p");
+      note.className = "checkgroup__note";
+      note.textContent = group.note;
+      sec.appendChild(note);
+
+      var list = document.createElement("ul");
+      list.className = "checks";
+
+      group.items.forEach(function (item) {
+        var row = state[item.id] || {};
+
+        var li = document.createElement("li");
+        li.className = "check";
+        li.classList.toggle("is-done", !!row.done);
+
+        var label = document.createElement("label");
+        label.className = "check__label";
+
+        var box = document.createElement("input");
+        box.type = "checkbox";
+        box.className = "check__box";
+        box.checked = !!row.done;
+
+        var span = document.createElement("span");
+        span.className = "check__text";
+        span.textContent = item.label;
+
+        var when = document.createElement("span");
+        when.className = "check__when";
+        when.textContent = row.done && row.at ? stamp(row.at) : "";
+
+        /* Ticked at once rather than after the round trip, so the box does
+           not lag the click — and put back if the save does not land. */
+        box.addEventListener("change", async function () {
+          var want = box.checked;
+          box.disabled = true;
+          li.classList.toggle("is-done", want);
+
+          var ok = await saveCheck(client, item.id, want);
+          box.disabled = false;
+
+          if (!ok) {
+            box.checked = !want;
+            li.classList.toggle("is-done", !want);
+            return;
+          }
+
+          state[item.id] = { done: want, at: new Date().toISOString() };
+          when.textContent = want ? stamp(state[item.id].at) : "";
+          paintTotals(state);
+        });
+
+        label.appendChild(box);
+        label.appendChild(span);
+        li.appendChild(label);
+        li.appendChild(when);
+        list.appendChild(li);
+      });
+
+      sec.appendChild(list);
+      groups.appendChild(sec);
+    });
+
+    paintTotals(state);
+    el("build-checklist").hidden = false;
   }
 
   function show(entry) {
@@ -411,6 +625,7 @@
 
     currentClient = entry.client;
     renderBoard(entry.client);
+    renderChecklist(entry.client);
 
 
     /* The address the finished site will answer on, which is not the

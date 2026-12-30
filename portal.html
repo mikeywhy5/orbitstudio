@@ -70,11 +70,24 @@
         <li id="build-updated-row"><span>Last Updated</span> <span id="build-updated" style="color:var(--ink);min-width:0"></span></li>
       </ul>
 
+      <!-- What is done and what is not. Native checkboxes: they tick with a
+           click or the space bar, they are in the tab order and they read as
+           checkboxes to a screen reader, none of which a scripted div does.
+           State is shared, not per-device — see js/portal.js. -->
+      <section class="checklist" id="build-checklist" hidden>
+        <div class="checklist__head">
+          <h2>Site checklist</h2>
+          <p class="checklist__count" id="checklist-count"></p>
+        </div>
+        <div class="checklist__bar" aria-hidden="true"><span id="checklist-fill"></span></div>
+        <p class="checklist__trouble" id="checklist-trouble" hidden></p>
+        <div id="checklist-groups"></div>
+      </section>
+
       <!-- The build sheet. Every block hides itself when its field is empty,
            so a client with no sheet still gets the plain preview. -->
       <section class="sheet" id="build-sheet" hidden>
         <h2 class="sheet__head">The build</h2>
-        <p class="sheet__overview" id="sheet-overview" hidden></p>
 
         <div class="sheet__row">
           <div class="sheet__block" id="cell-logo" hidden>
