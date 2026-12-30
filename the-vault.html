@@ -37,29 +37,29 @@
   /* Values match the homepage (css/site.css). The names date from the
      original dark site and now read inverted — --ink is the page ground and
      --chalk the text on it — so go by the comments, not the words. */
-  --ink:#F4F5F8;        /* Orbit --bg,        the page ground */
+  --ink:#F6F4FD;        /* Orbit --bg,        the page ground */
   --slab:#FFFFFF;       /* Orbit --surface,   card faces */
-  --slab-2:#ECEEF4;     /* Orbit --bg-deep */
+  --slab-2:#EDEAF8;     /* Orbit --bg-deep */
   /* The one thing that stays dark. All 351 demos were authored against this
      ground and light them from it; the code panel sits on it too. */
   --stage:#05070D;
-  --rule:#E6E9F0;       /* Orbit --line */
-  --rule-2:#D3D8E4;     /* a step stronger, for controls */
-  --chalk:#0D1222;      /* Orbit --ink,       16.6:1 on white */
-  --chalk-2:#5B6474;    /* Orbit --muted,      6.3:1 */
-  --chalk-3:#767F91;    /* lightest text still clearing AA at 4.6:1 */
-  --signal:#3B3FD8;     /* Orbit --accent */
-  --signal-2:#3135C4;   /* Orbit --accent-hover */
-  --grad:linear-gradient(135deg,#3B3FD8,#6D5AE6);
-  --signal-soft:rgba(59,63,216,.08);   /* Orbit --accent-soft */
-  --signal-dim:rgba(59,63,216,.35);
+  --rule:#E3DFF2;       /* Orbit --line */
+  --rule-2:#D2CBE8;     /* a step stronger, for controls */
+  --chalk:#1F1B33;      /* Orbit --ink,       16.6:1 on white */
+  --chalk-2:#6E6A85;    /* Orbit --muted,      5.2:1 */
+  --chalk-3:#817D96;    /* lightest text still clearing AA at 4.5:1 */
+  --signal:#6D45C9;     /* Orbit --accent */
+  --signal-2:#5C3AA9;   /* Orbit --accent-hover */
+  --grad:linear-gradient(135deg,#6D45C9,#9A6BE8);
+  --signal-soft:rgba(109,69,201,.08);  /* Orbit --accent-soft */
+  --signal-dim:rgba(109,69,201,.35);
   --on-signal:#FFFFFF;  /* Orbit --on-accent */
   --veil:rgba(255,255,255,.82);        /* the masthead, frosted */
   --chip:#EEF0F5;       /* Orbit --line-soft */
-  --shadow:0 1px 2px rgba(13,18,34,.05);
+  --shadow:0 1px 2px rgba(31,27,51,.05);
   /* the homepage's own ground: a light above the page, not a field behind it */
-  --wash:radial-gradient(900px 420px at 50% -120px, rgba(59,63,216,.10), transparent 70%),
-         linear-gradient(#F4F5F8,#ECEEF4);
+  --wash:radial-gradient(900px 420px at 50% -120px, rgba(109,69,201,.12), transparent 70%),
+         linear-gradient(#F6F4FD,#EDEAF8);
 
   --r:16px;             /* Orbit --radius-md */
   --r-sm:10px;          /* Orbit --radius-sm */
@@ -245,7 +245,7 @@ body.locked .gate{display:flex}
 .spec:hover{
   border-color:var(--rule-2);
   transform:translateY(-3px);
-  box-shadow:0 1px 2px rgba(13,18,34,.04), 0 14px 38px -16px rgba(13,18,34,.16);
+  box-shadow:0 1px 2px rgba(31,27,51,.04), 0 14px 38px -16px rgba(31,27,51,.16);
 }
 @media (prefers-reduced-motion:reduce){ .spec{transition:none} .spec:hover{transform:none} }
 /* gradient border: a flat fill painted over the padding box, with the gradient
@@ -423,9 +423,9 @@ body.locked .gate{display:flex}
   border:1px solid var(--rule-2);border-radius:var(--r);
   background:var(--slab);color:var(--chalk);
   padding:22px;width:min(320px,88vw);
-  box-shadow:0 1px 2px rgba(13,18,34,.05), 0 22px 48px -18px rgba(13,18,34,.22);
+  box-shadow:0 1px 2px rgba(31,27,51,.05), 0 22px 48px -18px rgba(31,27,51,.22);
 }
-.expdlg::backdrop{background:rgba(13,18,34,.45);backdrop-filter:blur(3px)}
+.expdlg::backdrop{background:rgba(31,27,51,.45);backdrop-filter:blur(3px)}
 
 .expdlg h3{
   margin:0 0 4px;font-family:var(--display);font-weight:700;font-size:20px;
@@ -469,14 +469,14 @@ body.locked .gate{display:flex}
   font-family:var(--body);font-weight:600;font-size:14px;
   background:var(--signal);border:0;border-radius:10px;padding:10px 18px;
   text-decoration:none;
-  box-shadow:0 1px 2px rgba(13,18,34,.12), 0 8px 20px -10px var(--signal);
+  box-shadow:0 1px 2px rgba(31,27,51,.12), 0 8px 20px -10px var(--signal);
   transition:background var(--dur-fast),transform var(--dur-fast),box-shadow var(--dur-fast);
 }
 /* :visited outranks .backlink on its own, and would repaint it purple */
 .backlink,.backlink:visited,.backlink:hover,.backlink:active{color:var(--on-signal)}
 .backlink:hover{
   background:var(--signal-2);transform:translateY(-1px);
-  box-shadow:0 1px 2px rgba(13,18,34,.14), 0 14px 26px -12px var(--signal);
+  box-shadow:0 1px 2px rgba(31,27,51,.14), 0 14px 26px -12px var(--signal);
 }
 
 .clrdlg-warn{

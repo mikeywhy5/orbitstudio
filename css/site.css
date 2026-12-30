@@ -27,16 +27,19 @@
 }
 
 :root {
-  --bg:      #f4f5f8;
-  --bg-deep: #eceef4;
+  /* Lavender Mist, COL-22 in the vault. Its five tones are the palette as
+     stated; the rest are derived from them, tinted toward the ink rather
+     than toward black so the lavender carries through the borders. */
+  --bg:      #f6f4fd;
+  --bg-deep: #edeaf8;
   --surface: #ffffff;
-  --ink:     #0d1222;
-  --muted:   #5b6474;
-  --line:    #e6e9f0;
-  --line-soft: #eef0f5;
-  --accent:  #3b3fd8;
-  --accent-hover: #3135c4;
-  --accent-soft: rgba(59, 63, 216, 0.08);
+  --ink:     #1f1b33;
+  --muted:   #6e6a85;
+  --line:    #e3dff2;
+  --line-soft: #efedfa;
+  --accent:  #6d45c9;
+  --accent-hover: #5c3aa9;
+  --accent-soft: rgba(109, 69, 201, 0.08);
   --on-accent: #ffffff;
   --error:   #b42318;
   --radius:  18px;
@@ -45,10 +48,10 @@
           "Helvetica Neue", Arial, sans-serif;
   --display: "Unbounded", var(--font);
 
-  --lift: 0 1px 2px rgba(13, 18, 34, 0.04),
-          0 14px 38px -16px rgba(13, 18, 34, 0.16);
-  --lift-hi: 0 1px 2px rgba(13, 18, 34, 0.05),
-             0 22px 48px -18px rgba(13, 18, 34, 0.22);
+  --lift: 0 1px 2px rgba(31, 27, 51, 0.04),
+          0 14px 38px -16px rgba(31, 27, 51, 0.16);
+  --lift-hi: 0 1px 2px rgba(31, 27, 51, 0.05),
+             0 22px 48px -18px rgba(31, 27, 51, 0.22);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -65,7 +68,7 @@ body {
   background: var(--bg);
   /* a light sitting above the card rather than a flat field behind it */
   background-image:
-    radial-gradient(900px 420px at 50% -120px, rgba(59, 63, 216, 0.10), transparent 70%),
+    radial-gradient(900px 420px at 50% -120px, rgba(109, 69, 201, 0.12), transparent 70%),
     linear-gradient(var(--bg), var(--bg-deep));
   background-attachment: fixed;
   font-family: var(--font);
@@ -347,7 +350,7 @@ a:hover { text-decoration: underline; }
   border-radius: 10px;
   padding: 12px 22px;
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(13, 18, 34, 0.12), 0 8px 20px -10px var(--accent);
+  box-shadow: 0 1px 2px rgba(31, 27, 51, 0.12), 0 8px 20px -10px var(--accent);
   transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
 }
 
@@ -355,10 +358,10 @@ a:hover { text-decoration: underline; }
   background: var(--accent-hover);
   text-decoration: none;
   transform: translateY(-1px);
-  box-shadow: 0 1px 2px rgba(13, 18, 34, 0.14), 0 14px 26px -12px var(--accent);
+  box-shadow: 0 1px 2px rgba(31, 27, 51, 0.14), 0 14px 26px -12px var(--accent);
 }
 
-.btn:active { transform: translateY(0); box-shadow: 0 1px 2px rgba(13, 18, 34, 0.12); }
+.btn:active { transform: translateY(0); box-shadow: 0 1px 2px rgba(31, 27, 51, 0.12); }
 
 /* A button stays a button in every link state. Without this the label is
    repainted the moment the link has been followed: "a:visited" carries one
@@ -698,7 +701,7 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
   width: 2px;
   background: #fff;
   transform: translateX(-1px);
-  box-shadow: 0 0 0 1px rgba(13, 18, 34, 0.12);
+  box-shadow: 0 0 0 1px rgba(31, 27, 51, 0.12);
 }
 
 .baf__handle::after {
@@ -711,7 +714,7 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 2px 10px rgba(13, 18, 34, 0.35);
+  box-shadow: 0 2px 10px rgba(31, 27, 51, 0.35);
 }
 
 .baf:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -802,7 +805,7 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
   font-size: 14px;
   padding: 9px 16px;
   border-radius: 9px;
-  box-shadow: 0 1px 2px rgba(13, 18, 34, 0.10), 0 6px 14px -8px var(--accent);
+  box-shadow: 0 1px 2px rgba(31, 27, 51, 0.10), 0 6px 14px -8px var(--accent);
 }
 
 @media (max-width: 640px) {
@@ -910,7 +913,7 @@ h2.sheet__head + .actions { margin-top: 0; }
   height: 22px;
   border-radius: 7px;
   /* an inset line, so a white swatch still reads as a swatch */
-  box-shadow: inset 0 0 0 1px rgba(13, 18, 34, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(31, 27, 51, 0.14);
 }
 
 .swatch b { font-weight: 600; color: var(--ink); }
@@ -1249,11 +1252,11 @@ h2.sheet__head + .actions { margin-top: 0; }
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface);
-  box-shadow: 0 1px 2px rgba(13, 18, 34, 0.05), 0 22px 48px -18px rgba(13, 18, 34, 0.3);
+  box-shadow: 0 1px 2px rgba(31, 27, 51, 0.05), 0 22px 48px -18px rgba(31, 27, 51, 0.3);
   overflow: visible;
 }
 
-.lightbox::backdrop { background: rgba(13, 18, 34, 0.55); backdrop-filter: blur(3px); }
+.lightbox::backdrop { background: rgba(31, 27, 51, 0.55); backdrop-filter: blur(3px); }
 
 .lightbox img {
   display: block;
