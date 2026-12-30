@@ -197,6 +197,14 @@
   function show(entry) {
     document.getElementById("build-client").textContent = entry.client;
 
+    /* Live or not. Treated as a fact about the build rather than decoration:
+       grey until someone sets it, so the default never reads as a colour
+       that was forgotten. */
+    var live = entry.status === "live";
+    var statusEl = el("build-status");
+    statusEl.textContent = live ? "Live" : "Offline";
+    statusEl.classList.toggle("is-live", live);
+
     var noteEl = document.getElementById("build-note");
     noteEl.textContent = entry.note || "";
     noteEl.hidden = !entry.note;

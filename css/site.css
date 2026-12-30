@@ -755,6 +755,10 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
      menu already carries Client Portal, so nothing is lost by dropping it
      here rather than squeezing all three. */
   .siteheader__actions .btn--sm { display: none; }
+
+  /* ...except on the portal, which has no menu to fall back on. Hiding it
+     there would leave the header with no way out at all on a phone. */
+  .siteheader--portal .siteheader__actions .btn--sm { display: inline-flex; }
 }
 
 /* ---------- portal: back to homepage ----------
@@ -959,24 +963,12 @@ h2.sheet__head + .actions { margin-top: 0; }
 #changes-form { margin: 0 0 26px; }
 #changes-form .formnote:empty { display: none; }
 
-/* ---------- client portal: the project page's own bar ----------
-   Names the page on the left and offers the way out on the right, above
-   the project it is showing. Only on the unlocked view — the gate already
-   has its own way back, under the phone number. */
+/* ---------- client portal: the page header ----------
+   The same sticky bar the other pages use, naming the page on the left and
+   carrying the way out on the right. The portal has no wordmark image, so
+   the title takes the treatment the wordmark would have had. */
 
-.portalbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin: 0 0 26px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--line);
-}
-
-/* The same treatment as the wordmark on every other page. */
-.portalbar__title {
+.siteheader__title {
   margin: 0;
   font-family: var(--display);
   font-size: 23px;
@@ -986,10 +978,40 @@ h2.sheet__head + .actions { margin-top: 0; }
 }
 
 @media (max-width: 560px) {
-  .portalbar { gap: 12px; margin-bottom: 22px; padding-bottom: 14px; }
-  .portalbar__title { font-size: 20px; }
+  .siteheader__title { font-size: 19px; }
 }
 
 /* An address that is stated rather than offered: no href, so it must not
    look like something to click. */
 .meta a.is-plain { color: var(--ink); text-decoration: none; cursor: default; }
+
+/* ---------- client portal: project and status ----------
+   The name on the left, whether the site is live on the right, on the same
+   line as the labels above each. */
+
+.projecthead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.projecthead__status { flex: none; text-align: right; }
+
+.statusflag {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Green only once it is actually live, so the default reads as "not yet"
+   rather than as a colour someone forgot to set. */
+.statusflag.is-live { color: #0F7A52; }
+
+@media (max-width: 560px) {
+  .projecthead { gap: 14px; }
+  .statusflag { font-size: 14px; }
+}

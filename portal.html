@@ -10,12 +10,21 @@
 </head>
 <body>
 
+<header class="siteheader siteheader--portal" id="siteheader">
+  <div class="siteheader__in">
+    <p class="siteheader__title">Client Portal</p>
+    <div class="siteheader__actions">
+      <a class="btn btn--sm" href="home.html">&#8592; Back to site</a>
+    </div>
+  </div>
+</header>
+
 <main class="window">
   <div class="window__body">
 
     <!-- locked -->
     <section id="gate">
-      <h1>Client Portal</h1>
+      <h1>Sign in</h1>
       <p class="lede">Enter the password we gave you to see your website build.</p>
 
       <form id="gate-form" novalidate>
@@ -47,19 +56,19 @@
 
     <!-- unlocked -->
     <section id="build" hidden>
-      <div class="portalbar">
-        <p class="portalbar__title">Client Portal</p>
-        <a class="btn btn--sm" href="home.html">&#8592; Back to site</a>
+      <div class="projecthead">
+        <div class="projecthead__name">
+          <p class="projectlabel">Project:</p>
+          <h1 id="build-client">Your Build</h1>
+        </div>
+
+        <div class="projecthead__status">
+          <p class="projectlabel">Status</p>
+          <p class="statusflag" id="build-status">Offline</p>
+        </div>
       </div>
 
-      <p class="projectlabel">Project:</p>
-      <h1 id="build-client">Your Build</h1>
-
-      <p class="lede">Everything below is the current state of your new site.
-        Take a look and then use the form below to list any changes you want
-        made to the site.</p>
-
-      <!-- Kept for anything client-specific on top of the standing line. -->
+      <!-- Per-client, for a one-off message. Hidden when there is none. -->
       <p class="lede" id="build-note" hidden></p>
 
       <ul class="meta">
