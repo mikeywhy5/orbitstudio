@@ -258,18 +258,6 @@
     document.title = entry.client + " — Client Portal";
   }
 
-  function lock() {
-    frame.removeAttribute("src");
-    build.hidden = true;
-    gate.hidden = false;
-    note.classList.remove("is-error");
-    note.textContent = "";
-    input.value = "";
-    status.textContent = "Enter your password to continue.";
-    document.title = "Client Portal — Orbit Studio";
-    input.focus();
-  }
-
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
     var password = input.value.trim();
@@ -316,8 +304,6 @@
        point of the gate. */
     show(entry);
   });
-
-  document.getElementById("build-lock").addEventListener("click", lock);
 
   document.getElementById("build-reload").addEventListener("click", function () {
     var src = frame.getAttribute("src");
