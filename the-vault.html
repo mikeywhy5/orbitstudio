@@ -4867,17 +4867,20 @@ desc:'Drag the hue and every classic scheme recalculates from it. All of them ar
 meta:'6 schemes', tags:['HSL','interactive'],
 code:
 `<style>
-  .sch{width:100%;padding:16px 18px;font:13px "Inter","Segoe UI",system-ui;color:#EEF1F8}
-  .sch-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-  .sch-top input{flex:1;accent-color:#22D3EE}
-  .sch-hue{font:600 12px Consolas,monospace;color:#8A93AB;min-width:44px;text-align:right}
+  /* Six rows and a slider have to live inside a 211px stage. At the old
+     sizes they came to 264 and the slider was pushed off the top of the
+     box, where it could not be dragged. */
+  .sch{width:100%;padding:11px 14px;font:12px "Inter","Segoe UI",system-ui;color:#EEF1F8}
+  .sch-top{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+  .sch-top input{flex:1;accent-color:#22D3EE;margin:0}
+  .sch-hue{font:600 11px Consolas,monospace;color:#8A93AB;min-width:40px;text-align:right}
 
-  .sch-row{display:flex;align-items:center;gap:9px;margin-bottom:7px}
-  .sch-name{width:96px;flex:none;font:10px Consolas,monospace;letter-spacing:.09em;
+  .sch-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .sch-name{width:86px;flex:none;font:9px Consolas,monospace;letter-spacing:.08em;
     text-transform:uppercase;color:#8A93AB}
   .sch-chips{display:flex;gap:4px;flex:1}
   .sch-chip{
-    height:26px;flex:1;border-radius:5px;border:1px solid rgba(255,255,255,.14);
+    height:19px;flex:1;border-radius:4px;border:1px solid rgba(255,255,255,.14);
     cursor:pointer;transition:transform .18s cubic-bezier(.34,1.56,.64,1);
   }
   .sch-chip:hover{transform:translateY(-3px)}
