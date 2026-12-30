@@ -339,3 +339,89 @@
   }, { passive: true });
 })();
 
+
+/* ==========================================================================
+   Lightbox.
+
+   Any link carrying data-lightbox opens its target in a dialog instead of a
+   new tab. The href stays a real link to the file, so without script — or
+   in a browser with no dialog support — clicking still does something
+   sensible rather than nothing.
+
+   showModal() is doing the hard parts: Escape, the focus trap, the inert
+   background, and focus returning to the thumbnail that was clicked.
+
+   The dialog is built once, on first use, so a page with no lightbox links
+   never makes one and no page has to carry the markup.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var dlg = null;
+  var img = null;
+  var cap = null;
+
+  function build() {
+    dlg = document.createElement("dialog");
+    dlg.className = "lightbox";
+    dlg.setAttribute("aria-label", "Enlarged image");
+
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "lightbox__close";
+    close.setAttribute("aria-label", "Close");
+    close.innerHTML =
+      '<svg viewBox="0 0 16 16" aria-hidden="true">' +
+      '<path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.8" stroke-linecap="round"/></svg>';
+    close.addEventListener("click", function () { dlg.close(); });
+
+    img = document.createElement("img");
+    img.alt = "";
+
+    cap = document.createElement("p");
+    cap.className = "lightbox__cap";
+
+    dlg.appendChild(close);
+    dlg.appendChild(img);
+    dlg.appendChild(cap);
+
+    /* A click that lands on the dialog itself landed on the backdrop:
+       anything on the picture targets the picture. */
+    dlg.addEventListener("click", function (e) {
+      if (e.target === dlg) dlg.close();
+    });
+
+    /* Dropping the source on close keeps a large image out of memory and
+       stops the previous one showing before the next has loaded. */
+    dlg.addEventListener("close", function () { img.removeAttribute("src"); });
+
+    document.body.appendChild(dlg);
+  }
+
+  /* Delegated, so links added after load work too. */
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest ? e.target.closest("a[data-lightbox]") : null;
+    if (!link) return;
+
+    /* Let a modified click do what the person asked for: a new tab, a
+       download, a saved file. The dialog is only for a plain click. */
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+
+    if (!dlg) build();
+    if (typeof dlg.showModal !== "function") return;   // no support: follow the href
+
+    e.preventDefault();
+
+    img.src = link.getAttribute("href");
+    img.alt = link.dataset.caption || "";
+    cap.textContent = link.dataset.caption || "";
+    cap.hidden = !link.dataset.caption;
+
+    /* Artwork drawn on black needs the ground it was drawn for, or it
+       opens as an empty rectangle. */
+    dlg.classList.toggle("is-dark", link.dataset.dark !== undefined);
+
+    dlg.showModal();
+  });
+})();
