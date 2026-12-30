@@ -878,12 +878,6 @@ h2.sheet__head + .actions { margin-top: 0; }
 
 .sheet__assets { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 
-.sheet__assets li {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-
 /* Name and description together beside the thumbnail: the section itself
    collapses, so there is no reason to make someone open a second thing. */
 .sheet__assets li {
@@ -891,6 +885,9 @@ h2.sheet__head + .actions { margin-top: 0; }
   align-items: center;
   gap: 14px;
   padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
 }
 
 .sheet__thumb {
