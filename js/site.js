@@ -426,3 +426,58 @@
     dlg.showModal();
   });
 })();
+
+/* ==========================================================================
+   Flip card.
+
+   The face turned away is hidden from screen readers as well as from view,
+   so the button is only ever announced as the side that is showing.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var card = document.getElementById("flc");
+  if (!card) return;
+
+  var front = card.querySelector(".flc__front");
+  var back = card.querySelector(".flc__back");
+
+  card.addEventListener("click", function () {
+    var flipped = card.classList.toggle("is-flipped");
+    front.setAttribute("aria-hidden", String(flipped));
+    back.setAttribute("aria-hidden", String(!flipped));
+  });
+})();
+
+/* ==========================================================================
+   Button, load to success. A demo: it runs the sequence and sends nothing.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var btn = document.getElementById("bln");
+  var note = document.getElementById("bln-note");
+  if (!btn || !note) return;
+
+  var idle = note.textContent;
+  var running = false;
+
+  btn.addEventListener("click", function () {
+    if (running) return;
+    running = true;
+    btn.classList.add("is-busy");
+    note.textContent = "Sending\u2026";
+
+    setTimeout(function () {
+      btn.classList.remove("is-busy");
+      btn.classList.add("is-done");
+      note.textContent = "Done.";
+    }, 1400);
+
+    setTimeout(function () {
+      btn.classList.remove("is-done");
+      note.textContent = idle;
+      running = false;
+    }, 3400);
+  });
+})();

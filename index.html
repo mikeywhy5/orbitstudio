@@ -85,6 +85,18 @@
           </div>
           <p class="baf__hint">Drag the handle, or use the arrow keys.</p>
         </li>
+        <li class="features__wide">
+          <h3>Flip Card</h3>
+          <p>The card turns over to show a second side: a price, a detail, a guarantee. Twice the information in the space of one.</p>
+
+          <button type="button" class="flc" id="flc">
+            <span class="flc__inner">
+              <span class="flc__face flc__front"><b>Metal roofing</b><span>Supplied and installed</span></span>
+              <span class="flc__face flc__back" aria-hidden="true"><b>From $14/sq ft</b><span>50 year warranty</span></span>
+            </span>
+          </button>
+          <p class="baf__hint">Click the card to turn it over.</p>
+        </li>
         <li>
           <h3>Tabs with Sliding Indicator</h3>
           <p>The underline slides and resizes to meet whichever tab is active, rather than jumping between them. It adapts to any label length, so it keeps working when you rename a tab.</p>
@@ -104,6 +116,19 @@
             </div>
           </div>
           <p class="baf__hint">Pick a tab, or use the arrow keys.</p>
+        </li>
+        <li class="features__wide">
+          <h3>Button Load to Success</h3>
+          <p>The button shrinks to a circle, spins while it works, then draws a tick. Your customer knows their message went through without reading a thing.</p>
+
+          <div class="bln__stage">
+            <button type="button" class="bln" id="bln">
+              <span>Send enquiry</span>
+              <i class="bln__spin" aria-hidden="true"></i>
+              <svg class="bln__tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 L9.5 18 L20 7"/></svg>
+            </button>
+          </div>
+          <p class="baf__hint" id="bln-note" role="status">Press it to see. Nothing is really sent.</p>
         </li>
       </ul>
       <p><a class="btn" href="the-vault.html">Open Features Vault</a></p>
