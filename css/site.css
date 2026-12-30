@@ -109,8 +109,14 @@ body {
    one. Inside, the header would pin to a box that never scrolls.
 
    It cannot stay invisible once it is over the page — the words would scroll
-   straight through the name — so it fades in a frosted backdrop the moment it
-   starts covering anything. */
+   straight through the name — so once it starts covering anything it takes
+   the page colour, opaque. Content passing under it disappears rather than
+   showing through, and because it is the page colour there is nothing to
+   see happen: the bar looks the same scrolled or not.
+
+   The colour is the token, not a literal. It was a hardcoded near-white
+   here, which survived two palette changes and turned into a grey slab on
+   a black page. */
 
 .siteheader {
   position: sticky;
@@ -132,16 +138,9 @@ body {
 }
 
 .siteheader.is-stuck {
-  background: rgba(244, 245, 248, 0.86);
-  box-shadow: 0 1px 0 var(--line);
+  background: var(--bg);
 }
 
-@supports (backdrop-filter: blur(12px)) {
-  .siteheader.is-stuck {
-    background: rgba(244, 245, 248, 0.68);
-    backdrop-filter: blur(12px) saturate(140%);
-  }
-}
 
 .siteheader h1 { font-size: 23px; letter-spacing: -0.01em; margin: 0; }
 .siteheader .brand__logo { height: 30px; }
