@@ -108,7 +108,6 @@
       fav.src = entry.favicon;
       fav.alt = entry.client + " favicon";
       fav.parentNode.classList.toggle("is-dark", entry.logoDark === true);
-      el("sheet-favicon-note").hidden = !text("sheet-favicon-note", entry.faviconNote);
       any = true;
     }
 
@@ -438,6 +437,17 @@
           addPost(currentClient, (ev.detail.data.get("changes") || "").trim());
         });
       }
+    }
+
+    /* Bound once per sign-in, like the changes form. */
+    var favBtn = el("fav-info-btn");
+    if (favBtn && !favBtn.dataset.bound) {
+      favBtn.dataset.bound = "1";
+      favBtn.addEventListener("click", function () {
+        var open = favBtn.getAttribute("aria-expanded") === "true";
+        favBtn.setAttribute("aria-expanded", open ? "false" : "true");
+        el("fav-info").hidden = open;
+      });
     }
 
     currentClient = entry.client;

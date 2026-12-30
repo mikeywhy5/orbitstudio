@@ -80,13 +80,24 @@
           </div>
 
           <div class="sheet__block" id="cell-favicon" hidden>
-            <h3>Favicon</h3>
+            <h3>Favicon<button type="button" class="infobtn" id="fav-info-btn"
+                    aria-expanded="false" aria-controls="fav-info"
+                    aria-label="What is a favicon?">i</button></h3>
             <div class="sheet__fav">
               <span class="sheet__favtab"><img id="sheet-favicon" alt="" loading="lazy"></span>
-              <p class="sheet__favnote" id="sheet-favicon-note"></p>
             </div>
           </div>
         </div>
+
+        <!-- Outside the two-column row on purpose. Inside the favicon cell it
+             was 196px wide, about 30 characters a line; out here it has the
+             sheet to spread across. A button and a panel rather than a title
+             attribute, because a tooltip never appears on a touch screen. -->
+        <p class="infopanel" id="fav-info" hidden>The small square that stands
+          in for your site &mdash; on a browser tab, in a bookmarks list, and on
+          a phone home screen when someone saves the page. It is drawn at about
+          16 pixels, roughly the size of a full stop, so it cannot carry a whole
+          logo. It is usually one letter or one shape taken from it.</p>
 
         <div class="sheet__block" id="cell-hero" hidden>
           <details class="disclose">
