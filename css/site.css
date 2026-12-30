@@ -132,8 +132,10 @@ body {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: transparent;
-  transition: background 200ms ease, box-shadow 200ms ease;
+  background: var(--surface);
+  /* A hairline, because white on this off-white page is 1.07:1 — the bar
+     would otherwise be the right colour and still invisible. */
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .siteheader__in {
@@ -147,8 +149,10 @@ body {
   padding: 18px 20px;
 }
 
+/* Scrolled or not it is the same white bar: the one thing this must not
+   do is change colour under the reader. */
 .siteheader.is-stuck {
-  background: var(--bg);
+  background: var(--surface);
 }
 
 
@@ -1518,3 +1522,32 @@ h2.sheet__head + .actions { margin-top: 0; }
 .disclose > .disclose__body { padding: 2px 14px 14px; }
 .disclose > .disclose__body > :first-child { margin-top: 0; }
 .disclose > .disclose__body > :last-child { margin-bottom: 0; }
+
+/* ---------- typefaces on the build sheet ---------- */
+
+.fonts {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--line-soft);
+  display: grid;
+  gap: 14px;
+}
+
+.font__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 3px;
+  flex-wrap: wrap;
+}
+
+.font__name { font-weight: 650; font-size: 15px; }
+
+.font__weights {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.font__where { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }

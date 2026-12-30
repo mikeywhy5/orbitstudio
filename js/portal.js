@@ -115,6 +115,40 @@
       any = true;
     }
 
+    /* The typefaces, and what each one is doing. Built from the sheet
+       rather than read off the live site: the preview is an iframe from
+       another document, and its stylesheets are not ours to inspect. */
+    var fontList = el("sheet-fonts");
+    fontList.textContent = "";
+    var fonts = entry.fonts || [];
+    fontList.hidden = fonts.length === 0;
+    fonts.forEach(function (f) {
+      var li = document.createElement("li");
+      li.className = "font";
+
+      var head = document.createElement("p");
+      head.className = "font__head";
+
+      var name = document.createElement("span");
+      name.className = "font__name";
+      name.textContent = f.name;
+
+      var weights = document.createElement("span");
+      weights.className = "font__weights";
+      weights.textContent = f.weights || "";
+
+      head.appendChild(name);
+      if (f.weights) head.appendChild(weights);
+
+      var where = document.createElement("p");
+      where.className = "font__where";
+      where.textContent = f.where || "";
+
+      li.appendChild(head);
+      if (f.where) li.appendChild(where);
+      fontList.appendChild(li);
+    });
+
     var hero = entry.hero || {};
     if (block("cell-hero", !!(hero.title || hero.phrase))) {
       el("sheet-hero-title").hidden = !text("sheet-hero-title", hero.title);
