@@ -421,6 +421,7 @@
     /* Artwork drawn on black needs the ground it was drawn for, or it
        opens as an empty rectangle. */
     dlg.classList.toggle("is-dark", link.dataset.dark !== undefined);
+    dlg.classList.toggle("is-light", link.dataset.light !== undefined);
 
     dlg.showModal();
   });

@@ -37,29 +37,29 @@
   /* Values match the homepage (css/site.css). The names date from the
      original dark site and now read inverted — --ink is the page ground and
      --chalk the text on it — so go by the comments, not the words. */
-  --ink:#F6F4FD;        /* Orbit --bg,        the page ground */
-  --slab:#FFFFFF;       /* Orbit --surface,   card faces */
-  --slab-2:#EDEAF8;     /* Orbit --bg-deep */
+  --ink:#0D0F14;        /* Orbit --bg,        the page ground */
+  --slab:#181B23;       /* Orbit --surface,   card faces */
+  --slab-2:#090B0F;     /* Orbit --bg-deep */
   /* The one thing that stays dark. All 351 demos were authored against this
      ground and light them from it; the code panel sits on it too. */
   --stage:#05070D;
-  --rule:#E3DFF2;       /* Orbit --line */
-  --rule-2:#D2CBE8;     /* a step stronger, for controls */
-  --chalk:#1F1B33;      /* Orbit --ink,       16.6:1 on white */
-  --chalk-2:#6E6A85;    /* Orbit --muted,      5.2:1 */
-  --chalk-3:#817D96;    /* lightest text still clearing AA at 4.5:1 */
-  --signal:#6D45C9;     /* Orbit --accent */
-  --signal-2:#5C3AA9;   /* Orbit --accent-hover */
-  --grad:linear-gradient(135deg,#6D45C9,#9A6BE8);
-  --signal-soft:rgba(109,69,201,.08);  /* Orbit --accent-soft */
-  --signal-dim:rgba(109,69,201,.35);
-  --on-signal:#FFFFFF;  /* Orbit --on-accent */
-  --veil:rgba(255,255,255,.82);        /* the masthead, frosted */
-  --chip:#EEF0F5;       /* Orbit --line-soft */
-  --shadow:0 1px 2px rgba(31,27,51,.05);
+  --rule:#262A36;       /* Orbit --line */
+  --rule-2:#39404F;     /* a step stronger, for controls */
+  --chalk:#F4F6F9;      /* Orbit --ink,       15.9:1 on a card */
+  --chalk-2:#8E96A6;    /* Orbit --muted,      5.8:1 */
+  --chalk-3:#7C8498;    /* lightest text still clearing AA at 4.6:1 */
+  --signal:#FF6B57;     /* Orbit --accent */
+  --signal-2:#FF8574;   /* Orbit --accent-hover */
+  --grad:linear-gradient(135deg,#FF6B57,#FFA183);
+  --signal-soft:rgba(255,107,87,.10);  /* Orbit --accent-soft */
+  --signal-dim:rgba(255,107,87,.35);
+  --on-signal:#0D0F14;  /* white on this coral is 2.8:1; the ground is 6.8 */
+  --veil:rgba(13,15,20,.82);           /* the masthead, frosted */
+  --chip:#1E222C;       /* Orbit --line-soft */
+  --shadow:0 1px 2px rgba(0,0,0,.05);
   /* the homepage's own ground: a light above the page, not a field behind it */
-  --wash:radial-gradient(900px 420px at 50% -120px, rgba(109,69,201,.12), transparent 70%),
-         linear-gradient(#F6F4FD,#EDEAF8);
+  --wash:radial-gradient(900px 420px at 50% -120px, rgba(255,107,87,.10), transparent 70%),
+         linear-gradient(#0D0F14,#090B0F);
 
   --r:16px;             /* Orbit --radius-md */
   --r-sm:10px;          /* Orbit --radius-sm */
@@ -159,9 +159,9 @@ body{
 .exportbtn:hover,.mobbtn:hover{border-color:var(--rule-2);color:var(--chalk)}
 /* always present, at the end of the toolbar next to Export — tinted on
    hover so it still reads as the destructive one of the group */
-.clearbtn:hover{border-color:#B42318;color:#B42318}
+.clearbtn:hover{border-color:#FF6B6B;color:#FF6B6B}
 /* the active state matches the card badge color, so button and card agree */
-.mobbtn[aria-pressed="true"]{background:#0F7A52;border-color:#0F7A52;color:#fff}
+.mobbtn[aria-pressed="true"]{background:#3DDC97;border-color:#3DDC97;color:#0D0F14}
 .mobbtn .n{margin-left:7px;font-variant-numeric:tabular-nums;opacity:.75}
 
 /* ---------- filter rail ---------- */
@@ -245,7 +245,7 @@ body.locked .gate{display:flex}
 .spec:hover{
   border-color:var(--rule-2);
   transform:translateY(-3px);
-  box-shadow:0 1px 2px rgba(31,27,51,.04), 0 14px 38px -16px rgba(31,27,51,.16);
+  box-shadow:0 1px 2px rgba(0,0,0,.04), 0 14px 38px -16px rgba(0,0,0,.16);
 }
 @media (prefers-reduced-motion:reduce){ .spec{transition:none} .spec:hover{transform:none} }
 /* gradient border: a flat fill painted over the padding box, with the gradient
@@ -313,9 +313,10 @@ body.locked .gate{display:flex}
   border:1px solid;border-radius:4px;padding:2px 6px;cursor:help;
 }
 /* darkened for a white card — the dark-theme versions sat at about 2.3:1 here */
-.mob.yes{color:#0F7A52;border-color:rgba(15,122,82,.35);background:rgba(15,122,82,.07)}
-.mob.tap{color:#8A6410;border-color:rgba(138,100,16,.35);background:rgba(138,100,16,.07)}
-.mob.no {color:#B42318;border-color:rgba(180,35,24,.35);background:rgba(180,35,24,.07)}
+/* lightened again for a dark card: the white-card versions sat at ~3.2:1 */
+.mob.yes{color:#3DDC97;border-color:rgba(61,220,151,.35);background:rgba(61,220,151,.08)}
+.mob.tap{color:#E8B339;border-color:rgba(232,179,57,.35);background:rgba(232,179,57,.08)}
+.mob.no {color:#FF6B6B;border-color:rgba(255,107,107,.35);background:rgba(255,107,107,.08)}
 /* Sized to be hit confidently mid-conversation, not hunted for. */
 .star-btn{
   display:grid;place-items:center;width:34px;height:34px;margin:-6px -6px -6px 0;
@@ -423,9 +424,9 @@ body.locked .gate{display:flex}
   border:1px solid var(--rule-2);border-radius:var(--r);
   background:var(--slab);color:var(--chalk);
   padding:22px;width:min(320px,88vw);
-  box-shadow:0 1px 2px rgba(31,27,51,.05), 0 22px 48px -18px rgba(31,27,51,.22);
+  box-shadow:0 1px 2px rgba(0,0,0,.05), 0 22px 48px -18px rgba(0,0,0,.22);
 }
-.expdlg::backdrop{background:rgba(31,27,51,.45);backdrop-filter:blur(3px)}
+.expdlg::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(3px)}
 
 .expdlg h3{
   margin:0 0 4px;font-family:var(--display);font-weight:700;font-size:20px;
@@ -469,20 +470,20 @@ body.locked .gate{display:flex}
   font-family:var(--body);font-weight:600;font-size:14px;
   background:var(--signal);border:0;border-radius:10px;padding:10px 18px;
   text-decoration:none;
-  box-shadow:0 1px 2px rgba(31,27,51,.12), 0 8px 20px -10px var(--signal);
+  box-shadow:0 1px 2px rgba(0,0,0,.12), 0 8px 20px -10px var(--signal);
   transition:background var(--dur-fast),transform var(--dur-fast),box-shadow var(--dur-fast);
 }
 /* :visited outranks .backlink on its own, and would repaint it purple */
 .backlink,.backlink:visited,.backlink:hover,.backlink:active{color:var(--on-signal)}
 .backlink:hover{
   background:var(--signal-2);transform:translateY(-1px);
-  box-shadow:0 1px 2px rgba(31,27,51,.14), 0 14px 26px -12px var(--signal);
+  box-shadow:0 1px 2px rgba(0,0,0,.14), 0 14px 26px -12px var(--signal);
 }
 
 .clrdlg-warn{
   margin:0;font-family:var(--body);font-size:12.5px;line-height:1.5;color:var(--chalk-2);
 }
-.clrdlg-go{background:#B42318;border:0;color:#fff}
+.clrdlg-go{background:#FF6B6B;border:0;color:#0D0F14}
 .clrdlg-go:hover{filter:brightness(1.08)}
 
 /* ---------- toast ---------- */
@@ -558,7 +559,7 @@ body.locked .gate{display:flex}
       <button type="submit" class="gate__btn">Unlock</button>
     </form>
     <p class="gate__msg" id="gateMsg" role="alert" aria-live="polite"></p>
-    <a class="gate__back" href="home.html">&#8592; Back to the site</a>
+    <a class="gate__back" href="index.html">&#8592; Back to the site</a>
   </div>
 </div>
 
@@ -583,7 +584,7 @@ body.locked .gate{display:flex}
                 title="Show only what works on a touch screen">Mobile friendly<span class="n" id="mobCount">0</span></button>
         <button class="exportbtn" id="exportBtn" title="Email or copy your favorites">Export</button>
         <button class="clearbtn" id="clearBtn" title="Unstar everything">Clear favorites</button>
-        <a class="backlink" href="home.html">&#8592; Back to site</a>
+        <a class="backlink" href="index.html">&#8592; Back to site</a>
       </div>
     </div>
     <nav class="rail" id="rail" role="tablist" aria-label="Effect categories"></nav>
