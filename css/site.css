@@ -37,9 +37,11 @@
      walked down until it clears AA (5.17 on the page, 5.55 on a card).
 
      A white card on this ground is 1.07:1, near enough invisible, so the
-     cards are read by their border rather than their fill. */
+     cards are read by their border rather than their fill.
+
+     There is no --bg-deep: the page is one flat colour with no ramp to
+     run to. The vault keeps its own, which it still uses. */
   --bg:      #f7f7f5;
-  --bg-deep: #f0f0ed;
   --surface: #ffffff;
   --ink:     #141414;
   --muted:   #5f5f5f;
@@ -77,12 +79,10 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   padding: 0 20px 72px;
+  /* One flat colour. The wash and the ramp both existed to light a card
+     that is no longer drawn; against an edgeless page they would only show
+     as a stain near the top. */
   background: var(--bg);
-  /* a light sitting above the card rather than a flat field behind it */
-  background-image:
-    radial-gradient(900px 420px at 50% -120px, rgba(255, 90, 31, 0.07), transparent 70%),
-    linear-gradient(var(--bg), var(--bg-deep));
-  background-attachment: fixed;
   font-family: var(--font);
   font-size: 16px;
   line-height: 1.6;
@@ -93,13 +93,17 @@ body {
 
 /* ---------- card ---------- */
 
+/* The page content column. It used to be drawn as a card on a ground;
+   now it is the ground, so it keeps the width and the centring and gives
+   up the face, the border, the corners and the lift.
+
+   overflow:hidden stays. It has nothing left to clip, but .window is the
+   scrolling ancestor the sticky header resolves against, and that is why
+   the header sits outside it. */
 .window {
   max-width: 720px;
   margin: 0 auto;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--lift);
+  background: transparent;
   overflow: hidden;
 }
 
