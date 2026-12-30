@@ -22,6 +22,17 @@
    departure is the two lower text tiers: the brand's muted value (#6b7386 on
    #10141f) reaches just 3.87:1, so those are lifted to clear 4.5:1. Surfaces,
    accents, gradient, radii and easings are brand-exact. */
+
+/* The homepage's brand face, so the lockup here is that typeface rather than
+   an approximation of it. Self-hosted, the same file home.html loads. */
+@font-face{
+  font-family:"Unbounded";
+  font-style:normal;
+  font-weight:700;
+  font-display:swap;
+  src:url(fonts/unbounded-700.woff2) format("woff2");
+}
+
 :root{
   /* Values match the homepage (css/site.css). The names date from the
      original dark site and now read inverted — --ink is the page ground and
@@ -105,18 +116,15 @@ body{
 .orbiter{animation:orbit-spin 12s linear infinite}
 @keyframes orbit-spin{ to{ transform:rotate(360deg) } }
 
+/* Matches the homepage lockup: Unbounded 700 at 23px in the accent, flat
+   rather than gradient-filled, and both words alike so "Orbit Features
+   Vault" reads as one name the way "Orbit Studio" does. */
 .wordmark{
-  font-family:var(--display);font-weight:700;font-size:23px;letter-spacing:.14em;
-  text-transform:uppercase;
-  /* the house gradient, clipped to the letterforms */
-  background:var(--grad);
-  -webkit-background-clip:text;
-          background-clip:text;
-  color:transparent;
-}
-.toolname{
-  font-family:var(--display);font-weight:500;font-size:19px;letter-spacing:.01em;
-  color:var(--chalk-2);
+  font-family:"Unbounded",var(--display);
+  font-weight:700;
+  font-size:23px;
+  letter-spacing:-.01em;
+  color:var(--signal);
 }
 @media (prefers-reduced-motion:reduce){
   .ring,.orbiter{animation:none}
@@ -498,8 +506,27 @@ body.locked .gate{display:flex}
 .expdlg-copy:hover{color:var(--chalk);border-color:var(--chalk-3)}
 .expdlg-note{margin:14px 0 0;font-family:var(--body);font-size:12.5px;line-height:1.5;color:var(--chalk-3)}
 /* return path to the main site, so the Vault is not a dead end */
-.backlink{display:inline-flex;align-items:center;gap:7px;font-family:var(--body);font-weight:600;font-size:13px;color:var(--chalk-2);text-decoration:none;border:1px solid var(--rule-2);border-radius:999px;padding:9px 14px;transition:color var(--dur-fast),border-color var(--dur-fast)}
-.backlink:hover{color:var(--signal);border-color:var(--signal-dim)}
+/* Its own row, under the toolbar and aligned to the same right edge the
+   buttons end on. The wrapper takes the full line; the link keeps its own
+   width, or a filled button would stretch the width of the bar. */
+.tools__back{flex-basis:100%;display:flex;justify-content:flex-end;margin-top:2px}
+
+/* Filled and blue, like the buttons on the homepage, rather than the
+   outlined control it was. */
+.backlink{
+  display:inline-flex;align-items:center;gap:7px;
+  font-family:var(--body);font-weight:600;font-size:14px;
+  background:var(--signal);border:0;border-radius:10px;padding:10px 18px;
+  text-decoration:none;
+  box-shadow:0 1px 2px rgba(13,18,34,.12), 0 8px 20px -10px var(--signal);
+  transition:background var(--dur-fast),transform var(--dur-fast),box-shadow var(--dur-fast);
+}
+/* :visited outranks .backlink on its own, and would repaint it purple */
+.backlink,.backlink:visited,.backlink:hover,.backlink:active{color:var(--on-signal)}
+.backlink:hover{
+  background:var(--signal-2);transform:translateY(-1px);
+  box-shadow:0 1px 2px rgba(13,18,34,.14), 0 14px 26px -12px var(--signal);
+}
 
 .clrdlg-warn{
   margin:0;font-family:var(--body);font-size:12.5px;line-height:1.5;color:var(--chalk-2);
@@ -607,8 +634,7 @@ body.locked .gate{display:flex}
             <text x="100" y="123" text-anchor="middle" class="orbit-mark">O</text>
           </svg>
         </span>
-        <span class="wordmark">Orbit</span>
-        <span class="toolname">Features Vault</span>
+        <span class="wordmark">Orbit Features Vault</span>
       </h1>
       <span class="tagline">
         <span class="tagline-main">We curate the features. You choose your favourites.</span>
@@ -619,9 +645,12 @@ body.locked .gate{display:flex}
         </button>
         <button class="mobbtn" id="mobFilter" aria-pressed="false"
                 title="Show only what works on a touch screen">Mobile friendly<span class="n" id="mobCount">0</span></button>
-        <a class="backlink" href="home.html">&#8592; Back to site</a>
         <button class="exportbtn" id="exportBtn" title="Email or copy your favorites">Export</button>
         <button class="clearbtn" id="clearBtn" title="Unstar everything">Clear favorites</button>
+
+        <span class="tools__back">
+          <a class="backlink" href="home.html">&#8592; Back to site</a>
+        </span>
       </div>
     </div>
     <div class="search">
