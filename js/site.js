@@ -50,6 +50,35 @@
         }
       }
 
+      /* Files, where the form takes them. Checked here rather than left to
+         the endpoint: a request refused for being too large comes back as a
+         bare failure, which tells the sender nothing about why or what to do
+         about it. */
+      var picker = form.querySelector('input[type="file"]');
+      if (picker) {
+        var chosen = picker.files;
+
+        if (picker.dataset.requireFile !== undefined && chosen.length === 0) {
+          note.classList.add("is-error");
+          note.textContent = "Choose at least one file to send.";
+          picker.focus();
+          return;
+        }
+
+        var total = 0;
+        for (var n = 0; n < chosen.length; n++) total += chosen[n].size;
+
+        var cap = Number(form.dataset.maxbytes || 0);
+        if (cap && total > cap) {
+          note.classList.add("is-error");
+          note.textContent =
+            "That is " + (total / 1048576).toFixed(1) + "MB, over the " +
+            Math.round(cap / 1048576) + "MB limit. Send them in two or three " +
+            "goes, or email them to mikeyounie@hotmail.com.";
+          return;
+        }
+      }
+
       note.classList.remove("is-error");
       note.textContent = "";
       submit.disabled = true;

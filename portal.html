@@ -67,7 +67,7 @@
 
       <ul class="meta">
         <li><span>Website Address</span> <a id="build-url" href="#" target="_blank" rel="noopener noreferrer"></a></li>
-        <li id="build-updated-row"><span>Updated</span> <span id="build-updated" style="color:var(--ink);min-width:0"></span></li>
+        <li id="build-updated-row"><span>Last Updated</span> <span id="build-updated" style="color:var(--ink);min-width:0"></span></li>
       </ul>
 
       <!-- The build sheet. Every block hides itself when its field is empty,
@@ -131,6 +131,44 @@
         If the preview above is blank, use <strong>Open in New Tab</strong>: some hosts
         refuse to be displayed inside another page.
       </p>
+
+      <h2 class="sheet__head">Your photos and files</h2>
+
+      <p class="formnote">
+        Photographs of your work, a logo, a price list, anything you want on
+        the site. They come straight to us.
+      </p>
+
+      <form id="files-form" novalidate
+            data-formspree
+            data-subject="Files from the client portal"
+            data-maxbytes="10485760"
+            data-sent="Thanks &mdash; they are with us. We will let you know once they are on the site.">
+        <div class="field">
+          <label for="u-email">Your email</label>
+          <input type="email" id="u-email" name="email" autocomplete="email" required>
+        </div>
+
+        <div class="field">
+          <label for="u-files">Photos or files</label>
+          <input type="file" id="u-files" name="upload" multiple data-require-file
+                 accept="image/*,.pdf,.doc,.docx,.txt,.heic">
+          <p class="fieldhint">
+            Up to 10MB at a time. Phone photographs are around 3MB each, so
+            three or four per send. More than that, send them in a couple of goes.
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="u-note">What are they? (optional)</label>
+          <textarea id="u-note" name="note" rows="3"
+                    placeholder="e.g. photos of the Watson Road job, for the gallery"></textarea>
+        </div>
+
+        <input type="hidden" id="u-project" name="project" value="">
+        <p><button class="btn" type="submit">Send my files</button></p>
+        <p class="formnote"></p>
+      </form>
 
       <h2 class="sheet__head">Changes you want</h2>
 
