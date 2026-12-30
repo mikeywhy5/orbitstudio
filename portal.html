@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Client Portal — Orbit Studio</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23c0c0c0'/%3E%3Ccircle cx='8' cy='8' r='5' fill='none' stroke='%23000080' stroke-width='2'/%3E%3C/svg%3E">
+<!-- The Orbit mark, the same one beside the name in the header. Two files:
+     a tab bar can be light or dark, and one icon cannot read on both. -->
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32-dark.png" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
@@ -80,24 +84,16 @@
           </div>
 
           <div class="sheet__block" id="cell-favicon" hidden>
-            <h3>Favicon<button type="button" class="infobtn" id="fav-info-btn"
-                    aria-expanded="false" aria-controls="fav-info"
-                    aria-label="What is a favicon?">i</button></h3>
+            <h3>Favicon</h3>
             <div class="sheet__fav">
               <span class="sheet__favtab"><img id="sheet-favicon" alt="" loading="lazy"></span>
+              <!-- The same for every build, so it sits in the page rather than
+                   in each client's encrypted sheet. -->
+              <p class="sheet__favnote">The small square that marks your site
+                on a browser tab.</p>
             </div>
           </div>
         </div>
-
-        <!-- Outside the two-column row on purpose. Inside the favicon cell it
-             was 196px wide, about 30 characters a line; out here it has the
-             sheet to spread across. A button and a panel rather than a title
-             attribute, because a tooltip never appears on a touch screen. -->
-        <p class="infopanel" id="fav-info" hidden>The small square that stands
-          in for your site &mdash; on a browser tab, in a bookmarks list, and on
-          a phone home screen when someone saves the page. It is drawn at about
-          16 pixels, roughly the size of a full stop, so it cannot carry a whole
-          logo. It is usually one letter or one shape taken from it.</p>
 
         <div class="sheet__block" id="cell-hero" hidden>
           <details class="disclose">

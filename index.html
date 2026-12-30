@@ -8,7 +8,11 @@
      announced. Remove this when the two files swap back. -->
 <title>Orbit Studio</title>
 <meta name="description" content="Orbit Studio builds custom websites and designs logos and business cards. Based in the Fraser Valley, B.C.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23c0c0c0'/%3E%3Ccircle cx='8' cy='8' r='5' fill='none' stroke='%23000080' stroke-width='2'/%3E%3C/svg%3E">
+<!-- The Orbit mark, the same one beside the name in the header. Two files:
+     a tab bar can be light or dark, and one icon cannot read on both. -->
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32-dark.png" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
@@ -46,8 +50,8 @@
 <main class="window">
   <div class="window__body">
 
-    <p class="tagline">Websites that don&rsquo;t look like everyone else&rsquo;s.</p>
-    <p class="lede">From simple one-pagers to feature-packed, interactive sites, Orbit Studio builds it all.</p>
+    <p class="tagline">Websites from a different orbit.</p>
+    <p class="lede">Custom websites, logos, business cards, photography, and video, all from one studio in BC&rsquo;s Fraser Valley.</p>
 
     <section id="services">
       <h2>Services</h2>
@@ -71,11 +75,11 @@
 
     <section>
       <h2>Features</h2>
-      <p>A few of the effects we can build into your site. There are hundreds more in the vault &mdash; ask us for the password and we&rsquo;ll send it over.</p>
+      <p>A few of the effects we can build into your site. There are hundreds more in the vault, open to anyone.</p>
       <ul class="features">
         <li>
           <h3>Before / After Slider</h3>
-          <p>Drag a handle to wipe between two photos of the same job. The most persuasive thing you can put on a trade portfolio.</p>
+          <p>Drag the handle to wipe between two pictures of the same thing &mdash; here, a client&rsquo;s old site and the one we built to replace it. On a trade site it is usually the job itself, before and after.</p>
 
           <div class="baf" id="baf" tabindex="0" role="slider"
                aria-label="Reveal the after image" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">

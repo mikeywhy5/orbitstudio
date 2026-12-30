@@ -439,17 +439,6 @@
       }
     }
 
-    /* Bound once per sign-in, like the changes form. */
-    var favBtn = el("fav-info-btn");
-    if (favBtn && !favBtn.dataset.bound) {
-      favBtn.dataset.bound = "1";
-      favBtn.addEventListener("click", function () {
-        var open = favBtn.getAttribute("aria-expanded") === "true";
-        favBtn.setAttribute("aria-expanded", open ? "false" : "true");
-        el("fav-info").hidden = open;
-      });
-    }
-
     currentClient = entry.client;
     renderBoard(entry.client);
 

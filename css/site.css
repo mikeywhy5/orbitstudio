@@ -379,8 +379,19 @@ a:hover { text-decoration: underline; }
 
 .features { margin: 0 0 24px; padding: 0; list-style: none; }
 
-.features li { padding: 17px 0; border-top: 1px solid var(--line-soft); }
-.features li:first-child { border-top: 0; padding-top: 0; }
+/* Cards, not rows divided by a hairline. Same face, border and radius as
+   the service cards above them, so the page has one idea of what a card is
+   rather than two. The demos inside already carry their own frames, which
+   is why these do not take the hover lift as well — a card that rises when
+   you reach for the thing inside it is the card getting in the way. */
+.features li {
+  padding: 20px;
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.features li + li { margin-top: 12px; }
 
 .features h3 { font-size: 16px; font-weight: 600; margin-bottom: 5px; letter-spacing: -0.01em; }
 .features p { color: var(--muted); font-size: 15px; }
@@ -729,25 +740,26 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
   backdrop-filter: blur(4px);
 }
 
-/* the same scene twice: flat and grey, then lit and graded */
+/* A real job rather than two gradients: the Apex Plumbing site as it was,
+   and the one that replaced it. Anchored to the top, since the top of a page
+   is where the two differ and what anyone sees first. */
 .baf__before {
-  background:
-    radial-gradient(120% 90% at 20% 15%, #6b7280 0%, transparent 60%),
-    linear-gradient(145deg, #4b5260, #2d323c);
+  background: url(../demo-site-before.webp) top center / cover no-repeat;
 }
-.baf__before span { background: rgba(255, 255, 255, 0.14); color: #e7e9ee; }
 
 .baf__after {
-  background:
-    radial-gradient(120% 90% at 20% 15%, #ffc46b 0%, transparent 62%),
-    linear-gradient(145deg, #ff7a1a, #b02a6b);
+  background: url(../demo-site-after.webp) top center / cover no-repeat;
   clip-path: inset(0 0 0 var(--p));     /* only the right of the handle shows */
 }
+
+/* One scrim for both labels. The pale one read well enough over a grey
+   gradient and would not over a photograph of a white bathroom. */
+.baf__img span { background: rgba(0, 0, 0, 0.55); color: #ffffff; }
 /* The after panel is clipped from the left, so a label in the bottom-left
    corner is inside the hidden part until the handle is almost at the edge.
    It belongs on the side that is actually showing. */
 .baf__after { place-items: end end; }
-.baf__after span { background: rgba(0, 0, 0, 0.22); color: #fff6ec; }
+
 
 .baf__handle {
   position: absolute;
@@ -920,6 +932,8 @@ h2.sheet__head + .actions { margin-top: 0; }
 
 .sheet__fav { display: flex; align-items: flex-start; gap: 12px; }
 
+.sheet__favnote { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+
 /* A browser tab is where a favicon has to work, so it is shown at that size
    rather than blown up to something flattering. */
 .sheet__favtab {
@@ -935,40 +949,7 @@ h2.sheet__head + .actions { margin-top: 0; }
 }
 
 .sheet__favtab img { display: block; width: 100%; height: auto; }
-/* An explainer the client can open, beside the word it explains. */
-.infobtn {
-  margin-left: 7px;
-  width: 16px;
-  height: 16px;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--muted);
-  font: 600 10px/1 var(--font);
-  cursor: pointer;
-  vertical-align: 1px;
-}
 
-.infobtn:hover { color: var(--accent-text); border-color: var(--accent-text); }
-.infobtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-.infobtn[aria-expanded="true"] {
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  border-color: var(--accent-text);
-}
-
-.infopanel {
-  margin: 12px 0 0;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--bg);
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--muted);
-}
 
 .sheet__herotitle {
   margin: 0 0 8px;
@@ -1466,7 +1447,14 @@ h2.sheet__head + .actions { margin-top: 0; }
     min-width: 0;
   }
 
-  .features li:nth-child(-n+2) { border-top: 0; padding-top: 0; }
+  /* These were cards-less rows once, and the top pair dropped the dividing
+     hairline that the rows above them did not need. As cards they need all
+     four sides, so that rule is gone.
+
+     Spacing has to be stated per row instead: li + li would put a gap above
+     the second card of the TOP row, which has nothing above it. */
+  .features li + li { margin-top: 0; }
+  .features li:nth-child(n+3) { margin-top: 12px; }
 }
 
 /* ---------- flip card ----------
@@ -1547,8 +1535,11 @@ h2.sheet__head + .actions { margin-top: 0; }
   white-space: nowrap;
   border: 0;
   border-radius: 99px;
-  background: var(--accent);
-  color: var(--on-accent);
+  /* Purple, and so white on it — the reverse of every other button here,
+     where the ink is what reads on the orange. White on this violet is
+     5.70:1; the ink on it would be 3.23 and fail. */
+  background: #7C3AED;
+  color: #ffffff;
   font-family: var(--font);
   font-size: 14px;
   font-weight: 600;
@@ -1556,7 +1547,7 @@ h2.sheet__head + .actions { margin-top: 0; }
   transition: width 450ms cubic-bezier(.65, 0, .35, 1), background 300ms ease;
 }
 
-.bln:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.bln:focus-visible { outline: 2px solid #7C3AED; outline-offset: 3px; }
 .bln.is-busy, .bln.is-done { width: 46px; cursor: default; }
 .bln.is-done { background: #3dbe7c; }
 .bln > span { transition: opacity 180ms ease; }

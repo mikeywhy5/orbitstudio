@@ -8,9 +8,11 @@
        This stays reachable for anyone given the link, but is kept out of
        search results until the site is announced. -->
 <title>The Vault &mdash; Orbit Studio</title>
-<!-- the Orbit Studio favicon, copied verbatim from orbit-digital/index.html:
-     cyan ring, violet orbiting dot, inline so it still works offline -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%2322d3ee' stroke-width='6'/%3E%3Ccircle cx='50' cy='10' r='8' fill='%238b5cf6'/%3E%3C/svg%3E">
+<!-- The Orbit mark, the same one beside the name in the header. Two files:
+     a tab bar can be light or dark, and one icon cannot read on both. -->
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32-dark.png" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -195,36 +197,6 @@ body{
   display:none;padding:70px 20px;text-align:center;color:var(--chalk-3);
   font-family:var(--mono);font-size:13px;
 }
-/* ---------- password gate ---------- */
-body.locked > *:not(.gate){display:none !important}
-body.locked{overflow:hidden}
-.gate{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
-  padding:24px;background:var(--ink);background-image:var(--wash)}
-body.locked .gate{display:flex}
-.gate__box{width:100%;max-width:400px;text-align:center}
-.gate__logo{display:block;width:62px;margin:0 auto 22px}
-.gate__logo svg{width:100%;height:auto;display:block}
-.gate__title{font-family:var(--display);font-weight:700;font-size:clamp(1.9rem,6vw,2.5rem);
-  letter-spacing:.01em;color:var(--chalk);margin:0 0 10px}
-.gate__sub{font-family:var(--body);font-size:14px;line-height:1.6;color:var(--chalk-2);margin:0 0 26px}
-.gate__form{display:flex;flex-direction:column;gap:10px}
-.gate__input{font-family:var(--body);font-size:15px;color:var(--chalk);text-align:center;
-  background:var(--slab);border:1px solid var(--rule-2);border-radius:var(--r-sm);padding:14px 16px;
-  transition:border-color var(--dur-fast)}
-.gate__input::placeholder{color:var(--chalk-3)}
-.gate__input:focus{outline:none;border-color:var(--signal)}
-.gate__btn{font-family:var(--body);font-weight:600;font-size:15px;color:var(--on-signal);
-  background:var(--signal);border:0;border-radius:var(--r-sm);padding:14px;cursor:pointer;
-  transition:filter var(--dur-fast)}
-.gate__btn:hover{filter:brightness(1.08)}
-.gate__msg{min-height:1.2em;margin:14px 0 0;font-family:var(--body);font-size:13px;color:#F0A0B0}
-.gate__back{display:inline-block;margin-top:26px;font-family:var(--body);font-size:13px;
-  color:var(--chalk-3);text-decoration:none}
-.gate__back:hover{color:var(--signal-text)}
-.gate.shake .gate__box{animation:gateShake 420ms var(--ease-out)}
-@keyframes gateShake{10%,90%{transform:translateX(-3px)}30%,70%{transform:translateX(6px)}
-  50%{transform:translateX(-6px)}100%{transform:translateX(0)}}
-@media (prefers-reduced-motion:reduce){.gate.shake .gate__box{animation:none}}
 
 .sheet.is-empty .empty{display:block}
 /* paging: a long catalogue arrives a screenful at a time rather than all 351 at once */
@@ -555,35 +527,8 @@ body.locked .gate{display:flex}
 }
 </style>
 </head>
-<body class="locked">
+<body>
 
-<div class="gate" id="gate">
-  <div class="gate__box">
-    <span class="gate__logo" aria-hidden="true">
-      <svg viewBox="0 0 200 200">
-        <defs>
-          <linearGradient id="gateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" style="stop-color:var(--signal)"/>
-            <stop offset="100%" style="stop-color:var(--signal-2)"/>
-          </linearGradient>
-        </defs>
-        <circle cx="100" cy="100" r="92" fill="none" stroke="url(#gateGrad)" stroke-width="7" stroke-dasharray="2 14"/>
-        <circle cx="100" cy="18" r="11" style="fill:var(--signal)"/>
-        <circle cx="100" cy="100" r="60" fill="none" stroke="url(#gateGrad)" stroke-width="7"/>
-        <text x="100" y="123" text-anchor="middle" class="orbit-mark">O</text>
-      </svg>
-    </span>
-    <h1 class="gate__title">The Vault</h1>
-    <p class="gate__sub">A private look at what we can build. Enter the password we gave you.</p>
-    <form class="gate__form" id="gateForm" novalidate>
-      <input type="password" id="gatePw" class="gate__input" placeholder="Password"
-             autocomplete="current-password" autocapitalize="off" spellcheck="false" aria-label="Password">
-      <button type="submit" class="gate__btn">Unlock</button>
-    </form>
-    <p class="gate__msg" id="gateMsg" role="alert" aria-live="polite"></p>
-    <a class="gate__back" href="index.html">&#8592; Back to the site</a>
-  </div>
-</div>
 
 <header class="masthead">
   <div class="masthead-in">
@@ -14019,57 +13964,11 @@ document.addEventListener('keydown', function(ev){
   if (ev.key === 'Escape' && document.activeElement === qInput){ qInput.value=''; state.q=''; resetPage(); apply(); qInput.blur(); }
 });
 
-/* ---- password gate --------------------------------------------------------
-   A deterrent, not a lock. Everything below still ships inside this file, so
-   anyone who opens devtools can read past it; what it buys is that the
-   catalogue is not simply there for anyone who finds the URL. The password is
-   kept as a SHA-256 digest rather than in plain text, and build() is deferred
-   until the gate opens so 351 stages never load behind it. */
-const GATE_HASH = "9877f886f03e5e1c520003c8fbf3ce3e81cf2dd1dc4548c96cc475614cb3f87c";
-const GATE_KEY  = "thevault.unlocked.v1";
-const gate    = document.getElementById("gate");
-const gateMsg = document.getElementById("gateMsg");
-let built = false;
-
-async function sha256(text){
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return [...new Uint8Array(buf)].map(function(b){ return b.toString(16).padStart(2,"0"); }).join("");
-}
-
-function unlock(){
-  document.body.classList.remove("locked");
-  if (!built){ built = true; build(); }
-}
-
-document.getElementById("gateForm").addEventListener("submit", async function(ev){
-  ev.preventDefault();
-  const input = document.getElementById("gatePw");
-  const tried = input.value.trim().toLowerCase();
-  if (!tried){ gateMsg.textContent = "Enter the password to continue."; return; }
-
-  if (!window.isSecureContext || !crypto.subtle){
-    gateMsg.textContent = "This page has to be opened over https to unlock.";
-    return;
-  }
-
-  if (await sha256(tried) === GATE_HASH){
-    try { localStorage.setItem(GATE_KEY, "1"); } catch(err){}
-    gateMsg.textContent = "";
-    unlock();
-  } else {
-    gateMsg.textContent = "That password is not right.";
-    input.select();
-    gate.classList.remove("shake");
-    void gate.offsetWidth;        // restart the animation on a repeat attempt
-    gate.classList.add("shake");
-  }
-});
-
-/* Someone who has already been let in should not have to ask again. */
-let alreadyIn = false;
-try { alreadyIn = localStorage.getItem(GATE_KEY) === "1"; } catch(err){}
-if (alreadyIn) unlock();
-else document.getElementById("gatePw").focus();
+  /* The catalogue is open. It used to sit behind a password and build()
+     was held back so 351 stages never loaded behind the gate; with no gate
+     to wait for, it just builds. The stages are still lazy, so what loads
+     is what you scroll to. */
+  build();
 </script>
 </body>
 </html>
