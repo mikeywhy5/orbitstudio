@@ -30,8 +30,12 @@
       <form id="gate-form" novalidate>
         <div class="field">
           <label for="gate-pw">Password</label>
-          <input type="password" id="gate-pw" autocomplete="current-password"
-                 autocapitalize="off" spellcheck="false" required>
+          <!-- Deliberately not type="password": the characters stay readable
+               so a client can see what they are typing. autocorrect is off
+               as well as spellcheck — a visible field on iOS gets Safari's
+               correction, which a masked one never did. -->
+          <input type="text" id="gate-pw" autocomplete="current-password"
+                 autocapitalize="off" autocorrect="off" spellcheck="false" required>
         </div>
         <button type="submit" class="btn" id="gate-go">View My Build</button>
         <p class="formnote" id="gate-note" role="alert" aria-live="polite"></p>
