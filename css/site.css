@@ -55,6 +55,10 @@
   --on-accent: #141414;
   --error:   #c62828;
   --radius:  18px;
+  /* The page gutter, in one place. The header cancels it with a negative
+     margin to run edge to edge, so the two must always agree — as separate
+     literals they did not, and the header hung 6px off a phone screen. */
+  --gutter:  20px;
 
   --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
           "Helvetica Neue", Arial, sans-serif;
@@ -79,7 +83,7 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  padding: 0 20px 72px;
+  padding: 0 var(--gutter) 72px;
   /* One flat colour. The wash and the ramp both existed to light a card
      that is no longer drawn; against an edgeless page they would only show
      as a stain near the top. */
@@ -151,6 +155,13 @@ body {
   /* A hairline, because white on this off-white page is 1.07:1 — the bar
      would otherwise be the right colour and still invisible. */
   border-bottom: 1px solid var(--line-soft);
+  /* body carries 20px of side padding to keep the content column off the
+     screen edge. The header is a child of that padding, so its white
+     stopped 20px short and left a strip of page down either side — barely
+     noticeable at 1200px, obvious across a widescreen. It steps back out
+     to the full width; its own inner column keeps the content aligned. */
+  margin-left: calc(-1 * var(--gutter));
+  margin-right: calc(-1 * var(--gutter));
 }
 
 .siteheader__in {
@@ -649,7 +660,8 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
 /* ---------- phone ---------- */
 
 @media (max-width: 560px) {
-  body { padding: 0 14px 48px; }
+  :root { --gutter: 14px; }
+  body { padding-bottom: 48px; }
   .window { border-radius: 16px; }
   .window__body { padding: 26px 20px; }
   .siteheader__in { padding: 12px 14px; }
