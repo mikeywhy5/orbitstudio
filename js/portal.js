@@ -267,6 +267,38 @@
      it. A board we both read from the same list needs somewhere to keep
      it that is not a static file host.
      ------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------
+     Where the board keeps its posts.
+
+     Fill these two in and every client sees the same list, whichever
+     device they open it on. Leave them empty and the board falls back to
+     this browser only, which is where it started.
+
+     Both values are public by design: the anon key is meant to ship in a
+     page, and the table is guarded by row-level security rather than by
+     keeping the key secret. The honest consequence is that anyone who
+     reads the page source can read the posts, so nothing belongs on this
+     board that would matter if a stranger saw it.
+
+     Setup is in vault-src/supabase-setup.md.
+     ------------------------------------------------------------------ */
+  var SUPABASE_URL = "";          // https://<project>.supabase.co
+  var SUPABASE_KEY = "";          // the anon / public key
+  var SUPABASE_TABLE = "changes";
+
+  function sharedBoard() { return !!(SUPABASE_URL && SUPABASE_KEY); }
+
+  function restUrl(query) {
+    return SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/" + SUPABASE_TABLE +
+           (query ? "?" + query : "");
+  }
+
+  function restHeaders(extra) {
+    var h = { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY };
+    for (var k in extra) h[k] = extra[k];
+    return h;
+  }
+
   var BOARD_KEY = "orbit.portal.changes.v1";
   var currentClient = "";
 
@@ -296,14 +328,16 @@
     });
   }
 
-  function renderBoard(client) {
-    var posts = readPosts(client);
+  async function renderBoard(client) {
+    var posts = sharedBoard() ? await fetchPosts(client) : readPosts(client);
     var wrap = el("board");
     var list = el("board-list");
 
     wrap.hidden = posts.length === 0;
     el("board-count").textContent =
       posts.length + (posts.length === 1 ? " change posted" : " changes posted");
+    el("board-where").textContent =
+      sharedBoard() ? "visible to everyone on this project" : "kept on this device";
 
     list.textContent = "";
     posts.forEach(function (post) {
@@ -324,11 +358,64 @@
     });
   }
 
-  function addPost(client, text) {
+  /* Reads the shared list for this project, newest first. A failure here
+     is reported rather than swallowed: an empty board that is empty because
+     the request failed looks exactly like one nobody has posted to. */
+  async function fetchPosts(client) {
+    try {
+      var res = await fetch(
+        restUrl("project=eq." + encodeURIComponent(client) +
+                "&select=at,text&order=at.desc"),
+        { headers: restHeaders() }
+      );
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      boardTrouble("");
+      return await res.json();
+    } catch (err) {
+      console.warn("[orbit] could not read the board:", err);
+      boardTrouble("The posted changes could not be loaded just now. " +
+                   "Anything you post still reaches us.");
+      return [];
+    }
+  }
+
+  function boardTrouble(message) {
+    var note = el("board-trouble");
+    note.textContent = message;
+    note.hidden = !message;
+  }
+
+  async function addPost(client, text) {
     if (!text) return;
-    var posts = readPosts(client);
-    posts.unshift({ at: new Date().toISOString(), text: text });
-    writePosts(client, posts);
+
+    if (!sharedBoard()) {
+      var posts = readPosts(client);
+      posts.unshift({ at: new Date().toISOString(), text: text });
+      writePosts(client, posts);
+      renderBoard(client);
+      return;
+    }
+
+    try {
+      var res = await fetch(restUrl(), {
+        method: "POST",
+        headers: restHeaders({
+          "Content-Type": "application/json",
+          Prefer: "return=minimal",
+        }),
+        body: JSON.stringify({ project: client, text: text }),
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      boardTrouble("");
+    } catch (err) {
+      /* The post is already on its way to us by email, so it is not lost —
+         but the board is about to redraw without it, and saying nothing
+         would make it look as though the post vanished. */
+      console.warn("[orbit] could not post to the board:", err);
+      boardTrouble("That did not reach the board, but it did reach us by " +
+                   "email. It will appear once we add it.");
+    }
+
     renderBoard(client);
   }
 

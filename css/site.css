@@ -1251,3 +1251,15 @@ h2.sheet__head + .actions { margin-top: 0; }
   .sheet__thumb { transition: none; }
   .sheet__thumb:hover { transform: none; }
 }
+
+/* Said out loud when the shared board cannot be reached: an empty board
+   that failed to load looks the same as one nobody has posted to. */
+.board__trouble {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--error);
+  background: rgba(180, 35, 24, 0.06);
+  border: 1px solid rgba(180, 35, 24, 0.25);
+  border-radius: 9px;
+}
