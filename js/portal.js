@@ -282,8 +282,8 @@
 
      Setup is in vault-src/supabase-setup.md.
      ------------------------------------------------------------------ */
-  var SUPABASE_URL = "";          // https://<project>.supabase.co
-  var SUPABASE_KEY = "";          // the anon / public key
+  var SUPABASE_URL = "https://emqvkbrqladnyqmqafvl.supabase.co";
+  var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVtcXZrYnJxbGFkbnlxbXFhZnZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1OTY0NzUsImV4cCI6MjExNDE3MjQ3NX0.heHPwM5TFVRMzhmM9o7OWfgVGF71LS23Un3NZV8wE3w";
   var SUPABASE_TABLE = "changes";
 
   function sharedBoard() { return !!(SUPABASE_URL && SUPABASE_KEY); }
