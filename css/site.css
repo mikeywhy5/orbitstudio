@@ -60,12 +60,13 @@
           "Helvetica Neue", Arial, sans-serif;
   --display: "Unbounded", var(--font);
 
-  /* On a dark page a shadow has to be darker than the page to read at
-     all, so these are black rather than tinted. */
-  --lift: 0 1px 2px rgba(0, 0, 0, 0.30),
-          0 14px 38px -16px rgba(0, 0, 0, 0.55);
-  --lift-hi: 0 1px 2px rgba(0, 0, 0, 0.35),
-             0 22px 48px -18px rgba(0, 0, 0, 0.65);
+  /* Tuned for a light page. The dark-page values were 0.30 and 0.55
+     black, which on white stop reading as a lift and start reading as
+     dirt under the card. */
+  --lift: 0 1px 2px rgba(20, 20, 20, 0.05),
+          0 14px 38px -16px rgba(20, 20, 20, 0.16);
+  --lift-hi: 0 1px 2px rgba(20, 20, 20, 0.07),
+             0 22px 48px -18px rgba(20, 20, 20, 0.20);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -105,6 +106,20 @@ body {
   margin: 0 auto;
   background: transparent;
   overflow: hidden;
+}
+
+/* The portal asks for its frame back. A client signing in is looking at a
+   document about their own build, and a sheet with edges reads as something
+   prepared for them; the open page reads as a website. The marketing pages
+   stay flat.
+
+   The fill does almost none of the work here — white on this ground is
+   1.07:1 — so the border and the lift are what draw the edge. */
+.window--card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--lift);
 }
 
 .window + .window { margin-top: 24px; }
