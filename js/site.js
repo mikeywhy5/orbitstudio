@@ -69,7 +69,19 @@
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
 
-        note.textContent = form.dataset.sent || "Thanks \u2014 that is sent.";
+        var sentText = form.dataset.sent || "Thanks \u2014 that is sent.";
+        note.textContent = sentText;
+
+        /* Opt-in, so a form that promises a reply keeps saying so. The text
+           is checked before clearing: a second submit may have put an error
+           there in the meantime, and that must not be wiped by a timer the
+           previous send started. */
+        var clearAfter = Number(form.dataset.sentClear || 0);
+        if (clearAfter) {
+          setTimeout(function () {
+            if (note.textContent === sentText) note.textContent = "";
+          }, clearAfter);
+        }
 
         /* Announced only after the endpoint confirmed it, and with the data
            as it was before reset() empties the fields. A page that wants to
