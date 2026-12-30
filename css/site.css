@@ -277,6 +277,12 @@ h2::after {
 
 section + section { margin-top: 44px; }
 
+/* An adjacent-sibling selector does not know the sibling is not rendered.
+   The portal keeps its gate and its build as two sections and hides one,
+   so the visible one was being spaced off a section that was not there —
+   44px of card padding plus 44px of separation, above the first word. */
+section[hidden] + section { margin-top: 0; }
+
 p { margin: 0 0 10px; }
 p:last-child { margin-bottom: 0; }
 
