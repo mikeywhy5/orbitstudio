@@ -300,6 +300,20 @@ body.locked .gate{display:flex}
   border-radius:5px;padding:3px 7px;backdrop-filter:blur(6px);
 }
 
+.search{position:relative;width:450px;max-width:100%;margin:0 0 12px}
+.search input{
+  width:100%;background:var(--slab);border:1px solid var(--rule);color:var(--chalk);
+  font-family:var(--mono);font-size:13px;padding:10px 36px 10px 13px;border-radius:var(--r-sm);outline:none;
+}
+.search input::placeholder{color:var(--chalk-3)}
+.search input:focus{border-color:var(--rule-2)}
+.search kbd{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);pointer-events:none;
+  font-family:var(--mono);font-size:10px;color:var(--chalk-3);border:1px solid var(--rule);
+  border-radius:4px;padding:1px 5px;
+}
+.search input:focus + kbd{opacity:0}
+
 .body{padding:13px 15px 0;flex:1 1 auto}
 .idrow{display:flex;align-items:center;gap:10px;margin-bottom:3px}
 .refid{
@@ -590,6 +604,10 @@ body.locked .gate{display:flex}
         <button class="clearbtn" id="clearBtn" title="Unstar everything">Clear favorites</button>
         <a class="backlink" href="index.html">&#8592; Back to site</a>
       </div>
+    </div>
+    <div class="search">
+      <input id="q" type="search" autocomplete="off" placeholder="Search effects, techniques, tags" aria-label="Search effects">
+      <kbd>/</kbd>
     </div>
     <nav class="rail" id="rail" role="tablist" aria-label="Effect categories"></nav>
   </div>
@@ -13418,11 +13436,12 @@ function savePicks(){
 const grid   = document.getElementById('grid');
 const sheet  = document.getElementById('sheet');
 const rail   = document.getElementById('rail');
+const qInput = document.getElementById('q');
 const toastEl= document.getElementById('toast');
 
 // `only` is null or 'yes' (touch-friendly). Kept as a value rather than a
 // boolean so another suitability filter can be added without reworking apply().
-let state = { cat:'all', onlyPicked:false, only:null, limit:25 };
+let state = { cat:'all', q:'', onlyPicked:false, only:null, limit:25 };
 
 const cards = [];
 const railCounts = {};
@@ -13705,7 +13724,13 @@ function build(){
     });
 
     cards.push({
-      e:e, card:card, mobile:mobileRating(e)
+      e:e, card:card, mobile:mobileRating(e),
+      /* Built once per card rather than per keystroke: searching 351 of
+         these on every letter typed is the one thing that would make the
+         box feel slow. */
+      hay:(e.title + ' ' + e.desc + ' ' + e.tags.join(' ') + ' ' +
+           (e.trigger || e.meta || '') + ' ' + e.ref + ' ' +
+           MOBILE_LABEL[mobileRating(e)][0]).toLowerCase()
     });
   });
 
@@ -13766,6 +13791,7 @@ const moreBtn  = document.getElementById('moreBtn');
 function resetPage(){ state.limit = pageSize(); }
 
 function apply(){
+  const q = state.q.trim().toLowerCase();
 
   // Everything except the category filter. Used twice: once to decide what is
   // visible, and once to recount the category tabs — otherwise a tab claims
@@ -13773,7 +13799,8 @@ function apply(){
   // reads as the filter being broken.
   function passesRest(c){
     return (!state.onlyPicked || picks.has(c.e.id)) &&
-           (!state.only || c.mobile === state.only);
+           (!state.only || c.mobile === state.only) &&
+           (!q || c.hay.indexOf(q) > -1);
   }
 
   const tally = {};
@@ -13828,6 +13855,14 @@ moreBtn.addEventListener('click', function(){
 });
 
 /* --- controls --- */
+/* Debounced: a keystroke redraws 351 cards, and doing that on every letter
+   of a word is what makes a search box feel heavy. */
+let qTimer;
+qInput.addEventListener('input', function(){
+  clearTimeout(qTimer);
+  qTimer = setTimeout(function(){ state.q = qInput.value; resetPage(); apply(); }, 120);
+});
+
 
 document.getElementById('pickFilter').addEventListener('click', function(){
   state.onlyPicked = !state.onlyPicked;
@@ -13973,6 +14008,12 @@ document.getElementById('clrGo').addEventListener('click', function(){
 });
 // click the backdrop to dismiss
 expDlg.addEventListener('click', function(ev){ if (ev.target === expDlg) expDlg.close(); });
+
+/* "/" to search from anywhere, Escape to clear and step back out of it. */
+document.addEventListener('keydown', function(ev){
+  if (ev.key === '/' && document.activeElement !== qInput){ ev.preventDefault(); qInput.focus(); qInput.select(); }
+  if (ev.key === 'Escape' && document.activeElement === qInput){ qInput.value=''; state.q=''; resetPage(); apply(); qInput.blur(); }
+});
 
 /* ---- password gate --------------------------------------------------------
    A deterrent, not a lock. Everything below still ships inside this file, so
