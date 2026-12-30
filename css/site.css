@@ -1498,3 +1498,10 @@ h2.sheet__head + .actions { margin-top: 0; }
 @media (max-width: 699px) {
   .features .features__wide { display: none; }
 }
+
+/* Prose inside a disclosure. The swatch and asset lists bring their own
+   padding; a block of text has none of its own, so without this it sits
+   flush against the panel border. */
+.disclose > .disclose__body { padding: 2px 14px 14px; }
+.disclose > .disclose__body > :first-child { margin-top: 0; }
+.disclose > .disclose__body > :last-child { margin-bottom: 0; }

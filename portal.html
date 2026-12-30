@@ -92,9 +92,22 @@
         </div>
 
         <div class="sheet__block" id="cell-hero" hidden>
-          <h3>Hero section</h3>
-          <p class="sheet__herotitle" id="sheet-hero-title"></p>
-          <p class="sheet__herophrase" id="sheet-hero-phrase"></p>
+          <details class="disclose">
+            <summary>
+              <span class="disclose__title">Hero section</span>
+              <!-- Empty, but it is what pushes the chevron to the right edge,
+                   and there is no honest count to put in it. -->
+              <span class="disclose__count"></span>
+              <svg class="disclose__chev" viewBox="0 0 12 8" aria-hidden="true">
+                <path d="M1 1.5 6 6.5l5-5" fill="none" stroke="currentColor"
+                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </summary>
+            <div class="disclose__body">
+              <p class="sheet__herotitle" id="sheet-hero-title"></p>
+              <p class="sheet__herophrase" id="sheet-hero-phrase"></p>
+            </div>
+          </details>
         </div>
 
         <div class="sheet__block" id="cell-colors" hidden>
