@@ -958,3 +958,34 @@ h2.sheet__head + .actions { margin-top: 0; }
 
 #changes-form { margin: 0 0 26px; }
 #changes-form .formnote:empty { display: none; }
+
+/* ---------- client portal: the project page's own bar ----------
+   Names the page on the left and offers the way out on the right, above
+   the project it is showing. Only on the unlocked view — the gate already
+   has its own way back, under the phone number. */
+
+.portalbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 0 0 26px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* The same treatment as the wordmark on every other page. */
+.portalbar__title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--accent);
+}
+
+@media (max-width: 560px) {
+  .portalbar { gap: 12px; margin-bottom: 22px; padding-bottom: 14px; }
+  .portalbar__title { font-size: 20px; }
+}
