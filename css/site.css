@@ -1176,3 +1176,17 @@ h2.sheet__head + .actions { margin-top: 0; }
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* The asset list inside its disclosure, matching the palette's. */
+.disclose > .sheet__assets { padding: 2px 10px 10px; gap: 6px; }
+
+/* Framed by the disclosure already, so the rows drop their own box and the
+   nested per-asset toggles read as rows rather than cards within a card. */
+.disclose > .sheet__assets li { border-color: transparent; background: none; }
+.disclose > .sheet__assets .asset > summary,
+.disclose > .sheet__assets .asset--plain { padding: 8px 4px; }
+.disclose > .sheet__assets .asset > p { padding: 0 4px 10px 82px; }
+
+@media (max-width: 560px) {
+  .disclose > .sheet__assets .asset > p { padding-left: 4px; }
+}

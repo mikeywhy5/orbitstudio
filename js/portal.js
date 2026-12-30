@@ -162,6 +162,8 @@
 
     var assets = entry.assets || [];
     if (block("cell-assets", assets.length > 0)) {
+      el("assets-count").textContent =
+        assets.length + (assets.length === 1 ? " item" : " items");
       var ul = el("sheet-assets");
       ul.textContent = "";
       assets.forEach(function (a) {
