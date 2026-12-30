@@ -225,6 +225,10 @@ body.locked .gate{display:flex}
 .sheet.is-empty .empty{display:block}
 /* paging: a long catalogue arrives a screenful at a time rather than all 351 at once */
 .morewrap{display:flex;justify-content:center;padding:34px 0 8px}
+/* An explicit display beats the browser's own [hidden]{display:none}, so
+   without this the attribute sets and the button stays on screen — which it
+   did in every category with nothing left to show, not only the colours. */
+.morewrap[hidden]{display:none}
 .sheet.is-empty .morewrap{display:none}
 .morebtn{font-family:var(--body);font-weight:600;font-size:14px;color:var(--chalk);
   background:none;border:1px solid var(--rule-2);border-radius:999px;padding:13px 30px;cursor:pointer;
