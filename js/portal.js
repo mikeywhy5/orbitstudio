@@ -170,13 +170,23 @@
         var li = document.createElement("li");
 
         if (a.file) {
-          var thumb = document.createElement("span");
+          /* A button, not a span with a click on it: it has to be reachable
+             and operable from the keyboard like any other control. */
+          var thumb = document.createElement("button");
+          thumb.type = "button";
           thumb.className = "sheet__thumb" + (a.dark ? " is-dark" : "");
+          thumb.setAttribute("aria-label", "Enlarge " + (a.name || "image"));
+
           var img = document.createElement("img");
           img.src = a.file;
           img.alt = "";
           img.loading = "lazy";
           thumb.appendChild(img);
+
+          thumb.addEventListener("click", function () {
+            openLightbox(a);
+          });
+
           li.appendChild(thumb);
         }
 
@@ -200,6 +210,49 @@
 
     el("build-sheet").hidden = !any;
   }
+
+  /* ------------------------------------------------------------------
+     The enlarged asset.
+
+     showModal() rather than a div with a high z-index: it brings Escape,
+     the focus trap, the inert background and the return of focus to the
+     thumbnail with it, none of which is worth rewriting.
+     ------------------------------------------------------------------ */
+  function openLightbox(a) {
+    var dlg = el("lightbox");
+    var img = el("lightbox-img");
+
+    img.src = a.file;
+    img.alt = a.name || "";
+    el("lightbox-cap").textContent = a.note || a.name || "";
+
+    /* The header logo is white artwork on nothing. On a white sheet it
+       would open as an empty rectangle, so the dialog takes the dark
+       ground the asset was drawn for. */
+    dlg.classList.toggle("is-dark", a.dark === true);
+
+    if (typeof dlg.showModal === "function") dlg.showModal();
+    else window.open(a.file, "_blank", "noopener");   // no dialog support
+  }
+
+  (function wireLightbox() {
+    var dlg = el("lightbox");
+    if (!dlg) return;
+
+    el("lightbox-close").addEventListener("click", function () { dlg.close(); });
+
+    /* A click that lands on the dialog itself is a click on the backdrop:
+       anything on the picture targets the picture. */
+    dlg.addEventListener("click", function (ev) {
+      if (ev.target === dlg) dlg.close();
+    });
+
+    /* Dropping the source on close stops a large image sitting in memory,
+       and stops the previous one flashing up before the next loads. */
+    dlg.addEventListener("close", function () {
+      el("lightbox-img").removeAttribute("src");
+    });
+  })();
 
   /* ------------------------------------------------------------------
      The change board.
