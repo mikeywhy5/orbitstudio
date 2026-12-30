@@ -105,16 +105,9 @@ body{
 .brandrow{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:16px 0 12px}
 /* ---------- Orbit brand lockup ---------- */
 .brand{display:flex;align-items:center;gap:11px;margin:0;line-height:1}
-.orbit-logo{width:34px;height:34px;flex:none}
-.orbit-logo svg{width:100%;height:100%;overflow:visible}
-.orbit-mark{
-  font-family:var(--display);font-weight:700;font-size:62px;fill:var(--chalk);
-}
-/* both groups pivot on the logo center, not their own bounding box */
-.ring,.orbiter{transform-box:view-box;transform-origin:100px 100px}
-.ring{animation:orbit-spin 30s linear infinite}
-.orbiter{animation:orbit-spin 12s linear infinite}
-@keyframes orbit-spin{ to{ transform:rotate(360deg) } }
+/* The homepage's own mark, still rather than spinning. Sized by height and
+   left to find its width, as it is not square. */
+.orbit-logo{display:block;height:30px;width:auto;flex:none}
 
 /* Matches the homepage lockup: Unbounded 700 at 23px in the accent, flat
    rather than gradient-filled, and both words alike so "Orbit Features
@@ -126,19 +119,18 @@ body{
   letter-spacing:-.01em;
   color:var(--signal);
 }
-@media (prefers-reduced-motion:reduce){
-  .ring,.orbiter{animation:none}
-}
+/* Its own line, under the title rather than beside it: flex-basis forces
+   the wrap, and order puts it after the toolbar it now sits below. */
 .tagline{
-  display:flex;flex-direction:column;gap:3px;align-self:center;
+  flex-basis:100%;order:3;margin:2px 0 0;
   font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;
-  color:var(--chalk-3);margin-right:auto;
+  color:var(--chalk-3);
 }
 .tagline b{color:var(--chalk-2);font-weight:400}
 
 /* Six controls plus a search field outgrow a mid-width masthead, so let the
    row wrap rather than push the page into a horizontal scroll. */
-.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
 
 /* its own row now, sitting between the toolbar and the category rail rather
    than sharing space with the filter buttons */
@@ -286,10 +278,8 @@ body.locked .gate{display:flex}
 }
 .stagebtns button:hover{color:var(--signal);border-color:var(--signal)}
 
-/* Replay is a convenience, so it stays out of the way until you go looking.
-   Play is the fix for missing a scroll animation, so it is always visible. */
-.replay{opacity:0}
-.stage:hover .replay,.replay:focus-visible{opacity:1}
+/* The only control on a stage, so it stays visible rather than waiting to
+   be hunted for. */
 .play{opacity:.62}
 .stage:hover .play,.play:focus-visible{opacity:1}
 .play.on{opacity:1;color:var(--signal);border-color:var(--signal)}
@@ -466,11 +456,6 @@ body.locked .gate{display:flex}
 .expdlg-copy:hover{color:var(--chalk);border-color:var(--chalk-3)}
 .expdlg-note{margin:14px 0 0;font-family:var(--body);font-size:12.5px;line-height:1.5;color:var(--chalk-3)}
 /* return path to the main site, so the Vault is not a dead end */
-/* Its own row, under the toolbar and aligned to the same right edge the
-   buttons end on. The wrapper takes the full line; the link keeps its own
-   width, or a filled button would stretch the width of the bar. */
-.tools__back{flex-basis:100%;display:flex;justify-content:flex-end;margin-top:2px}
-
 /* Filled and blue, like the buttons on the homepage, rather than the
    outlined control it was. */
 .backlink{
@@ -537,7 +522,7 @@ body.locked .gate{display:flex}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .toast,.star-btn,.replay{transition:none}
+  .toast,.star-btn,.play{transition:none}
 }
 </style>
 </head>
@@ -575,30 +560,13 @@ body.locked .gate{display:flex}
   <div class="masthead-in">
     <div class="brandrow">
       <h1 class="brand">
-        <span class="orbit-logo" aria-hidden="true">
-          <svg viewBox="0 0 200 200">
-            <defs>
-              <linearGradient id="orbitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%"   style="stop-color:var(--signal)"/>
-                <stop offset="100%" style="stop-color:var(--signal-2)"/>
-              </linearGradient>
-            </defs>
-            <g class="ring">
-              <circle cx="100" cy="100" r="92" fill="none" stroke="url(#orbitGrad)"
-                      stroke-width="7" stroke-dasharray="2 14"/>
-            </g>
-            <g class="orbiter">
-              <circle cx="100" cy="18" r="11" style="fill:var(--signal)"/>
-            </g>
-            <circle cx="100" cy="100" r="60" fill="none" stroke="url(#orbitGrad)" stroke-width="7"/>
-            <text x="100" y="123" text-anchor="middle" class="orbit-mark">O</text>
-          </svg>
-        </span>
+        <img class="orbit-logo" src="logo-orbit-mark-static.webp" alt="" width="136" height="95">
         <span class="wordmark">Orbit Features Vault</span>
       </h1>
       <span class="tagline">
         <span class="tagline-main">We curate the features. You choose your favourites.</span>
       </span>
+
       <div class="tools">
         <button class="pickbtn" id="pickFilter" aria-pressed="false">
           <span class="star">&#9733;</span><span>Favorites</span><span class="n" id="pickCount">0</span>
@@ -607,10 +575,7 @@ body.locked .gate{display:flex}
                 title="Show only what works on a touch screen">Mobile friendly<span class="n" id="mobCount">0</span></button>
         <button class="exportbtn" id="exportBtn" title="Email or copy your favorites">Export</button>
         <button class="clearbtn" id="clearBtn" title="Unstar everything">Clear favorites</button>
-
-        <span class="tools__back">
-          <a class="backlink" href="home.html">&#8592; Back to site</a>
-        </span>
+        <a class="backlink" href="home.html">&#8592; Back to site</a>
       </div>
     </div>
     <nav class="rail" id="rail" role="tablist" aria-label="Effect categories"></nav>
@@ -13506,65 +13471,104 @@ const io = new IntersectionObserver(function(entries){
    gesture aimed at it often moves the page instead. Play reloads the stage so
    one-shot reveals re-arm, holds still for a beat, then drives the stage's own
    scroll position to the bottom on an ease-in-out. */
-function stopPlay(stage, btn){
-  stage.dataset.playing = '';
-  btn.innerHTML = '&#9654;';
-  btn.title = 'Play the scroll';
-  btn.classList.remove('on');
+/* ---- the stage control -------------------------------------------------
+   One button per stage. A press restarts the demo from the beginning,
+   whether or not it is already running, and the button returns to its idle
+   face two seconds after the demo has finished — so the next press is
+   obviously there to make.
+
+   "Finished" has to be guessed at, because nothing inside the iframe says
+   so. A scroll specimen finishes when the drive does. Anything with a
+   stated duration finishes then. The rest — continuous loops, anything
+   following a pointer — never finish at all, so the control comes back
+   after a beat rather than sitting lit for ever. */
+
+const PLAY_HOLD = 650;       // sit at the top so the first reveal is not mid-flight
+const PLAY_TRAVEL = 5200;
+const PLAY_SETTLE = 2000;    // the pause after it ends, before the button resets
+
+function playLength(e){
+  if (e.scroll) return PLAY_HOLD + PLAY_TRAVEL;
+  const m = /^\s*([\d.]+)\s*(ms|s)\b/.exec(e.dur || "");
+  if (m) return m[2] === "s" ? +m[1] * 1000 : +m[1];
+  return 1500;
+}
+
+function resetPlay(stage, btn){
+  stage.dataset.playing = "";
+  if (stage.playTimer){ clearTimeout(stage.playTimer); stage.playTimer = null; }
+  btn.title = "Play";
+  btn.setAttribute("aria-label", "Play");
+  btn.classList.remove("on");
 }
 
 function startPlay(e, frame, stage, btn){
-  stage.dataset.playing = '1';
-  btn.innerHTML = '&#9632;';
-  btn.title = 'Stop';
-  btn.classList.add('on');
+  /* A press during playback is a restart, so the timer from the previous
+     press has to go: it would otherwise fire mid-run and put the button
+     back to idle while the demo is still going. */
+  if (stage.playTimer) clearTimeout(stage.playTimer);
 
-  frame.addEventListener('load', function onLoad(){
-    frame.removeEventListener('load', onLoad);
-    if (stage.dataset.playing !== '1') return;
+  stage.dataset.playing = "1";
+  btn.title = "Restart";
+  btn.setAttribute("aria-label", "Restart");
+  btn.classList.add("on");
 
-    const win = frame.contentWindow, doc = frame.contentDocument;
-    if (!win || !doc){ stopPlay(stage, btn); return; }
+  /* Each press gets a number, so a scroll drive or a timer left over from
+     an earlier press can tell that it has been superseded and stand down. */
+  stage.playRun = (stage.playRun || 0) + 1;
+  const run = stage.playRun;
 
-    /* Most specimens scroll the document, but a few (scroll-snap sections,
-       styled scroll regions) put the overflow on an inner container instead.
-       Drive whichever one actually scrolls. */
-    let scroller = win;
-    let max = doc.documentElement.scrollHeight - win.innerHeight;
-    if (max <= 4){
-      const inner = [...doc.querySelectorAll('*')]
-        .find(function(el){ return el.scrollHeight > el.clientHeight + 4; });
-      if (inner){ scroller = inner; max = inner.scrollHeight - inner.clientHeight; }
-    }
-    if (max <= 4){ stopPlay(stage, btn); return; }
+  stage.playTimer = setTimeout(function(){
+    if (stage.playRun === run) resetPlay(stage, btn);
+  }, playLength(e) + PLAY_SETTLE);
 
-    // hand control back the moment the user touches it themselves
-    doc.addEventListener('wheel', function(){ stopPlay(stage, btn); },
-                         { once:true, passive:true });
+  if (e.scroll){
+    frame.addEventListener("load", function onLoad(){
+      frame.removeEventListener("load", onLoad);
+      if (stage.dataset.playing !== "1" || stage.playRun !== run) return;
 
-    const HOLD = 650;      // sit at the top so the first reveal is not mid-flight
-    const TRAVEL = 5200;
-    const begun = performance.now();
+      const win = frame.contentWindow, doc = frame.contentDocument;
+      if (!win || !doc) return;
 
-    function step(now){
-      if (stage.dataset.playing !== '1') return;
-      const t = now - begun;
-      if (t < HOLD){ requestAnimationFrame(step); return; }
+      /* Most specimens scroll the document, but a few (scroll-snap sections,
+         styled scroll regions) put the overflow on an inner container
+         instead. Drive whichever one actually scrolls. */
+      let scroller = win;
+      let max = doc.documentElement.scrollHeight - win.innerHeight;
+      if (max <= 4){
+        const inner = [...doc.querySelectorAll("*")]
+          .find(function(el){ return el.scrollHeight > el.clientHeight + 4; });
+        if (inner){ scroller = inner; max = inner.scrollHeight - inner.clientHeight; }
+      }
+      if (max <= 4) return;
 
-      const p = Math.min((t - HOLD) / TRAVEL, 1);
-      const eased = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      if (scroller === win) win.scrollTo(0, eased * max);
-      else scroller.scrollTop = eased * max;
+      // hand control back the moment the user touches it themselves
+      doc.addEventListener("wheel", function(){ resetPlay(stage, btn); },
+                           { once:true, passive:true });
 
-      if (p < 1) requestAnimationFrame(step);
-      else setTimeout(function(){ stopPlay(stage, btn); }, 800);
-    }
-    requestAnimationFrame(step);
-  });
+      const begun = performance.now();
 
-  frame.removeAttribute('src');
-  frame.dataset.loaded = '1';
-  stage.classList.add('loaded');
+      function step(now){
+        if (stage.dataset.playing !== "1" || stage.playRun !== run) return;
+        const t = now - begun;
+        if (t < PLAY_HOLD){ requestAnimationFrame(step); return; }
+
+        const p = Math.min((t - PLAY_HOLD) / PLAY_TRAVEL, 1);
+        const eased = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        if (scroller === win) win.scrollTo(0, eased * max);
+        else scroller.scrollTop = eased * max;
+
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  /* Reloading the document is the restart: it puts every CSS animation and
+     every script back to its first frame. */
+  frame.removeAttribute("src");
+  frame.dataset.loaded = "1";
+  stage.classList.add("loaded");
   frame.srcdoc = docFor(e);
 }
 
@@ -13604,6 +13608,9 @@ function build(){
     // stage was clipping definition lists that ran longer than 212px. They
     // get a plain content-sized note div instead, styled as its own page.
     const isNote = e.cat === 'guide';
+    /* A palette or a font pairing has no animation to start or restart, so
+       it gets no control rather than one that visibly does nothing. */
+    const playable = !isNote && !e.static;
     const card = document.createElement('article');
     card.className = 'spec' + (picks.has(e.id) ? ' picked' : '') + (isNote ? ' note-card' : '');
 
@@ -13616,10 +13623,9 @@ function build(){
       stage.innerHTML =
         '<div class="skel">loading stage</div>' +
         '<iframe data-i="' + i + '" title="' + e.title.replace(/"/g,'') + ' demo" scrolling="' + (e.scroll?'yes':'no') + '"></iframe>' +
-        '<div class="stagebtns">' +
-          (e.scroll ? '<button class="play" title="Play the scroll" aria-label="Play the scroll">&#9654;</button>' : '') +
-          '<button class="replay" title="Replay animation" aria-label="Replay animation">&#8635;</button>' +
-        '</div>' +
+        (playable ? '<div class="stagebtns">' +
+          '<button class="play" title="Play" aria-label="Play">&#9654;</button>' +
+        '</div>' : '') +
         (e.scroll ? '<span class="scrollhint">&#9654; play, or scroll inside</span>' : '');
     }
 
@@ -13653,18 +13659,12 @@ function build(){
 
       const playBtn = stage.querySelector('.play');
       if (playBtn){
+        /* Always a restart, never a stop: on a demo already running, the
+           only useful thing a second press can mean is "again". */
         playBtn.addEventListener('click', function(){
-          if (stage.dataset.playing === '1') stopPlay(stage, playBtn);
-          else startPlay(e, frame, stage, playBtn);
+          startPlay(e, frame, stage, playBtn);
         });
       }
-
-      stage.querySelector('.replay').addEventListener('click', function(){
-        frame.removeAttribute('src');
-        frame.dataset.loaded = '1';
-        frame.srcdoc = docFor(e);
-        stage.classList.add('loaded');
-      });
     }
 
     const starBtn = body.querySelector('.star-btn');
