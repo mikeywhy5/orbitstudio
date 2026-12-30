@@ -169,8 +169,7 @@
       assets.forEach(function (a) {
         var li = document.createElement("li");
 
-        function thumbFor() {
-          if (!a.file) return null;
+        if (a.file) {
           var thumb = document.createElement("span");
           thumb.className = "sheet__thumb" + (a.dark ? " is-dark" : "");
           var img = document.createElement("img");
@@ -178,54 +177,22 @@
           img.alt = "";
           img.loading = "lazy";
           thumb.appendChild(img);
-          return thumb;
+          li.appendChild(thumb);
         }
 
-        var label = document.createElement("b");
-        label.textContent = a.name || a.file || "";
+        var body = document.createElement("div");
 
-        /* With a note, the row opens to show it; the list stays a list of
-           names until someone asks about one. Without a note there is
-           nothing to open, so it is a plain row rather than a control that
-           does nothing. */
+        var name = document.createElement("b");
+        name.textContent = a.name || a.file || "";
+        body.appendChild(name);
+
         if (a.note) {
-          var det = document.createElement("details");
-          det.className = "asset";
-
-          var sum = document.createElement("summary");
-          var t = thumbFor();
-          if (t) sum.appendChild(t);
-          sum.appendChild(label);
-
-          var chev = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-          chev.setAttribute("viewBox", "0 0 12 8");
-          chev.setAttribute("aria-hidden", "true");
-          chev.setAttribute("class", "disclose__chev");
-          var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-          path.setAttribute("d", "M1 1.5 6 6.5l5-5");
-          path.setAttribute("fill", "none");
-          path.setAttribute("stroke", "currentColor");
-          path.setAttribute("stroke-width", "1.8");
-          path.setAttribute("stroke-linecap", "round");
-          path.setAttribute("stroke-linejoin", "round");
-          chev.appendChild(path);
-          sum.appendChild(chev);
-
           var p = document.createElement("p");
           p.textContent = a.note;
-
-          det.appendChild(sum);
-          det.appendChild(p);
-          li.appendChild(det);
-        } else {
-          var plain = document.createElement("div");
-          plain.className = "asset asset--plain";
-          var t2 = thumbFor();
-          if (t2) plain.appendChild(t2);
-          plain.appendChild(label);
-          li.appendChild(plain);
+          body.appendChild(p);
         }
 
+        li.appendChild(body);
         ul.appendChild(li);
       });
       any = true;
