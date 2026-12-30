@@ -1101,6 +1101,33 @@ h2.sheet__head + .actions { margin-top: 0; }
 /* Darkened for a light card: the old #3DDC97 was 1.77:1 on white. */
 .statusflag.is-live { color: #107A4E; }
 
+/* A nudge every ten seconds, so "Offline" gets noticed rather than read
+   past. One keyframe track rather than a timer in JavaScript: the shake
+   is the last 0.7s of a 10s cycle and the word sits still for the other
+   9.3, which costs nothing and needs nothing cleaning up.
+
+   Only while it is not live. A green "Live" has nothing to flag, and a
+   word that twitches for no reason is just noise. */
+@keyframes statusnudge {
+  0%, 92%, 100% { transform: translateX(0); }
+  93%   { transform: translateX(-4px); }
+  94.5% { transform: translateX(4px); }
+  96%   { transform: translateX(-3px); }
+  97.5% { transform: translateX(2px); }
+  99%   { transform: translateX(-1px); }
+}
+
+.statusflag:not(.is-live) {
+  animation: statusnudge 10s ease-in-out infinite;
+}
+
+/* A small repeating movement, running forever, with no way to stop it, is
+   the exact thing this setting exists to turn off. The word still reads
+   Offline and is still grey; it just stops moving. */
+@media (prefers-reduced-motion: reduce) {
+  .statusflag:not(.is-live) { animation: none; }
+}
+
 @media (max-width: 560px) {
   .projecthead { gap: 14px; }
   .statusflag { font-size: 14px; }
