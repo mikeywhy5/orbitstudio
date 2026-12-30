@@ -1335,3 +1335,7 @@ h2.sheet__head + .actions { margin-top: 0; }
   border: 1px solid rgba(180, 35, 24, 0.25);
   border-radius: 9px;
 }
+
+/* A page title in the accent rather than the ink. A modifier, not a change
+   to .tagline: the homepage uses the same class and should stay as it is. */
+.tagline--accent { color: var(--accent); }
