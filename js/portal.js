@@ -100,6 +100,9 @@
       var logo = el("sheet-logo");
       logo.src = entry.logo;
       logo.alt = entry.client + " logo";
+      /* A lockup drawn white for a dark header is invisible on a light
+         tile. Where the build says so, the tile goes dark instead. */
+      logo.parentNode.classList.toggle("is-dark", entry.logoDark === true);
       any = true;
     }
 
@@ -107,6 +110,7 @@
       var fav = el("sheet-favicon");
       fav.src = entry.favicon;
       fav.alt = entry.client + " favicon";
+      fav.parentNode.classList.toggle("is-dark", entry.logoDark === true);
       el("sheet-favicon-note").hidden = !text("sheet-favicon-note", entry.faviconNote);
       any = true;
     }
@@ -161,7 +165,7 @@
 
         if (a.file) {
           var thumb = document.createElement("span");
-          thumb.className = "sheet__thumb";
+          thumb.className = "sheet__thumb" + (a.dark ? " is-dark" : "");
           var img = document.createElement("img");
           img.src = a.file;
           img.alt = "";
@@ -196,6 +200,13 @@
     var noteEl = document.getElementById("build-note");
     noteEl.textContent = entry.note || "";
     noteEl.hidden = !entry.note;
+
+    /* So a change request says which build it is about without the client
+       having to, and without us guessing from the reply address. */
+    var project = el("c-project");
+    if (project) project.value = entry.client;
+    var changes = document.getElementById("changes-form");
+    if (changes) changes.dataset.subject = "Change request — " + entry.client;
 
     var urlEl = document.getElementById("build-url");
     urlEl.textContent = entry.url;

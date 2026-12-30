@@ -1,0 +1,4 @@
+# Client previews are unreleased work. Keeping them out of the index stops a
+# build competing with the client's own live site before it replaces it.
+User-agent: *
+Disallow: /preview/

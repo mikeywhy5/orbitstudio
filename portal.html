@@ -47,8 +47,15 @@
 
     <!-- unlocked -->
     <section id="build" hidden>
+      <p class="projectlabel">Project:</p>
       <h1 id="build-client">Your Build</h1>
-      <p class="lede" id="build-note"></p>
+
+      <p class="lede">Everything below is the current state of your new site.
+        Take a look and then use the form below to list any changes you want
+        made to the site.</p>
+
+      <!-- Kept for anything client-specific on top of the standing line. -->
+      <p class="lede" id="build-note" hidden></p>
 
       <ul class="meta">
         <li><span>Address</span> <a id="build-url" href="#" target="_blank" rel="noopener noreferrer"></a></li>
@@ -112,6 +119,26 @@
                 referrerpolicy="no-referrer"></iframe>
       </div>
 
+      <h2 class="sheet__head">Changes you want</h2>
+
+      <form id="changes-form" novalidate
+            data-formspree
+            data-subject="Change request from the client portal"
+            data-sent="Thanks &mdash; that is sent. We will come back to you within one business day.">
+        <div class="field">
+          <label for="c-email">Your email</label>
+          <input type="email" id="c-email" name="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="c-changes">What would you like changed?</label>
+          <textarea id="c-changes" name="changes" rows="6" required
+                    placeholder="List them in any order &mdash; wording, photographs, colours, anything."></textarea>
+        </div>
+        <input type="hidden" id="c-project" name="project" value="">
+        <p><button class="btn" type="submit">Send my changes</button></p>
+        <p class="formnote"></p>
+      </form>
+
       <p class="formnote">
         This is a work in progress &mdash; things will move and change before launch.
         If the preview above is blank, use <strong>Open in New Tab</strong>: some hosts
@@ -127,6 +154,7 @@
   </div>
 </main>
 
+<script src="js/site.js"></script>
 <script src="js/portal-data.js"></script>
 <script src="js/portal.js"></script>
 </body>

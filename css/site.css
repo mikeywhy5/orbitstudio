@@ -935,3 +935,26 @@ h2.sheet__head + .actions { margin-top: 0; }
 }
 
 .preview-blocked strong { color: var(--ink); font-weight: 600; }
+
+/* Assets drawn light-on-dark need the tile to match, or a white logo on a
+   near-white tile shows as nothing at all. */
+.sheet__logo.is-dark,
+.sheet__favtab.is-dark,
+.sheet__thumb.is-dark {
+  background: #0A0A0C;
+  border-color: #26282E;
+}
+
+/* The portal names the build it is showing, so a client with more than one
+   knows which they are looking at before reading anything else. */
+.projectlabel {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+#changes-form { margin: 0 0 26px; }
+#changes-form .formnote:empty { display: none; }
