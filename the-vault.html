@@ -4943,7 +4943,7 @@ function palette(o){
     width:100%;min-height:100%;background:var(--bg);color:var(--text);
     font-family:"Inter","Segoe UI",system-ui;padding:16px;
   }
-  .pal-bar{display:flex;gap:5px;margin-bottom:14px}
+  .pal-bar{display:flex;gap:5px;margin-bottom:5px}
   .pal-bar i{height:26px;flex:1;border-radius:4px;display:block}
 
   .pal-card{background:var(--surface);border-radius:10px;padding:15px;
@@ -4955,7 +4955,9 @@ function palette(o){
     padding:9px 17px;font:600 12.5px "Inter","Segoe UI",system-ui;cursor:pointer}
   .pal-link{margin-left:11px;color:var(--accent);font-size:12.5px;text-decoration:none}
 
-  .pal-hex{display:flex;gap:5px;margin-top:13px;
+  /* Same flex and gap as the bar above it, so each code sits under the
+     swatch it names rather than in a row of its own at the foot. */
+  .pal-hex{display:flex;gap:5px;margin-bottom:14px;
     font:9.5px Consolas,monospace;color:var(--muted)}
   .pal-hex span{flex:1;text-align:center}
 </style>
@@ -4969,16 +4971,16 @@ function palette(o){
     <i style="background:${o.accent}"></i>
   </div>
 
+  <div class="pal-hex">
+    <span>${o.bg}</span><span>${o.surface}</span><span>${o.muted}</span>
+    <span>${o.text}</span><span>${o.accent}</span>
+  </div>
+
   <div class="pal-card">
     <h4>${o.headline}</h4>
     <p>${o.blurb}</p>
     <button class="pal-btn">${o.cta}</button>
     <a class="pal-link" href="#">Learn more</a>
-  </div>
-
-  <div class="pal-hex">
-    <span>${o.bg}</span><span>${o.surface}</span><span>${o.muted}</span>
-    <span>${o.text}</span><span>${o.accent}</span>
   </div>
 </div>`
   });
@@ -13739,7 +13741,15 @@ function clearAllPicks(){
    skimming, so it moves in bigger steps. */
 const PAGE_CAT = 15;
 const PAGE_ALL = 25;
-function pageSize(){ return state.cat === 'all' ? PAGE_ALL : PAGE_CAT; }
+function pageSize(){
+  /* Palettes are judged against one another, so paging them defeats the
+     point: you cannot compare 49 schemes 15 at a time. They are static
+     cards with no stage to observe, which is what makes the whole set at
+     once as cheap as a page of them. Show more hides itself once nothing
+     is left behind it. */
+  if (state.cat === 'color') return Infinity;
+  return state.cat === 'all' ? PAGE_ALL : PAGE_CAT;
+}
 
 const moreWrap = document.getElementById('moreWrap');
 const moreBtn  = document.getElementById('moreBtn');
