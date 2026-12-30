@@ -18,7 +18,6 @@
   "use strict";
 
   var PBKDF2_ITERATIONS = 120000;   // must match build-portal.js
-  var SESSION_KEY = "orbit.portal.v1";
 
   var gate = document.getElementById("gate");
   var build = document.getElementById("build");
@@ -260,7 +259,6 @@
   }
 
   function lock() {
-    try { sessionStorage.removeItem(SESSION_KEY); } catch (err) {}
     frame.removeAttribute("src");
     build.hidden = true;
     gate.hidden = false;
@@ -312,10 +310,10 @@
       return;
     }
 
-    /* sessionStorage, not localStorage: a client preview is not a public
-       showcase, so being signed in should not outlive the browser tab —
-       particularly on a shared or borrowed machine. */
-    try { sessionStorage.setItem(SESSION_KEY, password); } catch (err) {}
+    /* The password is not kept anywhere. It was held for the tab's lifetime
+       so a refresh would not ask again, which also meant arriving from the
+       homepage a second time walked straight in. Asking every time is the
+       point of the gate. */
     show(entry);
   });
 
@@ -330,17 +328,17 @@
     status.textContent = "Preview reloaded.";
   });
 
-  /* Resume an unlocked session on reload, so a client who refreshes is not
-     asked again inside the same tab. */
-  (async function resume() {
-    var saved = null;
-    try { saved = sessionStorage.getItem(SESSION_KEY); } catch (err) {}
-    if (!saved || !window.isSecureContext || !crypto.subtle) {
-      input.focus();
-      return;
-    }
-    var entry = await unlock(saved);
-    if (entry) show(entry);
-    else { try { sessionStorage.removeItem(SESSION_KEY); } catch (err) {} input.focus(); }
-  })();
+  /* Earlier versions kept the typed password to skip the gate on a reload
+     — in sessionStorage, and before that in localStorage, which survives
+     the browser closing. Not writing it any more does nothing for anyone
+     who already signed in once, so both are cleared on every load. A
+     client's password should not be sitting in their browser storage after
+     we have stopped putting it there. */
+  ['sessionStorage', 'localStorage'].forEach(function (where) {
+    try { window[where].removeItem('orbit.portal.v1'); } catch (err) {}
+  });
+
+  /* Every arrival starts at the gate: there is nothing to resume from, so
+     reaching a build always means typing the password. */
+  input.focus();
 })();

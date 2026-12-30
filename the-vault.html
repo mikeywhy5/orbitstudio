@@ -121,8 +121,14 @@ body{
 }
 /* Its own line, under the title rather than beside it: flex-basis forces
    the wrap, and order puts it after the toolbar it now sits below. */
+/* Title and strapline as one block, so the sentence sits under the name
+   rather than below the toolbar. The indent is the mark's width plus the
+   lockup's gap, which lines the sentence up with the words and not with
+   the planet. */
+.brandstack{display:flex;flex-direction:column;gap:5px}
+
 .tagline{
-  flex-basis:100%;order:3;margin:2px 0 0;
+  padding-left:54px;
   font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;
   color:var(--chalk-3);
 }
@@ -559,13 +565,15 @@ body.locked .gate{display:flex}
 <header class="masthead">
   <div class="masthead-in">
     <div class="brandrow">
-      <h1 class="brand">
-        <img class="orbit-logo" src="logo-orbit-mark-static.webp" alt="" width="136" height="95">
-        <span class="wordmark">Orbit Features Vault</span>
-      </h1>
-      <span class="tagline">
-        <span class="tagline-main">We curate the features. You choose your favourites.</span>
-      </span>
+      <div class="brandstack">
+        <h1 class="brand">
+          <img class="orbit-logo" src="logo-orbit-mark-static.webp" alt="" width="136" height="95">
+          <span class="wordmark">Orbit Features Vault</span>
+        </h1>
+        <span class="tagline">
+          <span class="tagline-main">We curate the features. You choose your favourites.</span>
+        </span>
+      </div>
 
       <div class="tools">
         <button class="pickbtn" id="pickFilter" aria-pressed="false">
