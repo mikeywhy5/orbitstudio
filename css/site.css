@@ -993,3 +993,8 @@ h2.sheet__head + .actions { margin-top: 0; }
   .projecthead { gap: 14px; }
   .statusflag { font-size: 14px; }
 }
+
+/* The note under the preview butts straight into the next heading
+   otherwise: .sheet__head carries no top margin, and .formnote's own
+   bottom margin is zero. */
+.formnote + .sheet__head { margin-top: 30px; }

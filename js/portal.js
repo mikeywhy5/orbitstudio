@@ -27,6 +27,7 @@
   var note = document.getElementById("gate-note");
   var status = document.getElementById("status");
   var frame = document.getElementById("build-frame");
+  var resting = "Enter your password to continue.";
 
   function b64ToBytes(b64) {
     var bin = atob(b64);
@@ -254,7 +255,11 @@
 
     gate.hidden = true;
     build.hidden = false;
-    status.textContent = "Signed in as " + entry.client + ".";
+    /* What the footer rests on while a build is open. Kept so a passing
+       message can put it back rather than leaving the bar on "Preview
+       reloaded." for the rest of the visit. */
+    resting = "Project: " + entry.client;
+    status.textContent = resting;
     document.title = entry.client + " — Client Portal";
   }
 
@@ -312,6 +317,9 @@
     // cache-bust so a rebuilt page is actually re-fetched, not re-shown
     frame.src = src + (src.indexOf("?") > -1 ? "&" : "?") + "r=" + Date.now();
     status.textContent = "Preview reloaded.";
+    setTimeout(function () {
+      if (status.textContent === "Preview reloaded.") status.textContent = resting;
+    }, 2500);
   });
 
   /* Earlier versions kept the typed password to skip the gate on a reload
