@@ -27,24 +27,24 @@
 }
 
 :root {
-  /* Midnight & Coral, COL-06 in the vault. The five stated tones, plus
-     surfaces and borders derived from them by lifting the ground rather
-     than by greying it, so the blue in the near-black carries through.
+  /* Volt & Black, COL-34 in the vault. The five stated tones; the borders
+     are lifted off pure black, and --bg-deep has nowhere to go below it so
+     the page ramp is flat.
 
-     --ink is the text now, not the page: this palette is dark. */
-  --bg:      #0d0f14;
-  --bg-deep: #090b0f;
-  --surface: #181b23;
-  --ink:     #f4f6f9;
-  --muted:   #8e96a6;
-  --line:    #262a36;
-  --line-soft: #1e222c;
-  --accent:  #ff6b57;
-  --accent-hover: #ff8574;
-  --accent-soft: rgba(255, 107, 87, 0.10);
-  /* Not white: white on this coral is 2.8:1 and unreadable. The ground
-     colour on it is 6.8:1. */
-  --on-accent: #0d0f14;
+     --ink is the text, not the page: this palette is dark. */
+  --bg:      #000000;
+  --bg-deep: #000000;
+  --surface: #111111;
+  --ink:     #ffffff;
+  --muted:   #8f8f8f;
+  --line:    #262626;
+  --line-soft: #1a1a1a;
+  --accent:  #d4ff3d;
+  --accent-hover: #c2ed2a;
+  --accent-soft: rgba(212, 255, 61, 0.10);
+  /* Black, emphatically not white: white on this volt is 1.16:1, which is
+     no contrast at all. Black on it is 18:1. */
+  --on-accent: #000000;
   --error:   #ff6b6b;
   --radius:  18px;
 
@@ -74,7 +74,7 @@ body {
   background: var(--bg);
   /* a light sitting above the card rather than a flat field behind it */
   background-image:
-    radial-gradient(900px 420px at 50% -120px, rgba(255, 107, 87, 0.10), transparent 70%),
+    radial-gradient(900px 420px at 50% -120px, rgba(212, 255, 61, 0.07), transparent 70%),
     linear-gradient(var(--bg), var(--bg-deep));
   background-attachment: fixed;
   font-family: var(--font);
@@ -548,7 +548,7 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
 /* A mark drawn on nothing needs room around it, or it reads as cramped.
    White, not --surface: these hold black client artwork, and the page is
    dark now. Following the token would make them invisible. */
-.work__tile--mark { padding: 24px; background: #ffffff; border-color: #2a2f3d; }
+.work__tile--mark { padding: 24px; background: #ffffff; border-color: #2e2e2e; }
 
 /* A proof carries its own ground, so it goes edge to edge. */
 .work__tile--shot { padding: 0; background: var(--bg); }
