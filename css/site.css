@@ -840,19 +840,19 @@ h2.sheet__head + .actions { margin-top: 0; }
 
 .swatch {
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) auto;
+  grid-template-columns: 22px auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  padding: 9px 12px;
+  gap: 10px;
+  padding: 7px 11px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: 10px;
   font-size: 14px;
 }
 
 .swatch__chip {
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
   border-radius: 7px;
   /* an inset line, so a white swatch still reads as a swatch */
   box-shadow: inset 0 0 0 1px rgba(13, 18, 34, 0.14);
@@ -866,19 +866,50 @@ h2.sheet__head + .actions { margin-top: 0; }
   color: var(--muted);
 }
 
-/* The use note is the first thing to go when the row runs out of room. */
-.swatch__use { grid-column: 2 / -1; font-size: 13px; color: var(--muted); }
+/* Shares the row rather than taking one of its own, and is the first
+   thing to go when there is no room for it. */
+.swatch__use {
+  font-size: 13px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 .sheet__assets { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 
 .sheet__assets li {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+/* The row is the summary now, so the flex lives there. A row with a note
+   opens on a click; one without is the same shape and simply does not. */
+.asset > summary,
+.asset--plain {
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 12px;
-  background: var(--surface);
-  border: 1px solid var(--line);
   border-radius: 12px;
+  list-style: none;
+}
+
+.asset > summary { cursor: pointer; user-select: none; }
+.asset > summary::-webkit-details-marker { display: none; }
+.asset > summary:hover { background: var(--bg); }
+.asset > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.asset[open] > summary { border-radius: 12px 12px 0 0; }
+.asset[open] > summary .disclose__chev { transform: rotate(180deg); }
+
+.asset > summary b { flex: 1 1 auto; }
+.asset--plain b { flex: 1 1 auto; }
+
+.asset > p { margin: 0; padding: 0 12px 12px 90px; font-size: 13px; color: var(--muted); }
+
+@media (max-width: 560px) {
+  .asset > p { padding-left: 12px; }
 }
 
 .sheet__thumb {
@@ -895,8 +926,7 @@ h2.sheet__head + .actions { margin-top: 0; }
 
 .sheet__thumb img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; }
 
-.sheet__assets b { display: block; font-size: 14px; font-weight: 600; color: var(--ink); }
-.sheet__assets p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+.sheet__assets b { font-size: 14px; font-weight: 600; color: var(--ink); }
 
 @media (max-width: 560px) {
   .sheet__row { grid-template-columns: 1fr; gap: 22px; }
@@ -1033,3 +1063,116 @@ h2.sheet__head + .actions { margin-top: 0; }
 .field input[type="file"]::file-selector-button:hover { background: var(--accent-hover); }
 
 .fieldhint { margin: 7px 0 0; font-size: 13px; color: var(--muted); }
+
+/* ---------- a disclosure row ----------
+   Closed by default: the palette is reference, wanted occasionally, and six
+   rows of it pushed the preview well down the page. */
+
+.disclose { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+
+.disclose > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  border-radius: 12px;
+  list-style: none;              /* Firefox's triangle */
+  user-select: none;
+}
+
+.disclose > summary::-webkit-details-marker { display: none; }   /* Safari's */
+.disclose > summary:hover { background: var(--bg); }
+.disclose > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.disclose__title { flex: none; }
+
+.disclose__count {
+  flex: 1 1 auto;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.disclose__chev {
+  flex: none;
+  width: 12px;
+  height: 8px;
+  color: var(--muted);
+  transition: transform 180ms cubic-bezier(.2, .8, .2, 1);
+}
+
+.disclose[open] > summary .disclose__chev { transform: rotate(180deg); }
+.disclose[open] > summary { border-radius: 12px 12px 0 0; }
+
+/* The list sits inside the same box, so the open state reads as one panel
+   rather than a heading with something loose beneath it. */
+.disclose > .swatches { padding: 2px 10px 10px; gap: 6px; }
+
+/* Already framed by the disclosure, so the rows drop their own borders. */
+.disclose > .swatches .swatch { border-color: transparent; background: none; padding: 5px 4px; }
+/* one line each, whatever the note says */
+.disclose > .swatches .swatch > * { min-width: 0; }
+.disclose > .swatches .swatch b { white-space: nowrap; }
+.disclose > .swatches .swatch code { white-space: nowrap; text-align: right; }
+
+@media (prefers-reduced-motion: reduce) {
+  .disclose__chev { transition: none; }
+}
+
+@media (max-width: 560px) {
+  /* No room for the note beside everything else. */
+  .disclose > .swatches .swatch { grid-template-columns: 20px auto minmax(0, 1fr); }
+  .disclose > .swatches .swatch__use { display: none; }
+}
+
+/* ---------- client portal: the change board ----------
+   Posted requests, newest first, so a client can see what they have already
+   asked for rather than wondering whether it sent. */
+
+.board { margin: 22px 0 26px; }
+
+.board__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Says where the list is kept, because it is kept in one browser and a
+   client opening the portal on their phone will find it empty. */
+.board__where { font-weight: 400; font-size: 12px; color: var(--muted); }
+
+.board__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+
+.board__list li {
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+}
+
+.board__when {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+/* Typed by a client, so it wraps and breaks wherever it has to rather than
+   stretching the card. */
+.board__text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

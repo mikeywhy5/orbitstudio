@@ -98,8 +98,20 @@
         </div>
 
         <div class="sheet__block" id="cell-colors" hidden>
-          <h3>Colour scheme</h3>
-          <ul class="swatches" id="sheet-colors"></ul>
+          <!-- details/summary rather than a scripted toggle: it opens with a
+               click or a keypress, it is in the tab order, and find-in-page
+               opens it on a match, all without a line of JavaScript. -->
+          <details class="disclose">
+            <summary>
+              <span class="disclose__title">Colour scheme</span>
+              <span class="disclose__count" id="colors-count"></span>
+              <svg class="disclose__chev" viewBox="0 0 12 8" aria-hidden="true">
+                <path d="M1 1.5 6 6.5l5-5" fill="none" stroke="currentColor"
+                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </summary>
+            <ul class="swatches" id="sheet-colors"></ul>
+          </details>
         </div>
 
         <div class="sheet__block" id="cell-assets" hidden>
@@ -186,9 +198,19 @@
                     placeholder="List them in any order &mdash; wording, photographs, colours, anything."></textarea>
         </div>
         <input type="hidden" id="c-project" name="project" value="">
-        <p><button class="btn" type="submit">Send my changes</button></p>
+        <p><button class="btn" type="submit">Post this change</button></p>
         <p class="formnote"></p>
       </form>
+
+      <!-- Posted requests, newest first. Written when the send is confirmed,
+           so nothing appears on the board that did not reach us. -->
+      <div class="board" id="board" hidden>
+        <p class="board__head">
+          <span id="board-count"></span>
+          <span class="board__where">kept on this device</span>
+        </p>
+        <ol class="board__list" id="board-list"></ol>
+      </div>
 
     </section>
 

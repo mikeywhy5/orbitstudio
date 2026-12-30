@@ -99,6 +99,14 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
 
         note.textContent = form.dataset.sent || "Thanks \u2014 that is sent.";
+
+        /* Announced only after the endpoint confirmed it, and with the data
+           as it was before reset() empties the fields. A page that wants to
+           do something more with a submission hangs it off this. */
+        form.dispatchEvent(new CustomEvent("formspree:sent", {
+          detail: { data: data },
+        }));
+
         form.reset();
       } catch (err) {
         console.warn("[orbit] form failed to send:", err);

@@ -124,6 +124,10 @@
 
     var colors = entry.colors || [];
     if (block("cell-colors", colors.length > 0)) {
+      /* Says how many are inside while it is shut, so the row is worth
+         reading without opening it. */
+      el("colors-count").textContent =
+        colors.length + (colors.length === 1 ? " colour" : " colours");
       var list = el("sheet-colors");
       list.textContent = "";
       colors.forEach(function (c) {
@@ -149,8 +153,8 @@
 
         li.appendChild(chip);
         li.appendChild(name);
-        li.appendChild(hex);
         li.appendChild(use);
+        li.appendChild(hex);
         list.appendChild(li);
       });
       any = true;
@@ -163,7 +167,8 @@
       assets.forEach(function (a) {
         var li = document.createElement("li");
 
-        if (a.file) {
+        function thumbFor() {
+          if (!a.file) return null;
           var thumb = document.createElement("span");
           thumb.className = "sheet__thumb" + (a.dark ? " is-dark" : "");
           var img = document.createElement("img");
@@ -171,27 +176,138 @@
           img.alt = "";
           img.loading = "lazy";
           thumb.appendChild(img);
-          li.appendChild(thumb);
+          return thumb;
         }
 
-        var body = document.createElement("div");
-        var b = document.createElement("b");
-        b.textContent = a.name || a.file || "";
-        body.appendChild(b);
+        var label = document.createElement("b");
+        label.textContent = a.name || a.file || "";
 
+        /* With a note, the row opens to show it; the list stays a list of
+           names until someone asks about one. Without a note there is
+           nothing to open, so it is a plain row rather than a control that
+           does nothing. */
         if (a.note) {
+          var det = document.createElement("details");
+          det.className = "asset";
+
+          var sum = document.createElement("summary");
+          var t = thumbFor();
+          if (t) sum.appendChild(t);
+          sum.appendChild(label);
+
+          var chev = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          chev.setAttribute("viewBox", "0 0 12 8");
+          chev.setAttribute("aria-hidden", "true");
+          chev.setAttribute("class", "disclose__chev");
+          var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", "M1 1.5 6 6.5l5-5");
+          path.setAttribute("fill", "none");
+          path.setAttribute("stroke", "currentColor");
+          path.setAttribute("stroke-width", "1.8");
+          path.setAttribute("stroke-linecap", "round");
+          path.setAttribute("stroke-linejoin", "round");
+          chev.appendChild(path);
+          sum.appendChild(chev);
+
           var p = document.createElement("p");
           p.textContent = a.note;
-          body.appendChild(p);
+
+          det.appendChild(sum);
+          det.appendChild(p);
+          li.appendChild(det);
+        } else {
+          var plain = document.createElement("div");
+          plain.className = "asset asset--plain";
+          var t2 = thumbFor();
+          if (t2) plain.appendChild(t2);
+          plain.appendChild(label);
+          li.appendChild(plain);
         }
 
-        li.appendChild(body);
         ul.appendChild(li);
       });
       any = true;
     }
 
     el("build-sheet").hidden = !any;
+  }
+
+  /* ------------------------------------------------------------------
+     The change board.
+
+     Each post is still sent to us — that is what puts it in front of
+     anyone who can act on it. The board is the client's own copy, so they
+     can see what they have already asked for and when, instead of
+     wondering whether they sent it.
+
+     It lives in this browser. Two honest consequences: the same client on
+     a different device sees an empty board, and clearing site data clears
+     it. A board we both read from the same list needs somewhere to keep
+     it that is not a static file host.
+     ------------------------------------------------------------------ */
+  var BOARD_KEY = "orbit.portal.changes.v1";
+  var currentClient = "";
+
+  function boardKeyFor(client) { return BOARD_KEY + ":" + client; }
+
+  function readPosts(client) {
+    try {
+      var raw = localStorage.getItem(boardKeyFor(client));
+      var parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (err) {
+      return [];                       // unreadable is the same as empty
+    }
+  }
+
+  function writePosts(client, posts) {
+    try { localStorage.setItem(boardKeyFor(client), JSON.stringify(posts)); }
+    catch (err) {}                     // a full or blocked store must not break posting
+  }
+
+  function stamp(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return "";
+    return d.toLocaleString(undefined, {
+      day: "numeric", month: "long", year: "numeric",
+      hour: "numeric", minute: "2-digit",
+    });
+  }
+
+  function renderBoard(client) {
+    var posts = readPosts(client);
+    var wrap = el("board");
+    var list = el("board-list");
+
+    wrap.hidden = posts.length === 0;
+    el("board-count").textContent =
+      posts.length + (posts.length === 1 ? " change posted" : " changes posted");
+
+    list.textContent = "";
+    posts.forEach(function (post) {
+      var li = document.createElement("li");
+
+      var when = document.createElement("time");
+      when.className = "board__when";
+      when.dateTime = post.at;
+      when.textContent = stamp(post.at);
+
+      var body = document.createElement("p");
+      body.className = "board__text";
+      body.textContent = post.text;     // never innerHTML: this is typed input
+
+      li.appendChild(when);
+      li.appendChild(body);
+      list.appendChild(li);
+    });
+  }
+
+  function addPost(client, text) {
+    if (!text) return;
+    var posts = readPosts(client);
+    posts.unshift({ at: new Date().toISOString(), text: text });
+    writePosts(client, posts);
+    renderBoard(client);
   }
 
   function show(entry) {
@@ -214,7 +330,21 @@
     var project = el("c-project");
     if (project) project.value = entry.client;
     var changes = document.getElementById("changes-form");
-    if (changes) changes.dataset.subject = "Change request — " + entry.client;
+    if (changes) {
+      changes.dataset.subject = "Change request — " + entry.client;
+
+      /* Posted only once the send is confirmed, so the board never shows a
+         request that never left the building. Bound once per sign-in. */
+      if (!changes.dataset.bound) {
+        changes.dataset.bound = "1";
+        changes.addEventListener("formspree:sent", function (ev) {
+          addPost(currentClient, (ev.detail.data.get("changes") || "").trim());
+        });
+      }
+    }
+
+    currentClient = entry.client;
+    renderBoard(entry.client);
 
     var uproject = el("u-project");
     if (uproject) uproject.value = entry.client;
