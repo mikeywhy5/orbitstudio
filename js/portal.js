@@ -604,6 +604,13 @@
     }
     document.getElementById("build-open").href = entry.url;
 
+    /* Who the domain and the site are actually hosted with, which is not
+       always us and is the first thing anyone needs to know when something
+       has to be pointed somewhere else. Hidden when the sheet does not say. */
+    var hostRow = document.getElementById("build-host-row");
+    document.getElementById("build-host").textContent = entry.host || "";
+    hostRow.hidden = !entry.host;
+
     var updatedRow = document.getElementById("build-updated-row");
     document.getElementById("build-updated").textContent = entry.updated || "";
     updatedRow.hidden = !entry.updated;
@@ -696,6 +703,83 @@
   ['sessionStorage', 'localStorage'].forEach(function (where) {
     try { window[where].removeItem('orbit.portal.v1'); } catch (err) {}
   });
+
+  /* ------------------------------------------------------------------
+     Pick your colour.
+
+     A button showing the one in use, and a panel of the six behind it.
+     The radios still do the choosing, so this only opens and shuts the
+     panel and keeps the button in step with what is checked.
+
+     Closing on a click rather than on a change, deliberately: arrow keys
+     move the selection inside a radio group, and a panel that shut on the
+     first arrow press would let nobody reach the sixth colour.
+     ------------------------------------------------------------------ */
+  (function colourPicker() {
+    var btn = el("c-colour-btn");
+    var panel = el("c-colour-list");
+    if (!btn || !panel) return;
+
+    var shown = el("c-colour-shown");
+    var named = el("c-colour-name");
+    var radios = panel.querySelectorAll('input[type="radio"]');
+
+    function open(yes) {
+      panel.hidden = !yes;
+      btn.setAttribute("aria-expanded", yes ? "true" : "false");
+      if (yes) {
+        var checked = panel.querySelector("input:checked");
+        if (checked) checked.focus();
+      }
+    }
+
+    function close() {
+      if (panel.hidden) return;
+      open(false);
+      btn.focus();
+    }
+
+    function sync(radio) {
+      shown.style.setProperty("--pick", radio.value);
+      named.textContent = radio.getAttribute("aria-label") || "";
+    }
+
+    btn.addEventListener("click", function () { open(panel.hidden); });
+
+    Array.prototype.forEach.call(radios, function (radio) {
+      radio.addEventListener("change", function () { sync(radio); });
+    });
+
+    /* A click on one is a decision; an arrow key onto one is not. Moving
+       through a radio group with the arrows fires a click on each radio it
+       lands on, so the two have to be told apart: a click from a mouse or a
+       finger carries a detail count, and one the keyboard caused does not.
+       Without this the panel shuts on the first arrow press and nobody can
+       reach the sixth colour without a mouse. */
+    panel.addEventListener("click", function (e) {
+      if (e.detail === 0) return;
+      if (e.target.closest("label")) close();
+    });
+
+    panel.addEventListener("keydown", function (e) {
+      /* Enter inside a form submits it, which is not what someone picking a
+         colour means by it. */
+      if (e.key === "Enter") { e.preventDefault(); close(); }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") close();
+    });
+
+    /* A panel left open over the rest of the form is just in the way. */
+    document.addEventListener("click", function (e) {
+      if (panel.hidden) return;
+      if (!panel.contains(e.target) && !btn.contains(e.target)) open(false);
+    });
+
+    var start = panel.querySelector("input:checked");
+    if (start) sync(start);
+  })();
 
   /* An arrival inside the twenty minutes goes straight to the build; every
      other one starts at the gate. */

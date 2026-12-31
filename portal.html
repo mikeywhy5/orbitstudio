@@ -27,7 +27,7 @@
   <div class="window__body">
 
     <!-- locked -->
-    <section id="gate">
+    <section class="gate" id="gate">
       <h1>Sign in</h1>
       <p class="lede">Enter the password we gave you to see your website build.</p>
 
@@ -70,8 +70,9 @@
       <p class="lede" id="build-note" hidden></p>
 
       <ul class="meta">
-        <li><span>Website Domain</span> <a id="build-url" href="#" target="_blank" rel="noopener noreferrer"></a></li>
-        <li id="build-updated-row"><span>Last Updated</span> <span id="build-updated" style="color:var(--ink);min-width:0"></span></li>
+        <li><span>Website Domain:</span> <a id="build-url" href="#" target="_blank" rel="noopener noreferrer"></a></li>
+        <li id="build-host-row" hidden><span>Current Hosting Provider:</span> <span class="meta__value" id="build-host"></span></li>
+        <li id="build-updated-row"><span>Last Updated:</span> <span class="meta__value" id="build-updated"></span></li>
       </ul>
 
       <!-- The build sheet. Every block hides itself when its field is empty,
@@ -202,53 +203,67 @@
             data-subject="Change request from the client portal"
             data-sent="Posted successfully"
             data-sent-clear="5000">
-        <!-- Required, so every post on the board carries a name. More than
-             one person works at most of these places, and "move the phone
-             number up" is a different request depending on who asked. -->
-        <div class="field">
-          <label for="c-name">Your name</label>
-          <!-- No browser suggestions. autocomplete="off" turns off the saved
-               form history; the field is called who rather than name because
-               Chrome offers an address-book name on anything it reads as a
-               name field whatever that attribute says. who is also the column
-               it lands in. -->
-          <input type="text" id="c-name" name="who" required
-                 autocomplete="off" autocorrect="off" spellcheck="false"
-                 placeholder="So we know who asked.">
-        </div>
-        <!-- A colour of their own, so a glance at the board shows who asked
-             before a word of it is read. Radios rather than a colour input:
-             six that read clearly on a white card beat sixteen million that
-             might not, and nobody has to work a colour wheel to post. -->
-        <fieldset class="field pick">
-          <legend>Your colour</legend>
-          <div class="pick__row">
-            <label class="pick__swatch" style="--pick:#2563EB">
-              <input type="radio" name="colour" value="#2563EB" aria-label="Blue" checked>
-              <span aria-hidden="true"></span>
-            </label>
-            <label class="pick__swatch" style="--pick:#0F766E">
-              <input type="radio" name="colour" value="#0F766E" aria-label="Teal">
-              <span aria-hidden="true"></span>
-            </label>
-            <label class="pick__swatch" style="--pick:#15803D">
-              <input type="radio" name="colour" value="#15803D" aria-label="Green">
-              <span aria-hidden="true"></span>
-            </label>
-            <label class="pick__swatch" style="--pick:#B45309">
-              <input type="radio" name="colour" value="#B45309" aria-label="Amber">
-              <span aria-hidden="true"></span>
-            </label>
-            <label class="pick__swatch" style="--pick:#B91C1C">
-              <input type="radio" name="colour" value="#B91C1C" aria-label="Red">
-              <span aria-hidden="true"></span>
-            </label>
-            <label class="pick__swatch" style="--pick:#7C3AED">
-              <input type="radio" name="colour" value="#7C3AED" aria-label="Purple">
-              <span aria-hidden="true"></span>
-            </label>
+        <!-- Who is asking, in two halves on one line. The name is required,
+             so every post on the board carries one: more than one person
+             works at most of these places, and "move the phone number up" is
+             a different request depending on who asked. -->
+        <div class="field__row field__row--pick">
+          <div class="field">
+            <label for="c-name">Your name</label>
+            <!-- No browser suggestions. autocomplete="off" turns off the saved
+                 form history; the field is called who rather than name because
+                 Chrome offers an address-book name on anything it reads as a
+                 name field whatever that attribute says. who is also the column
+                 it lands in. -->
+            <input type="text" id="c-name" name="who" required
+                   autocomplete="off" autocorrect="off" spellcheck="false"
+                   placeholder="So we know who asked.">
           </div>
-        </fieldset>
+          <!-- A colour of their own, so a glance at the board shows who asked
+               before a word of it is read. The one in use is on the button and
+               the rest are behind it: six radios, so the form submits the same
+               field, arrow keys still move between them, and a screen reader
+               still hears a named group. -->
+          <fieldset class="field pick">
+            <legend>Pick your colour</legend>
+            <div class="pick__drop">
+              <button type="button" class="pick__btn" id="c-colour-btn" aria-expanded="false">
+                <span class="pick__btnswatch" id="c-colour-shown" style="--pick:#2563EB" aria-hidden="true"></span>
+                <span id="c-colour-name">Blue</span>
+                <svg class="pick__chev" viewBox="0 0 12 8" aria-hidden="true">
+                  <path d="M1 1.5 6 6.5l5-5" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <div class="pick__row" id="c-colour-list" hidden>
+                <label class="pick__swatch" style="--pick:#2563EB">
+                  <input type="radio" name="colour" value="#2563EB" aria-label="Blue" checked>
+                  <span aria-hidden="true"></span>
+                </label>
+                <label class="pick__swatch" style="--pick:#0F766E">
+                  <input type="radio" name="colour" value="#0F766E" aria-label="Teal">
+                  <span aria-hidden="true"></span>
+                </label>
+                <label class="pick__swatch" style="--pick:#15803D">
+                  <input type="radio" name="colour" value="#15803D" aria-label="Green">
+                  <span aria-hidden="true"></span>
+                </label>
+                <label class="pick__swatch" style="--pick:#B45309">
+                  <input type="radio" name="colour" value="#B45309" aria-label="Amber">
+                  <span aria-hidden="true"></span>
+                </label>
+                <label class="pick__swatch" style="--pick:#B91C1C">
+                  <input type="radio" name="colour" value="#B91C1C" aria-label="Red">
+                  <span aria-hidden="true"></span>
+                </label>
+                <label class="pick__swatch" style="--pick:#7C3AED">
+                  <input type="radio" name="colour" value="#7C3AED" aria-label="Purple">
+                  <span aria-hidden="true"></span>
+                </label>
+              </div>
+            </div>
+          </fieldset>
+        </div>
 
         <div class="field">
           <label for="c-changes">What would you like changed?</label>
