@@ -50,8 +50,17 @@
 <main class="window">
   <div class="window__body">
 
-    <p class="tagline">Websites from a different orbit.</p>
-    <p class="lede">Custom websites, logos, business cards, photography, and video, all from one studio in BC&rsquo;s Fraser Valley.</p>
+    <div class="hero">
+      <div class="hero__copy">
+        <p class="tagline">Websites from a different orbit.</p>
+        <p class="lede">Custom websites, logos, business cards, photography, and video, all from one studio in BC&rsquo;s Fraser Valley.</p>
+      </div>
+      <!-- Decorative: it shows the same work the words already name, so it
+           is left out of the accessibility tree rather than described twice.
+           Eager, not lazy — it is the first thing on the page. -->
+      <img class="hero__art" src="hero-devices.webp" width="900" height="697"
+           alt="" aria-hidden="true" fetchpriority="high">
+    </div>
 
     <section id="services">
       <h2>Services</h2>
@@ -88,7 +97,6 @@
       <ul class="features">
         <li>
           <h3>Before / After Slider</h3>
-          <p>Drag the handle to wipe between two pictures of the same thing &mdash; here, a client&rsquo;s old site and the one we built to replace it. On a trade site it is usually the job itself, before and after.</p>
 
           <div class="baf" id="baf" tabindex="0" role="slider"
                aria-label="Reveal the after image" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
@@ -100,7 +108,6 @@
         </li>
         <li class="features__wide">
           <h3>Flip Card</h3>
-          <p>The card turns over to show a second side: a price, a detail, a guarantee. Twice the information in the space of one.</p>
 
           <button type="button" class="flc" id="flc">
             <span class="flc__inner">
@@ -112,7 +119,6 @@
         </li>
         <li>
           <h3>Tabs with Sliding Indicator</h3>
-          <p>The underline slides and resizes to meet whichever tab is active, rather than jumping between them. It adapts to any label length, so it keeps working when you rename a tab.</p>
 
           <div class="tbs">
             <div class="tbs__bar" id="tbs-bar" role="tablist" aria-label="Services">
@@ -123,25 +129,64 @@
             </div>
 
             <div class="tbs__panels" id="tbs-panels">
-              <div class="is-on" id="tbs-p0" role="tabpanel" aria-labelledby="tbs-t0">Torch-on, asphalt shingle and metal, residential and light commercial.</div>
-              <div id="tbs-p1" role="tabpanel" aria-labelledby="tbs-t1">Hardie board, vinyl and cedar, including full tear-off and re-wrap.</div>
-              <div id="tbs-p2" role="tabpanel" aria-labelledby="tbs-t2">Seamless 5in and 6in aluminium, plus leaf guard and downpipe work.</div>
+              <div class="is-on" id="tbs-p0" role="tabpanel" aria-labelledby="tbs-t0">
+                <img class="tbs__shot" src="demo-tab-roofing.webp" width="640" height="360"
+                     alt="Asphalt shingles laid in courses" loading="lazy">
+                <p>Torch-on, asphalt shingle and metal, residential and light commercial.</p>
+              </div>
+              <div id="tbs-p1" role="tabpanel" aria-labelledby="tbs-t1">
+                <img class="tbs__shot" src="demo-tab-siding.webp" width="640" height="360"
+                     alt="Lap siding running to a corner post" loading="lazy">
+                <p>Hardie board, vinyl and cedar, including full tear-off and re-wrap.</p>
+              </div>
+              <div id="tbs-p2" role="tabpanel" aria-labelledby="tbs-t2">
+                <img class="tbs__shot" src="demo-tab-gutters.webp" width="640" height="360"
+                     alt="A white gutter and downpipe at a roof corner" loading="lazy">
+                <p>Seamless 5in and 6in aluminium, plus leaf guard and downpipe work.</p>
+              </div>
             </div>
           </div>
           <p class="baf__hint">Pick a tab, or use the arrow keys.</p>
         </li>
         <li class="features__wide">
-          <h3>Button Load to Success</h3>
-          <p>The button shrinks to a circle, spins while it works, then draws a tick. Your customer knows their message went through without reading a thing.</p>
+          <!-- Two specimens in the cell one used to hold: both are a single
+               line of moving type, so neither needs a stage of its own. -->
+          <div class="duo">
+            <div class="duo__one">
+              <h3>Typewriter with Cycling Words</h3>
+              <p class="twr">We build <span class="twr__out" id="twr-out"></span><span class="twr__caret" aria-hidden="true"></span></p>
+            </div>
 
-          <div class="bln__stage">
-            <button type="button" class="bln" id="bln">
-              <span>Send enquiry</span>
-              <i class="bln__spin" aria-hidden="true"></i>
-              <svg class="bln__tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 L9.5 18 L20 7"/></svg>
-            </button>
+            <div class="duo__one">
+              <h3>Seamless Marquee</h3>
+              <div class="mrq">
+                <div class="mrq__track">
+                  <div class="mrq__set">
+                    <span class="mrq__item"><i aria-hidden="true">&#9679;</i>Roofing</span>
+                    <span class="mrq__item"><i aria-hidden="true">&#9679;</i>Siding</span>
+                    <span class="mrq__item"><i aria-hidden="true">&#9679;</i>Gutters</span>
+                    <span class="mrq__item"><i aria-hidden="true">&#9679;</i>Decks</span>
+                  </div>
+                  <!-- the second copy is what the loop lands on; it says the
+                       same thing, so it is not read out twice -->
+                  <div class="mrq__set" aria-hidden="true">
+                    <span class="mrq__item"><i>&#9679;</i>Roofing</span>
+                    <span class="mrq__item"><i>&#9679;</i>Siding</span>
+                    <span class="mrq__item"><i>&#9679;</i>Gutters</span>
+                    <span class="mrq__item"><i>&#9679;</i>Decks</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="duo__one">
+              <h3>Rolling Word Swap</h3>
+              <p class="wrl">
+                <span>Built for</span>
+                <span class="wrl__slot"><span class="wrl__stack" id="wrl-stack"></span></span>
+              </p>
+            </div>
           </div>
-          <p class="baf__hint" id="bln-note" role="status">Press it to see. Nothing is really sent.</p>
         </li>
       </ul>
       <p><a class="btn btn--vault" href="the-vault.html">Open Features Vault</a></p>

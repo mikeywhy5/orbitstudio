@@ -55,20 +55,22 @@
   --chalk:#141414;      /* Orbit --ink,       18.4:1 on a card */
   --chalk-2:#5F5F5F;    /* Orbit --muted,      6.4:1 */
   --chalk-3:#6B6B6B;    /* lightest text still clearing AA at 4.97:1 */
-  --signal:#3EA2E0;     /* Orbit --accent,    fills and borders only */
-  /* The same orange walked down until it is readable as text on a light
-     ground: #3EA2E0 set in type is 2.63:1, which is not a contrast. */
-  --signal-text:#1A6B9E;
-  --signal-2:#228FD3;   /* Orbit --accent-hover */
-  --grad:linear-gradient(135deg,#3EA2E0,#6FC0EE);
-  --signal-soft:rgba(62,162,224,.10);  /* Orbit --accent-soft */
-  --signal-dim:rgba(62,162,224,.35);
-  --on-signal:#141414;  /* white on this blue is 2.82:1; the ink is 6.54 */
+  /* The vault runs on the colour of the button that opens it, not on the
+     site accent: the way in is purple, so the room behind it is too. */
+  --signal:#551CAB;     /* Orbit --vault,    fills and borders */
+  /* Deep enough to set in type as it stands — 9.15:1 on this ground — so
+     unlike the blue it needs no darker twin for text. */
+  --signal-text:#551CAB;
+  --signal-2:#481891;   /* Orbit --vault-hover */
+  --grad:linear-gradient(135deg,#551CAB,#8B5CF6);
+  --signal-soft:rgba(85,28,171,.10);   /* Orbit --vault at a tenth */
+  --signal-dim:rgba(85,28,171,.35);
+  --on-signal:#FFFFFF;  /* the ink on this violet is 1.88:1; white is 9.81 */
   --veil:rgba(247,247,245,.82);        /* the masthead, frosted */
   --chip:#EDEDEA;       /* Orbit --line-soft */
   --shadow:0 1px 2px rgba(0,0,0,.05);
   /* the homepage's own ground: a light above the page, not a field behind it */
-  --wash:radial-gradient(900px 420px at 50% -120px, rgba(62,162,224,.07), transparent 70%),
+  --wash:radial-gradient(900px 420px at 50% -120px, rgba(85,28,171,.07), transparent 70%),
          linear-gradient(#F7F7F5,#F7F7F5);
 
   --r:16px;             /* Orbit --radius-md */
@@ -214,6 +216,63 @@ body{
 .rail button.empty{opacity:.35}
 .rail button[aria-selected="true"] .c{color:var(--signal-text)}
 
+/* ---------- the behaviour filter ---------- */
+.railrow{display:flex;align-items:stretch;gap:10px}
+.railrow .rail{flex:1 1 auto;min-width:0}
+.facets{position:relative;flex:none;display:flex;align-items:center}
+.facetbtn{
+  display:flex;align-items:center;gap:7px;background:var(--slab);border:1px solid var(--rule);
+  color:var(--chalk-2);font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;
+  text-transform:uppercase;padding:8px 12px;border-radius:var(--r-sm);cursor:pointer;
+}
+.facetbtn:hover{border-color:var(--rule-2);color:var(--chalk)}
+.facetbtn[aria-expanded="true"]{border-color:var(--signal);color:var(--chalk)}
+.facetbtn .n{
+  min-width:17px;padding:1px 5px;border-radius:999px;background:var(--signal);
+  color:var(--on-signal);font-size:10px;text-align:center;font-variant-numeric:tabular-nums;
+}
+.facetchev{width:11px;height:7px;transition:transform .14s ease}
+.facetbtn[aria-expanded="true"] .facetchev{transform:rotate(180deg)}
+
+/* Floats over the grid rather than pushing the whole page down each time
+   it opens. */
+.facetlist{
+  position:absolute;top:calc(100% + 7px);right:0;z-index:40;width:252px;
+  padding:9px;background:var(--slab);border:1px solid var(--rule);
+  border-radius:var(--r);box-shadow:0 18px 44px -18px rgba(20,20,20,.35);
+}
+.facetlist__head{
+  margin:2px 6px 7px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--chalk-3);
+}
+.facetrow{
+  display:flex;align-items:center;gap:9px;padding:7px 6px;border-radius:var(--r-sm);
+  cursor:pointer;font-size:13px;color:var(--chalk-2);
+}
+.facetrow:hover{background:var(--signal-soft);color:var(--chalk)}
+.facetrow input{accent-color:var(--signal);margin:0;flex:none;width:14px;height:14px}
+.facetrow .c{
+  margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--chalk-3);
+  font-variant-numeric:tabular-nums;
+}
+/* nothing to show under the filters already ticked */
+.facetrow.empty{opacity:.42}
+.facetclear{
+  width:100%;margin-top:5px;background:none;border:0;border-top:1px solid var(--rule);
+  color:var(--chalk-3);font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;
+  text-transform:uppercase;padding:9px 0 4px;cursor:pointer;
+}
+.facetclear:hover{color:var(--signal-text)}
+
+@media (max-width:760px){
+  /* the rail already scrolls sideways here; a button beside it would eat
+     the room it needs, so the filter drops under it */
+  .railrow{flex-direction:column;align-items:stretch;gap:0}
+  .facets{padding:0 0 10px}
+  .facetbtn{width:100%;justify-content:center}
+  .facetlist{left:0;right:0;width:auto}
+}
+
 /* ---------- grid ---------- */
 .sheet{max-width:1560px;margin:0 auto;padding:26px 24px 90px}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
@@ -330,11 +389,14 @@ body{
   font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
   border:1px solid;border-radius:4px;padding:2px 6px;cursor:help;
 }
-/* darkened for a white card — the dark-theme versions sat at about 2.3:1 here */
-/* lightened again for a dark card: the white-card versions sat at ~3.2:1 */
-.mob.yes{color:#3DDC97;border-color:rgba(61,220,151,.35);background:rgba(61,220,151,.08)}
-.mob.tap{color:#E8B339;border-color:rgba(232,179,57,.35);background:rgba(232,179,57,.08)}
-.mob.no {color:#FF6B6B;border-color:rgba(255,107,107,.35);background:rgba(255,107,107,.08)}
+/* These three were still the dark-theme values, left behind when the cards
+   went white: the green read 1.68:1 on its own badge, the amber 1.83 and
+   the red 2.56 — a label nobody could read at 10px. Each is the same hue
+   walked down until it clears AA, and the tinted grounds they sit on are
+   kept, because the tint is what tells the three apart at a glance. */
+.mob.yes{color:#0F7A4F;border-color:rgba(15,122,79,.32);background:rgba(61,220,151,.10)}
+.mob.tap{color:#8A6100;border-color:rgba(138,97,0,.30);background:rgba(232,179,57,.12)}
+.mob.no {color:#B91C1C;border-color:rgba(185,28,28,.28);background:rgba(255,107,107,.10)}
 /* Sized to be hit confidently mid-conversation, not hunted for. */
 .star-btn{
   display:grid;place-items:center;width:34px;height:34px;margin:-6px -6px -6px 0;
@@ -589,7 +651,28 @@ body{
       <input id="q" type="search" autocomplete="off" placeholder="Search effects, techniques, tags" aria-label="Search effects">
       <kbd>/</kbd>
     </div>
-    <nav class="rail" id="rail" role="tablist" aria-label="Effect categories"></nav>
+    <div class="railrow">
+      <nav class="rail" id="rail" role="tablist" aria-label="Effect categories"></nav>
+
+      <!-- Cuts across the categories rather than replacing them: a category
+           says what a specimen is, these say how it behaves. Outside the
+           tablist, because it is not one of the tabs. -->
+      <div class="facets" id="facets">
+        <button type="button" class="facetbtn" id="facetBtn" aria-expanded="false"
+                aria-controls="facetList" title="Filter by behaviour">
+          Filter<span class="n" id="facetCount" hidden></span>
+          <svg class="facetchev" viewBox="0 0 12 8" aria-hidden="true">
+            <path d="M1 1.5 6 6.5l5-5" fill="none" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="facetlist" id="facetList" role="group" aria-label="Filter by behaviour" hidden>
+          <p class="facetlist__head">Behaviour</p>
+          <div id="facetBoxes"></div>
+          <button type="button" class="facetclear" id="facetClear">Clear</button>
+        </div>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -13988,10 +14071,84 @@ const toastEl= document.getElementById('toast');
 
 // `only` is null or 'yes' (touch-friendly). Kept as a value rather than a
 // boolean so another suitability filter can be added without reworking apply().
-let state = { cat:'all', q:'', onlyPicked:false, only:null, limit:25 };
+/* ---- filter by behaviour ---------------------------------------------
+   These cut across the categories rather than repeating them: a category
+   says what a specimen IS, a facet says how it behaves. Every test reads
+   the specimen's own fields — trigger, tags, static, scroll — so nothing
+   here is a second list to keep in step with the first.
+
+   Ticking two is an OR: someone narrowing to "click" and "hover" wants
+   both kinds in front of them, not the handful that are somehow both. */
+const FACETS = [
+  { id:'click',  label:'Click to activate',
+    test:function(e){ return /click|tap/i.test(e.trigger || ''); } },
+  { id:'hover',  label:'Hover',
+    test:function(e){ return /hover|proximity/i.test(e.trigger || ''); } },
+  { id:'scroll', label:'Scroll-driven',
+    test:function(e){ return !!e.scroll || /scroll|enter/i.test(e.trigger || ''); } },
+  { id:'auto',   label:'Runs on its own',
+    test:function(e){ return /loop|always|load/i.test(e.trigger || ''); } },
+  { id:'drag',   label:'Drag or point',
+    test:function(e){ return /drag|pointermove|pointer/i.test(e.trigger || ''); } },
+  { id:'button', label:'Buttons',
+    test:function(e){ return /button/i.test(e.title + ' ' + e.tags.join(' ')); } },
+  { id:'form',   label:'Forms and inputs',
+    test:function(e){ return /form|input|field|checkbox|toggle|switch|password|upload/i
+             .test(e.title + ' ' + e.tags.join(' ')); } },
+  { id:'text',   label:'Type effects',
+    test:function(e){ return e.cat === 'text'; } },
+  { id:'css',    label:'CSS only, no script',
+    test:function(e){ return e.tags.some(function(t){ return /^css only$/i.test(t); }); } },
+  { id:'canvas', label:'Canvas drawing',
+    test:function(e){ return e.tags.some(function(t){ return /canvas/i.test(t); }); } },
+  { id:'3d',     label:'3D transforms',
+    test:function(e){ return e.cat === '3d' ||
+             e.tags.some(function(t){ return /preserve-3d|perspective|rotatey/i.test(t); }); } },
+  { id:'still',  label:'Still, no animation',
+    test:function(e){ return !!e.static; } }
+];
+
+let state = { cat:'all', q:'', onlyPicked:false, only:null, limit:25, facets:[] };
 
 const cards = [];
 const railCounts = {};
+const facetCounts = {};
+const facetRows = {};
+
+const facetBtn = document.getElementById('facetBtn');
+const facetList = document.getElementById('facetList');
+const facetBadge = document.getElementById('facetCount');
+
+function refreshFacetBtn(){
+  const n = state.facets.length;
+  facetBadge.textContent = n;
+  facetBadge.hidden = n === 0;
+}
+
+function openFacets(yes){
+  facetList.hidden = !yes;
+  facetBtn.setAttribute('aria-expanded', yes ? 'true' : 'false');
+}
+
+facetBtn.addEventListener('click', function(){ openFacets(facetList.hidden); });
+
+document.getElementById('facetClear').addEventListener('click', function(){
+  state.facets = [];
+  facetList.querySelectorAll('input').forEach(function(b){ b.checked = false; });
+  resetPage();
+  refreshFacetBtn();
+  apply();
+});
+
+/* Escape and a click anywhere else shut it, the way a menu is expected to */
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && !facetList.hidden){ openFacets(false); facetBtn.focus(); }
+});
+
+document.addEventListener('click', function(e){
+  if (facetList.hidden) return;
+  if (!facetList.contains(e.target) && !facetBtn.contains(e.target)) openFacets(false);
+});
 let toastTimer;
 
 function toast(msg){
@@ -14181,6 +14338,27 @@ function build(){
     rail.appendChild(b);
   });
 
+  /* the behaviour filter's checkboxes */
+  const facetBoxes = document.getElementById('facetBoxes');
+  FACETS.forEach(function(f){
+    const row = document.createElement('label');
+    row.className = 'facetrow';
+    row.innerHTML = '<input type="checkbox" value="' + f.id + '">' +
+                    '<span>' + f.label + '</span><span class="c"></span>';
+    const box = row.querySelector('input');
+    facetCounts[f.id] = row.querySelector('.c');
+    facetRows[f.id] = row;
+    box.addEventListener('change', function(){
+      state.facets = box.checked
+        ? state.facets.concat([f.id])
+        : state.facets.filter(function(id){ return id !== f.id; });
+      resetPage();
+      refreshFacetBtn();
+      apply();
+    });
+    facetBoxes.appendChild(row);
+  });
+
   /* specimen cards */
   const seq = {};
   EFFECTS.forEach(function(e, i){
@@ -14272,6 +14450,8 @@ function build(){
 
     cards.push({
       e:e, card:card, mobile:mobileRating(e),
+      /* worked out once, here, rather than on every keystroke and click */
+      facets:FACETS.filter(function(f){ return f.test(e); }).map(function(f){ return f.id; }),
       /* Built once per card rather than per keystroke: searching 351 of
          these on every letter typed is the one thing that would make the
          box feel slow. */
@@ -14344,9 +14524,15 @@ function apply(){
   // visible, and once to recount the category tabs — otherwise a tab claims
   // "16" while the Mobile filter is only letting 2 of them through, which
   // reads as the filter being broken.
+  function passesFacets(c){
+    if (!state.facets.length) return true;
+    return state.facets.some(function(id){ return c.facets.indexOf(id) > -1; });
+  }
+
   function passesRest(c){
     return (!state.onlyPicked || picks.has(c.e.id)) &&
            (!state.only || c.mobile === state.only) &&
+           passesFacets(c) &&
            (!q || c.hay.indexOf(q) > -1);
   }
 
@@ -14366,6 +14552,22 @@ function apply(){
     const visible = ok && matched <= state.limit;
     c.card.classList.toggle('hide', !visible);
     if (visible) shown++;
+  });
+
+  /* Each facet counts what it would show against everything else already
+     chosen, so a box that would empty the grid says so before it is ticked. */
+  FACETS.forEach(function(f){
+    let n = 0;
+    cards.forEach(function(c){
+      if (c.facets.indexOf(f.id) === -1) return;
+      if (state.cat !== 'all' && c.e.cat !== state.cat) return;
+      if (state.onlyPicked && !picks.has(c.e.id)) return;
+      if (state.only && c.mobile !== state.only) return;
+      if (q && c.hay.indexOf(q) === -1) return;
+      n++;
+    });
+    facetCounts[f.id].textContent = n;
+    facetRows[f.id].classList.toggle('empty', n === 0);
   });
 
   Object.keys(railCounts).forEach(function(key){

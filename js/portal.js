@@ -253,6 +253,36 @@
       any = true;
     }
 
+    /* What the build actually uses from the vault. The code beside each one
+       is the vault's own, so a client can look it up and see it running. */
+    var features = entry.features || [];
+    if (block("cell-features", features.length > 0)) {
+      el("features-count").textContent =
+        features.length + (features.length === 1 ? " feature" : " features");
+      var featList = el("sheet-features");
+      featList.textContent = "";
+      features.forEach(function (f) {
+        var li = document.createElement("li");
+        li.className = "feat";
+
+        var ref = document.createElement("code");
+        ref.textContent = f.ref || "";
+
+        var name = document.createElement("b");
+        name.textContent = f.name || "";
+
+        var where = document.createElement("span");
+        where.className = "feat__where";
+        where.textContent = f.where || "";
+
+        if (f.ref) li.appendChild(ref);
+        li.appendChild(name);
+        if (f.where) li.appendChild(where);
+        featList.appendChild(li);
+      });
+      any = true;
+    }
+
     var assets = entry.assets || [];
     if (block("cell-assets", assets.length > 0)) {
       el("assets-count").textContent =

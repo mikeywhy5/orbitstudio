@@ -450,34 +450,87 @@
 })();
 
 /* ==========================================================================
-   Button, load to success. A demo: it runs the sequence and sends nothing.
+   Rolling word swap. A stack of words stepping up through a clipped slot.
+
+   The first word is cloned onto the end, so the step that would wrap lands
+   on the duplicate; the stack is then snapped back to the top with the
+   transition off, which no one sees because the two frames are identical.
    ========================================================================== */
 (function () {
   "use strict";
 
-  var btn = document.getElementById("bln");
-  var note = document.getElementById("bln-note");
-  if (!btn || !note) return;
+  var stack = document.getElementById("wrl-stack");
+  if (!stack) return;
 
-  var idle = note.textContent;
-  var running = false;
+  var words = ["roofers.", "builders.", "trades.", "you."];
+  var ROW = 34;        // must match .wrl__slot height in the stylesheet
 
-  btn.addEventListener("click", function () {
-    if (running) return;
-    running = true;
-    btn.classList.add("is-busy");
-    note.textContent = "Sending\u2026";
-
-    setTimeout(function () {
-      btn.classList.remove("is-busy");
-      btn.classList.add("is-done");
-      note.textContent = "Done.";
-    }, 1400);
-
-    setTimeout(function () {
-      btn.classList.remove("is-done");
-      note.textContent = idle;
-      running = false;
-    }, 3400);
+  words.concat(words[0]).forEach(function (w) {
+    var span = document.createElement("span");
+    span.textContent = w;
+    stack.appendChild(span);
   });
+
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return;           // the first word stays in the slot
+  }
+
+  var i = 0;
+
+  setInterval(function () {
+    i++;
+    stack.style.transition = "";
+    stack.style.transform = "translateY(" + (-i * ROW) + "px)";
+
+    if (i === words.length) {
+      setTimeout(function () {
+        stack.style.transition = "none";
+        stack.style.transform = "translateY(0px)";
+        i = 0;
+      }, 620);
+    }
+  }, 1900);
+})();
+
+/* ==========================================================================
+   Typewriter with cycling words. Types a word, holds it, deletes it, moves
+   on. The marquee beside it is pure CSS and needs nothing here.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var out = document.getElementById("twr-out");
+  if (!out) return;
+
+  var words = ["roofs", "decks", "siding", "gutters"];
+
+  /* Someone who has asked for less movement gets the sentence finished
+     rather than an empty gap where the word should be. */
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    out.textContent = words[0];
+    return;
+  }
+
+  var w = 0, i = 0, deleting = false;
+
+  function tick() {
+    var word = words[w];
+    i += deleting ? -1 : 1;
+    out.textContent = word.slice(0, i);
+
+    var wait = deleting ? 38 : 70;
+    if (!deleting && i === word.length) {
+      /* the hold at the end is what makes it read as typing */
+      wait = 1400;
+      deleting = true;
+    } else if (deleting && i === 0) {
+      deleting = false;
+      w = (w + 1) % words.length;
+      wait = 260;
+    }
+
+    setTimeout(tick, wait);
+  }
+
+  tick();
 })();
