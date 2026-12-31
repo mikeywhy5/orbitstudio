@@ -628,6 +628,7 @@
 
     gate.hidden = true;
     build.hidden = false;
+    footerBack(true);
     /* What the footer rests on while a build is open. Kept so a passing
        message can put it back rather than leaving the bar on "Preview
        reloaded." for the rest of the visit. */
@@ -780,6 +781,30 @@
     var start = panel.querySelector("input:checked");
     if (start) sync(start);
   })();
+
+  /* The footer link points at whichever place is the way out of where you
+     are: the main site from the sign-in, the sign-in from a build.
+
+     Leaving a build has to drop the session as well as navigate. Without
+     that the twenty minutes would carry the next load straight back into
+     the build and the link would look broken. */
+  var backLink = el("gate-back");
+
+  function footerBack(signedIn) {
+    if (!backLink) return;
+    backLink.textContent = signedIn ? "Back to Client Portal" : "Home";
+    backLink.setAttribute("href", signedIn ? "portal.html" : "index.html");
+  }
+
+  if (backLink) {
+    backLink.addEventListener("click", function (e) {
+      /* Home is a plain link and is left alone. */
+      if (backLink.getAttribute("href") !== "portal.html") return;
+      e.preventDefault();
+      dropSession();
+      location.href = "portal.html";
+    });
+  }
 
   /* An arrival inside the twenty minutes goes straight to the build; every
      other one starts at the gate. */

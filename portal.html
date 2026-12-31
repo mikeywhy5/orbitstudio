@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="css/site.css">
 </head>
-<body class="page-portal">
+<body>
 
 <header class="siteheader siteheader--portal" id="siteheader">
   <div class="siteheader__in">
@@ -281,7 +281,10 @@
 
   <div class="statusbar">
     <p id="status">Enter your password to continue.</p>
-    <p><a href="index.html">Home</a></p>
+    <!-- Two destinations, one link: the way out of the sign-in is the main
+         site, and the way out of a build is the sign-in. Set here for the
+         gate, rewritten by the script once a build is open. -->
+    <p><a id="gate-back" href="index.html">Home</a></p>
   </div>
 </main>
 

@@ -65,17 +65,17 @@
   /* The ink, not white: white on this blue is 2.82:1. */
   --on-accent: #141414;
 
-  /* The client portal's own colour, so the way in to a build is not one
-     more blue button among several. A deep violet rather than an electric
-     one: the blue it stands beside is light, and a purple at the same
-     saturation and lightness reads as neon next to it.
+  /* The features vault's own colour, so the way into 364 specimens is not
+     one more blue button among several. A deep violet rather than an
+     electric one: the blue it stands beside is light, and a purple at the
+     same saturation and lightness reads as neon next to it.
 
      Dark enough to carry text as well as fill a button — 9.15 on the page,
      9.81 on a card, and 9.81 for the white label — so unlike the accent it
      needs no second, darker version of itself. */
-  --portal: #551cab;
-  --portal-hover: #481891;
-  --on-portal: #ffffff;
+  --vault: #551cab;
+  --vault-hover: #481891;
+  --on-vault: #ffffff;
   --error:   #c62828;
   --radius:  18px;
   /* The page gutter, in one place. The header cancels it with a negative
@@ -288,10 +288,10 @@ body {
    two destinations rather than four pages and a list. */
 .menu__list a.menu__key { font-weight: 700; }
 
-/* The portal carries its colour into the menu, so the row and the button
+/* The vault carries its colour into the menu, so the row and the button
    read as the same door. */
-.menu__list a.menu__portal { color: var(--portal); }
-.menu__list a.menu__portal:hover { background: rgba(85, 28, 171, 0.10); }
+.menu__list a.menu__vault { color: var(--vault); }
+.menu__list a.menu__vault:hover { background: rgba(85, 28, 171, 0.10); }
 .menu__btn[aria-expanded="true"] .menu__chev { transform: rotate(180deg); }
 
 .siteheader .menu { position: static; }
@@ -729,22 +729,16 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
 .statusbar p { margin: 0; flex: 1; font-size: 13px; color: var(--muted); }
 .statusbar p:last-child { flex: none; }
 
-/* A globe beside the word, drawn at the size and weight of the text itself:
-   one em tall, currentColor so it takes the footer grey, and a non-scaling
-   stroke so the line lands at a true 1.2px instead of being scaled down by
-   the viewBox and ending up finer than the letter stems beside it. */
-.globe {
-  width: 1em;
-  height: 1em;
-  margin-left: 0.45em;
-  vertical-align: -0.14em;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.2px;
+/* The flag beside the town, drawn in one colour so it takes the text's own
+   rather than printing a red stamp into a grey line. Two bands and a leaf
+   is enough to read as Canadian without the colour. */
+.flag {
+  width: 1.5em;
+  height: 0.75em;
+  margin-left: 0.4em;
+  vertical-align: -0.08em;
+  fill: currentColor;
 }
-
-/* vector-effect is not inherited, so it goes on the shapes themselves */
-.globe > * { vector-effect: non-scaling-stroke; }
 
 /* ---------- examples ---------- */
 
@@ -1107,35 +1101,22 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
 
 /* Behind the password, the portal runs on its own colour. The button that
    brings a client here is purple, so the page it opens should not be
-   accented in the site blue: every rule on this page that reaches for the
-   accent picks up the portal colour instead, with no rule rewritten.
-
-   White on it rather than the ink, which is 1.88:1 on this violet. */
-.page-portal {
-  --accent: var(--portal);
-  --accent-hover: var(--portal-hover);
-  --accent-soft: rgba(85, 28, 171, 0.10);
-  --on-accent: var(--on-portal);
-  /* Dark enough already to carry text: 9.15 on the page, 9.81 on a card. */
-  --accent-text: var(--portal);
-}
-
-/* The portal button, wherever it appears. The shadow is tinted to match, or
+/* The vault button, wherever it appears. The shadow is tinted to match, or
    it would still be throwing the accent colour underneath itself. */
-.btn--portal {
-  background: var(--portal);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.24), 0 8px 20px -10px var(--portal);
+.btn--vault {
+  background: var(--vault);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.24), 0 8px 20px -10px var(--vault);
 }
 
-.btn--portal:hover {
-  background: var(--portal-hover);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.34), 0 14px 26px -12px var(--portal);
+.btn--vault:hover {
+  background: var(--vault-hover);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.34), 0 14px 26px -12px var(--vault);
 }
 
 /* Beats the a.btn:visited rule above, which is one element more specific
    than a bare class and would otherwise repaint the label. */
-a.btn--portal, a.btn--portal:visited,
-a.btn--portal:hover, a.btn--portal:active { color: var(--on-portal); }
+a.btn--vault, a.btn--vault:visited,
+a.btn--vault:hover, a.btn--vault:active { color: var(--on-vault); }
 
 /* A header-sized button. The page-level .btn is built for a line of its own
    and is too heavy beside a 23px wordmark. */
@@ -1201,12 +1182,16 @@ h2.sheet__head + .actions { margin-top: 0; }
 .sheet__logo img { display: block; width: 100%; max-width: 280px; height: auto; }
 
 /* The card proof wears the logo's frame, and is a link rather than a plain
-   image so the small print can be read at full size. */
+   image so the small print can be read at full size.
+
+   A deliberately darker ground than the page. The front of the card is
+   white, and on the page colour — a near-white itself — it read as a hole
+   in the sheet rather than as a printed card. */
 .sheet__cards {
   display: grid;
   place-items: center;
   padding: 18px;
-  background: var(--bg);
+  background: #e6e8ec;
   border: 1px solid var(--line);
   border-radius: 14px;
   cursor: zoom-in;
@@ -1761,11 +1746,14 @@ h2.sheet__head + .actions { margin-top: 0; }
   white-space: nowrap;
   border: 0;
   border-radius: 99px;
-  /* The site orange, with the ink on it rather than white: white on this
-     orange is 3.12:1 and fails, where the ink is 5.91 and passes. Every
-     other button here is set the same way. */
-  background: var(--accent);
-  color: var(--on-accent);
+  /* Orange, where the rest of the site is blue. This is a specimen of an
+     effect rather than a button of ours, and a colour nothing else on the
+     page wears stops it being read as the page's own call to action.
+
+     The ink on it rather than white: white on this orange is 3.12:1 and
+     fails, where the ink is 5.91 and passes. */
+  background: #ff5a1f;
+  color: #141414;
   font-family: var(--font);
   font-size: 14px;
   font-weight: 600;
@@ -1773,7 +1761,7 @@ h2.sheet__head + .actions { margin-top: 0; }
   transition: width 450ms cubic-bezier(.65, 0, .35, 1), background 300ms ease;
 }
 
-.bln:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+.bln:focus-visible { outline: 2px solid #c23400; outline-offset: 3px; }
 .bln.is-busy, .bln.is-done { width: 46px; cursor: default; }
 .bln.is-done { background: #3dbe7c; }
 .bln > span { transition: opacity 180ms ease; }
@@ -1785,7 +1773,7 @@ h2.sheet__head + .actions { margin-top: 0; }
   width: 20px;
   height: 20px;
   border: 2px solid rgba(0, 0, 0, 0.25);
-  border-top-color: var(--on-accent);
+  border-top-color: #141414;
   border-radius: 50%;
 }
 
@@ -1796,7 +1784,8 @@ h2.sheet__head + .actions { margin-top: 0; }
 
 .bln__tick path {
   fill: none;
-  stroke: var(--on-accent);
+  /* the tick is drawn on the green success fill, not on the orange */
+  stroke: #141414;
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
