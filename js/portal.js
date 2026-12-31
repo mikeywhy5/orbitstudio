@@ -75,17 +75,58 @@
     return null;
   }
 
+  /* ------------------------------------------------------------------
+     Staying signed in.
+
+     Twenty minutes from the password being typed, so a reload, a trip to
+     the homepage and back, or a tab left open over a phone call does not
+     ask again. The window is fixed rather than sliding: it ends when it
+     ends, which is easier for everyone to reason about than a clock that
+     keeps restarting.
+
+     What is kept is the decrypted sheet, never the password. The sheet is
+     exactly what the password protects, so a borrowed computer gives up no
+     more than the open page already does — and a client who uses that
+     password elsewhere does not have it sitting in their browser. It goes
+     in sessionStorage, so closing the tab ends the window early too.
+     ------------------------------------------------------------------ */
+  var SESSION_KEY = "orbit.portal.session.v1";
+  var SESSION_MINUTES = 20;
+
+  function keepSession(entry) {
+    try {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+        until: Date.now() + SESSION_MINUTES * 60 * 1000,
+        entry: entry,
+      }));
+    } catch (err) {}      // a blocked or full store only means signing in again
+  }
+
+  function resumeSession() {
+    var raw;
+    try { raw = sessionStorage.getItem(SESSION_KEY); }
+    catch (err) { return null; }
+    if (!raw) return null;
+
+    try {
+      var saved = JSON.parse(raw);
+      if (saved && saved.entry && saved.until > Date.now()) return saved.entry;
+    } catch (err) {}
+
+    dropSession();        // expired, or unreadable: start again at the gate
+    return null;
+  }
+
+  function dropSession() {
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (err) {}
+  }
+
   function el(id) { return document.getElementById(id); }
 
   /* Show a block only when there is something to put in it, so a client with
      no build sheet gets the preview alone rather than a column of empty
      headings. */
   function block(id, has) { el(id).hidden = !has; return has; }
-
-  function text(id, value) {
-    el(id).textContent = value || "";
-    return !!value;
-  }
 
   /* ------------------------------------------------------------------
      The build sheet: what the site is made of, above the preview of it.
@@ -111,44 +152,66 @@
       any = true;
     }
 
+    if (block("cell-cards", !!entry.cards)) {
+      var cards = el("sheet-cards");
+      cards.href = entry.cards;
+      cards.setAttribute("data-caption",
+        entry.client + " \u2014 business cards, both sides");
+      var cardsImg = el("sheet-cards-img");
+      cardsImg.src = entry.cards;
+      cardsImg.alt = entry.client + " business cards, both sides";
+      any = true;
+    }
+
     /* The typefaces, and what each one is doing. Built from the sheet
        rather than read off the live site: the preview is an iframe from
        another document, and its stylesheets are not ours to inspect. */
-    var fontList = el("sheet-fonts");
-    fontList.textContent = "";
     var fonts = entry.fonts || [];
-    fontList.hidden = fonts.length === 0;
-    fonts.forEach(function (f) {
-      var li = document.createElement("li");
-      li.className = "font";
+    if (block("cell-fonts", fonts.length > 0)) {
+      el("fonts-count").textContent =
+        fonts.length + (fonts.length === 1 ? " font" : " fonts");
+      var fontList = el("sheet-fonts");
+      fontList.textContent = "";
+      fonts.forEach(function (f) {
+        var li = document.createElement("li");
+        li.className = "font";
 
-      var head = document.createElement("p");
-      head.className = "font__head";
+        /* The sample, one line per word: a face that behaves differently in
+           capitals is worth showing twice. Decorative to a screen reader,
+           which gets the name on the next line anyway.
 
-      var name = document.createElement("span");
-      name.className = "font__name";
-      name.textContent = f.name;
+           font-family is set as a property and never written into markup:
+           the value comes out of the decrypted blob, and an invalid one is
+           dropped by the CSSOM instead of writing CSS.
 
-      var weights = document.createElement("span");
-      weights.className = "font__weights";
-      weights.textContent = f.weights || "";
+           The face has to be served from fonts/ for this to be the real
+           thing; without it the sample quietly falls back to the page font.
+           A client on a typeface we do not host yet needs the woff2 added. */
+        var sample = document.createElement("span");
+        sample.className = "font__sample";
+        sample.setAttribute("aria-hidden", "true");
+        sample.style.fontFamily = f.stack || ('"' + f.name + '", system-ui, sans-serif');
 
-      head.appendChild(name);
-      if (f.weights) head.appendChild(weights);
+        var shown = Array.isArray(f.sample) ? f.sample : [f.sample || "AaBbCc"];
+        shown.forEach(function (word) {
+          var line = document.createElement("span");
+          line.textContent = word;
+          sample.appendChild(line);
+        });
 
-      var where = document.createElement("p");
-      where.className = "font__where";
-      where.textContent = f.where || "";
+        var name = document.createElement("b");
+        name.className = "font__name";
+        name.textContent = f.name;
 
-      li.appendChild(head);
-      if (f.where) li.appendChild(where);
-      fontList.appendChild(li);
-    });
+        var use = document.createElement("span");
+        use.className = "font__use";
+        use.textContent = f.where || "";
 
-    var hero = entry.hero || {};
-    if (block("cell-hero", !!(hero.title || hero.phrase))) {
-      el("sheet-hero-title").hidden = !text("sheet-hero-title", hero.title);
-      el("sheet-hero-phrase").hidden = !text("sheet-hero-phrase", hero.phrase);
+        li.appendChild(sample);
+        li.appendChild(name);
+        li.appendChild(use);
+        fontList.appendChild(li);
+      });
       any = true;
     }
 
@@ -330,16 +393,43 @@
     posts.forEach(function (post) {
       var li = document.createElement("li");
 
+      /* Their colour, down the edge of the card and again beside the name.
+         Checked against the six on the form rather than trusted: this comes
+         back from a table anyone holding the anon key can write to, and it
+         is about to be set as a style. */
+      var colour = /^#[0-9a-f]{6}$/i.test(post.colour || "") ? post.colour : "";
+      if (colour) li.style.borderLeftColor = colour;
+
+      var head = document.createElement("p");
+      head.className = "board__by";
+
+      if (colour) {
+        var dot = document.createElement("span");
+        dot.className = "board__dot";
+        dot.style.background = colour;
+        head.appendChild(dot);
+      }
+
+      /* Who asked, then when. Both typed or stamped rather than guessed, and
+         a post from before the name was required simply has no name. */
+      var who = post.who || post.by || "";
+      if (who) {
+        var byName = document.createElement("b");
+        byName.textContent = who;       // never innerHTML: this is typed input
+        head.appendChild(byName);
+      }
+
       var when = document.createElement("time");
       when.className = "board__when";
       when.dateTime = post.at;
       when.textContent = stamp(post.at);
+      head.appendChild(when);
 
       var body = document.createElement("p");
       body.className = "board__text";
       body.textContent = post.text;     // never innerHTML: this is typed input
 
-      li.appendChild(when);
+      li.appendChild(head);
       li.appendChild(body);
       list.appendChild(li);
     });
@@ -350,11 +440,8 @@
      the request failed looks exactly like one nobody has posted to. */
   async function fetchPosts(client) {
     try {
-      var res = await fetch(
-        restUrl("project=eq." + encodeURIComponent(client) +
-                "&select=at,text&order=at.desc"),
-        { headers: restHeaders() }
-      );
+      var res = await read(client);
+      if (await dropMissing(res)) res = await read(client);
       if (!res.ok) throw new Error("HTTP " + res.status);
       boardTrouble("");
       return await res.json();
@@ -366,32 +453,82 @@
     }
   }
 
+  /* The columns a board may or may not have. A table made before one of
+     them answers 400 and says which column it is missing, so that one is
+     switched off and the request goes again. A missing column then costs
+     its own feature rather than the whole board, and adding it later needs
+     nothing here. See vault-src/supabase-setup.md. */
+  var extras = { who: true, colour: true };
+
+  function selected() {
+    var cols = ["at", "text"];
+    for (var col in extras) if (extras[col]) cols.push(col);
+    return cols.join(",");
+  }
+
+  /* True when something was switched off, so the caller knows to try the
+     same request once more. */
+  async function dropMissing(res) {
+    if (res.status !== 400) return false;
+
+    var body = "";
+    try { body = await res.clone().text(); } catch (err) { return false; }
+
+    var dropped = false;
+    for (var col in extras) {
+      if (extras[col] && body.indexOf(col) > -1) { extras[col] = false; dropped = true; }
+    }
+    if (dropped) console.warn("[orbit] the board is missing a column:", body);
+    return dropped;
+  }
+
+  function post(client, text, who, colour) {
+    var row = { project: client, text: text };
+    if (extras.who && who) row.who = who;
+    if (extras.colour && colour) row.colour = colour;
+    return fetch(restUrl(), {
+      method: "POST",
+      headers: restHeaders({
+        "Content-Type": "application/json",
+        Prefer: "return=minimal",
+      }),
+      body: JSON.stringify(row),
+    });
+  }
+
+  function read(client) {
+    return fetch(
+      restUrl("project=eq." + encodeURIComponent(client) +
+              "&select=" + selected() + "&order=at.desc"),
+      { headers: restHeaders() }
+    );
+  }
+
   function boardTrouble(message) {
     var note = el("board-trouble");
     note.textContent = message;
     note.hidden = !message;
   }
 
-  async function addPost(client, text) {
+  async function addPost(client, text, who, colour) {
     if (!text) return;
 
     if (!sharedBoard()) {
       var posts = readPosts(client);
-      posts.unshift({ at: new Date().toISOString(), text: text });
+      posts.unshift({
+        at: new Date().toISOString(),
+        text: text,
+        who: who || "",
+        colour: colour || "",
+      });
       writePosts(client, posts);
       renderBoard(client);
       return;
     }
 
     try {
-      var res = await fetch(restUrl(), {
-        method: "POST",
-        headers: restHeaders({
-          "Content-Type": "application/json",
-          Prefer: "return=minimal",
-        }),
-        body: JSON.stringify({ project: client, text: text }),
-      });
+      var res = await post(client, text, who, colour);
+      if (await dropMissing(res)) res = await post(client, text, who, colour);
       if (!res.ok) throw new Error("HTTP " + res.status);
       boardTrouble("");
     } catch (err) {
@@ -434,7 +571,10 @@
       if (!changes.dataset.bound) {
         changes.dataset.bound = "1";
         changes.addEventListener("formspree:sent", function (ev) {
-          addPost(currentClient, (ev.detail.data.get("changes") || "").trim());
+          addPost(currentClient,
+                  (ev.detail.data.get("changes") || "").trim(),
+                  (ev.detail.data.get("who") || "").trim(),
+                  (ev.detail.data.get("colour") || "").trim());
         });
       }
     }
@@ -443,25 +583,24 @@
     renderBoard(entry.client);
 
 
-    /* The address the finished site will answer on, which is not the
-       address of the preview. Shown as plain text rather than a link: it
-       would otherwise read "www.theirdomain.ca" and open the preview, or
-       open the old site from inside the portal for the new one. The
-       preview stays one click away on Open in New Tab.
+    /* The domain the finished site will answer on, which is not the address
+       of the preview. It links out to that domain in a new tab; the stored
+       value carries no scheme ("www.theirdomain.ca"), so one is added here.
+       The preview stays one click away on Open in New Tab.
 
        Without a website field it falls back to linking the preview URL,
        which is what every entry did before. */
     var urlEl = document.getElementById("build-url");
     if (entry.website) {
       urlEl.textContent = entry.website;
-      urlEl.removeAttribute("href");
-      urlEl.removeAttribute("target");
-      urlEl.classList.add("is-plain");
+      urlEl.href = /^https?:\/\//i.test(entry.website)
+        ? entry.website
+        : "https://" + entry.website;
+      urlEl.setAttribute("target", "_blank");
     } else {
       urlEl.textContent = entry.url;
       urlEl.href = entry.url;
       urlEl.setAttribute("target", "_blank");
-      urlEl.classList.remove("is-plain");
     }
     document.getElementById("build-open").href = entry.url;
 
@@ -530,10 +669,9 @@
       return;
     }
 
-    /* The password is not kept anywhere. It was held for the tab's lifetime
-       so a refresh would not ask again, which also meant arriving from the
-       homepage a second time walked straight in. Asking every time is the
-       point of the gate. */
+    /* The password itself is still not kept anywhere; what is kept is what
+       it just opened, and only for the next twenty minutes. */
+    keepSession(entry);
     show(entry);
   });
 
@@ -559,7 +697,9 @@
     try { window[where].removeItem('orbit.portal.v1'); } catch (err) {}
   });
 
-  /* Every arrival starts at the gate: there is nothing to resume from, so
-     reaching a build always means typing the password. */
-  input.focus();
+  /* An arrival inside the twenty minutes goes straight to the build; every
+     other one starts at the gate. */
+  var resumed = resumeSession();
+  if (resumed) show(resumed);
+  else input.focus();
 })();

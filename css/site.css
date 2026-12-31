@@ -26,6 +26,17 @@
   src: url(../fonts/unbounded-700.woff2) format("woff2");
 }
 
+/* Not a face this site sets anything in: it is a client's, loaded so the
+   specimen on their build sheet is actually their typeface and not a
+   lookalike. Nothing here uses it, so nothing downloads it but the sheet. */
+@font-face {
+  font-family: "Oswald";
+  font-style: normal;
+  font-weight: 200 700;
+  font-display: swap;
+  src: url(../fonts/oswald-var.woff2) format("woff2");
+}
+
 :root {
   /* Warm white ground, near-black text, one orange. The site is light
      now, so --ink is the text and --bg is the paper.
@@ -473,6 +484,70 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
 
 .field__row { display: flex; gap: 16px; }
 .field__row > * { flex: 1; min-width: 0; }
+
+/* ---------- picking a colour ----------
+   Real radios doing the work with the circles drawn over them: the keyboard
+   behaviour of a radio group, arrow keys and all, and a name for a screen
+   reader, without a line of JavaScript. */
+
+.pick { margin: 0 0 16px; padding: 0; border: 0; }
+
+.pick legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+}
+
+.pick__row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.pick__swatch { position: relative; display: block; line-height: 0; }
+
+/* Not display:none, which would take it out of the tab order and tell a
+   screen reader there is nothing here. */
+.pick__swatch input {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pick__swatch span {
+  display: block;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--pick);
+  box-shadow: inset 0 0 0 1px rgba(20, 20, 20, 0.18);
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.pick__swatch:hover span { transform: scale(1.08); }
+
+/* Chosen reads as a ring in the colour itself. A tick would need a light
+   and a dark version to stay visible on six different grounds. */
+.pick__swatch input:checked + span {
+  box-shadow: inset 0 0 0 1px rgba(20, 20, 20, 0.18),
+              0 0 0 2px var(--surface), 0 0 0 4px var(--pick);
+}
+
+.pick__swatch input:focus-visible + span {
+  box-shadow: inset 0 0 0 1px rgba(20, 20, 20, 0.18),
+              0 0 0 2px var(--surface), 0 0 0 4px var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pick__swatch span { transition: none; }
+  .pick__swatch:hover span { transform: none; }
+}
 
 .formnote { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
 .formnote.is-error { color: var(--error); font-weight: 600; }
@@ -930,6 +1005,28 @@ h2.sheet__head + .actions { margin-top: 0; }
 
 .sheet__logo img { display: block; width: 100%; max-width: 280px; height: auto; }
 
+/* The card proof wears the logo's frame, and is a link rather than a plain
+   image so the small print can be read at full size. */
+.sheet__cards {
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  cursor: zoom-in;
+  transition: border-color 140ms ease;
+}
+
+.sheet__cards:hover { border-color: var(--accent); }
+.sheet__cards:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.sheet__cards img { display: block; width: 100%; max-width: 340px; height: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet__cards { transition: none; }
+}
+
 .sheet__fav { display: flex; align-items: flex-start; gap: 12px; }
 
 .sheet__favnote { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
@@ -950,18 +1047,6 @@ h2.sheet__head + .actions { margin-top: 0; }
 
 .sheet__favtab img { display: block; width: 100%; height: auto; }
 
-
-.sheet__herotitle {
-  margin: 0 0 8px;
-  font-family: var(--display);
-  font-size: 21px;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
-  color: var(--ink);
-}
-
-.sheet__herophrase { margin: 0; color: var(--muted); }
 
 .swatches { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 
@@ -1095,10 +1180,6 @@ h2.sheet__head + .actions { margin-top: 0; }
   .siteheader__title { font-size: 19px; }
 }
 
-/* An address that is stated rather than offered: no href, so it must not
-   look like something to click. */
-.meta a.is-plain { color: var(--ink); text-decoration: none; cursor: default; }
-
 /* ---------- client portal: project and status ----------
    The name on the left, whether the site is live on the right, on the same
    line as the labels above each. */
@@ -1126,33 +1207,6 @@ h2.sheet__head + .actions { margin-top: 0; }
 /* Lightened for the dark card: the old green was 3.2:1 on it. */
 /* Darkened for a light card: the old #3DDC97 was 1.77:1 on white. */
 .statusflag.is-live { color: #107A4E; }
-
-/* A nudge every ten seconds, so "Offline" gets noticed rather than read
-   past. One keyframe track rather than a timer in JavaScript: the shake
-   is the last 0.7s of a 10s cycle and the word sits still for the other
-   9.3, which costs nothing and needs nothing cleaning up.
-
-   Only while it is not live. A green "Live" has nothing to flag, and a
-   word that twitches for no reason is just noise. */
-@keyframes statusnudge {
-  0%, 92%, 100% { transform: translateX(0); }
-  93%   { transform: translateX(-4px); }
-  94.5% { transform: translateX(4px); }
-  96%   { transform: translateX(-3px); }
-  97.5% { transform: translateX(2px); }
-  99%   { transform: translateX(-1px); }
-}
-
-.statusflag:not(.is-live) {
-  animation: statusnudge 10s ease-in-out infinite;
-}
-
-/* A small repeating movement, running forever, with no way to stop it, is
-   the exact thing this setting exists to turn off. The word still reads
-   Offline and is still grey; it just stops moving. */
-@media (prefers-reduced-motion: reduce) {
-  .statusflag:not(.is-live) { animation: none; }
-}
 
 @media (max-width: 560px) {
   .projecthead { gap: 14px; }
@@ -1194,9 +1248,30 @@ h2.sheet__head + .actions { margin-top: 0; }
   border-radius: 10px;
 }
 
+/* Who asked and when, on one line above what they asked for. */
+.board__by {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0 0 5px;
+}
+
+/* Their colour, twice: the bar down the left edge of the card carries it
+   too. The dot is for when the bar is off at the side of a wide card and
+   the eye is already on the name. */
+.board__dot {
+  flex: none;
+  align-self: center;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(20, 20, 20, 0.18);
+}
+
+.board__by b { font-size: 13px; font-weight: 600; color: var(--ink); }
+
 .board__when {
-  display: block;
-  margin-bottom: 5px;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
@@ -1262,6 +1337,10 @@ h2.sheet__head + .actions { margin-top: 0; }
 
 /* Already framed by the disclosure, so the rows drop their own borders. */
 .disclose > .swatches .swatch { border-color: transparent; background: none; padding: 5px 4px; }
+
+/* The typefaces are the whole of their panel in the same way. */
+.disclose > .fonts { padding: 2px 10px 10px; gap: 2px; }
+.disclose > .fonts .font { border-color: transparent; background: none; padding: 5px 4px; }
 /* one line each, whatever the note says */
 .disclose > .swatches .swatch > * { min-width: 0; }
 .disclose > .swatches .swatch b { white-space: nowrap; }
@@ -1275,54 +1354,6 @@ h2.sheet__head + .actions { margin-top: 0; }
   /* No room for the note beside everything else. */
   .disclose > .swatches .swatch { grid-template-columns: 20px auto minmax(0, 1fr); }
   .disclose > .swatches .swatch__use { display: none; }
-}
-
-/* ---------- client portal: the change board ----------
-   Posted requests, newest first, so a client can see what they have already
-   asked for rather than wondering whether it sent. */
-
-.board { margin: 22px 0 26px; }
-
-.board__head {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin: 0 0 12px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-/* Says where the list is kept, because it is kept in one browser and a
-   client opening the portal on their phone will find it empty. */
-.board__where { font-weight: 400; font-size: 12px; color: var(--muted); }
-
-.board__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
-
-.board__list li {
-  padding: 12px 14px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--accent);
-  border-radius: 10px;
-}
-
-.board__when {
-  display: block;
-  margin-bottom: 5px;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-
-/* Typed by a client, so it wraps and breaks wherever it has to rather than
-   stretching the card. */
-.board__text {
-  margin: 0;
-  font-size: 14px;
-  color: var(--ink);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 /* The asset list inside its disclosure, matching the palette's. */
@@ -1600,31 +1631,64 @@ h2.sheet__head + .actions { margin-top: 0; }
 .disclose > .disclose__body > :first-child { margin-top: 0; }
 .disclose > .disclose__body > :last-child { margin-bottom: 0; }
 
-/* ---------- typefaces on the build sheet ---------- */
+/* ---------- typefaces on the build sheet ----------
+   Built like the colour swatches: a sample, the name, what it is used for
+   and the weights, one row to a typeface. */
 
-.fonts {
-  list-style: none;
-  margin: 18px 0 0;
-  padding: 18px 0 0;
-  border-top: 1px solid var(--line-soft);
+.fonts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+
+.font {
   display: grid;
-  gap: 14px;
-}
-
-.font__head {
-  display: flex;
-  align-items: baseline;
+  grid-template-columns: 124px auto minmax(0, 1fr);
+  align-items: center;
   gap: 10px;
-  margin: 0 0 3px;
-  flex-wrap: wrap;
+  padding: 7px 11px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 14px;
 }
 
-.font__name { font-weight: 650; font-size: 15px; }
+/* The point of the row: the letterforms themselves, set in the face the
+   client's site uses. It holds a line per sample word, so a face used both
+   in capitals and in sentence case can show both. The box is sized for two
+   either way, so rows stay level whatever they hold. An inset line rather
+   than a border, the same way the colour chips are drawn. */
+.font__sample {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  width: 124px;
+  min-height: 46px;
+  padding: 5px 7px;
+  font-size: 16px;
+  line-height: 1.15;
+  color: var(--ink);
+  background: var(--bg);
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px rgba(20, 20, 20, 0.16);
+}
 
-.font__weights {
-  font-size: 12px;
+/* A word to a line, never broken across two. */
+.font__sample span { display: block; white-space: nowrap; }
+
+.font__name { font-weight: 600; color: var(--ink); white-space: nowrap; }
+
+/* Shares the row rather than taking one of its own, and is the first thing
+   to be clipped when there is no room for it. */
+.font__use {
+  font-size: 13px;
   color: var(--muted);
-  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.font__where { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+@media (max-width: 560px) {
+  /* Too narrow for three things on a line: the sample and the name keep the
+     first row and the note stacks under the name. */
+  .fonts { gap: 10px; }
+  .font { grid-template-columns: 124px minmax(0, 1fr); row-gap: 3px; }
+  .font__use { grid-column: 2; white-space: normal; }
+}

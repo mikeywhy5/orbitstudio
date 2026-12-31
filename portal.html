@@ -70,7 +70,7 @@
       <p class="lede" id="build-note" hidden></p>
 
       <ul class="meta">
-        <li><span>Website Address</span> <a id="build-url" href="#" target="_blank" rel="noopener noreferrer"></a></li>
+        <li><span>Website Domain</span> <a id="build-url" href="#" target="_blank" rel="noopener noreferrer"></a></li>
         <li id="build-updated-row"><span>Last Updated</span> <span id="build-updated" style="color:var(--ink);min-width:0"></span></li>
       </ul>
 
@@ -95,12 +95,16 @@
           </div>
         </div>
 
-        <div class="sheet__block" id="cell-hero" hidden>
+        <!-- The card proof, under the logo it carries. A lightbox link like
+             the files further down: a phone number set at card size is not
+             readable in a column this wide, and the sheet should not pretend
+             otherwise. -->
+        <div class="sheet__block" id="cell-cards" hidden>
           <details class="disclose">
             <summary>
-              <span class="disclose__title">Text and font</span>
-              <!-- Empty, but it is what pushes the chevron to the right edge,
-                   and there is no honest count to put in it. -->
+              <span class="disclose__title">Business cards</span>
+              <!-- Empty, but it is what pushes the chevron to the right edge.
+                   One proof is not a count worth printing. -->
               <span class="disclose__count"></span>
               <svg class="disclose__chev" viewBox="0 0 12 8" aria-hidden="true">
                 <path d="M1 1.5 6 6.5l5-5" fill="none" stroke="currentColor"
@@ -108,12 +112,27 @@
               </svg>
             </summary>
             <div class="disclose__body">
-              <p class="sheet__herotitle" id="sheet-hero-title"></p>
-              <p class="sheet__herophrase" id="sheet-hero-phrase"></p>
-              <!-- Which typefaces the build uses and what each one does.
-                   Hidden when the sheet does not list any. -->
-              <ul class="fonts" id="sheet-fonts" hidden></ul>
+              <a class="sheet__cards" id="sheet-cards" href="#" data-lightbox>
+                <img id="sheet-cards-img" alt="" loading="lazy">
+              </a>
             </div>
+          </details>
+        </div>
+
+        <div class="sheet__block" id="cell-fonts" hidden>
+          <details class="disclose">
+            <summary>
+              <span class="disclose__title">Text and font</span>
+              <span class="disclose__count" id="fonts-count"></span>
+              <svg class="disclose__chev" viewBox="0 0 12 8" aria-hidden="true">
+                <path d="M1 1.5 6 6.5l5-5" fill="none" stroke="currentColor"
+                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </summary>
+            <!-- Which typefaces the build uses and what each one does. Laid
+                 out like the swatches below, and like them it is the panel's
+                 whole contents rather than something loose inside it. -->
+            <ul class="fonts" id="sheet-fonts"></ul>
           </details>
         </div>
 
@@ -137,7 +156,7 @@
         <div class="sheet__block" id="cell-assets" hidden>
           <details class="disclose">
             <summary>
-              <span class="disclose__title">Files and images</span>
+              <span class="disclose__title">Website images</span>
               <span class="disclose__count" id="assets-count"></span>
               <svg class="disclose__chev" viewBox="0 0 12 8" aria-hidden="true">
                 <path d="M1 1.5 6 6.5l5-5" fill="none" stroke="currentColor"
@@ -168,9 +187,12 @@
       </div>
 
       <p class="formnote">
-        This is a work in progress &mdash; things will move and change before launch.
-        If the preview above is blank, use <strong>Open in New Tab</strong>: some hosts
-        refuse to be displayed inside another page.
+        This is a work in progress, so tell us what you&rsquo;d like changed using
+        the form below.
+      </p>
+
+      <p class="formnote">
+        Preview not loading? Click <strong>Open in New Tab</strong> to view it.
       </p>
 
       <h2 class="sheet__head">Changes you want</h2>
@@ -180,6 +202,54 @@
             data-subject="Change request from the client portal"
             data-sent="Posted successfully"
             data-sent-clear="5000">
+        <!-- Required, so every post on the board carries a name. More than
+             one person works at most of these places, and "move the phone
+             number up" is a different request depending on who asked. -->
+        <div class="field">
+          <label for="c-name">Your name</label>
+          <!-- No browser suggestions. autocomplete="off" turns off the saved
+               form history; the field is called who rather than name because
+               Chrome offers an address-book name on anything it reads as a
+               name field whatever that attribute says. who is also the column
+               it lands in. -->
+          <input type="text" id="c-name" name="who" required
+                 autocomplete="off" autocorrect="off" spellcheck="false"
+                 placeholder="So we know who asked.">
+        </div>
+        <!-- A colour of their own, so a glance at the board shows who asked
+             before a word of it is read. Radios rather than a colour input:
+             six that read clearly on a white card beat sixteen million that
+             might not, and nobody has to work a colour wheel to post. -->
+        <fieldset class="field pick">
+          <legend>Your colour</legend>
+          <div class="pick__row">
+            <label class="pick__swatch" style="--pick:#2563EB">
+              <input type="radio" name="colour" value="#2563EB" aria-label="Blue" checked>
+              <span aria-hidden="true"></span>
+            </label>
+            <label class="pick__swatch" style="--pick:#0F766E">
+              <input type="radio" name="colour" value="#0F766E" aria-label="Teal">
+              <span aria-hidden="true"></span>
+            </label>
+            <label class="pick__swatch" style="--pick:#15803D">
+              <input type="radio" name="colour" value="#15803D" aria-label="Green">
+              <span aria-hidden="true"></span>
+            </label>
+            <label class="pick__swatch" style="--pick:#B45309">
+              <input type="radio" name="colour" value="#B45309" aria-label="Amber">
+              <span aria-hidden="true"></span>
+            </label>
+            <label class="pick__swatch" style="--pick:#B91C1C">
+              <input type="radio" name="colour" value="#B91C1C" aria-label="Red">
+              <span aria-hidden="true"></span>
+            </label>
+            <label class="pick__swatch" style="--pick:#7C3AED">
+              <input type="radio" name="colour" value="#7C3AED" aria-label="Purple">
+              <span aria-hidden="true"></span>
+            </label>
+          </div>
+        </fieldset>
+
         <div class="field">
           <label for="c-changes">What would you like changed?</label>
           <textarea id="c-changes" name="changes" rows="6" required
