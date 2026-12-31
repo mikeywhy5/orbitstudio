@@ -53,7 +53,7 @@
     <div class="hero">
       <div class="hero__copy">
         <p class="tagline">Websites from a different orbit.</p>
-        <p class="lede">Custom websites, logos, business cards, photography, and video, all from one studio in BC&rsquo;s Fraser Valley.</p>
+        <p class="lede">Custom websites, logos and business cards, all from one studio in BC&rsquo;s Fraser Valley.</p>
       </div>
       <!-- Decorative: it shows the same work the words already name, so it
            is left out of the accessibility tree rather than described twice.
@@ -79,24 +79,15 @@
             <p class="seemore"><a href="services.html#eg-logos">See examples</a></p>
           </div>
         </li>
-        <!-- No See examples link yet: the services page has an examples
-             section for websites and one for logos, and nothing to put in a
-             third one. The link goes in once there is work to point it at. -->
-        <li>
-          <div>
-            <h3>Photography &amp; Videography</h3>
-            <p>Stock photographs make a site look like everyone else&rsquo;s. We shoot your own crew, your own jobs and your own premises, and the files are yours to use anywhere &mdash; the site, social, listings, print.</p>
-          </div>
-        </li>
       </ol>
     </section>
 
     <section>
-      <h2>Features</h2>
+      <h2 class="h2--vault">Features</h2>
       <p>A few of the effects we can build into your site. There are hundreds more in the vault, open to anyone.</p>
       <ul class="features">
         <li>
-          <h3>Before / After Slider</h3>
+          <h3><span class="ref">LAY-01</span>Before / After Slider</h3>
 
           <div class="baf" id="baf" tabindex="0" role="slider"
                aria-label="Reveal the after image" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
@@ -107,7 +98,7 @@
           <p class="baf__hint">Drag the handle, or use the arrow keys.</p>
         </li>
         <li class="features__wide">
-          <h3>Flip Card</h3>
+          <h3><span class="ref">DIM-01</span>Flip Card</h3>
 
           <button type="button" class="flc" id="flc">
             <span class="flc__inner">
@@ -118,7 +109,7 @@
           <p class="baf__hint">Click the card to turn it over.</p>
         </li>
         <li>
-          <h3>Tabs with Sliding Indicator</h3>
+          <h3><span class="ref">TRN-06</span>Tabs with Sliding Indicator</h3>
 
           <div class="tbs">
             <div class="tbs__bar" id="tbs-bar" role="tablist" aria-label="Services">
@@ -153,12 +144,12 @@
                line of moving type, so neither needs a stage of its own. -->
           <div class="duo">
             <div class="duo__one">
-              <h3>Typewriter with Cycling Words</h3>
+              <h3><span class="ref">TXT-02</span>Typewriter with Cycling Words</h3>
               <p class="twr">We build <span class="twr__out" id="twr-out"></span><span class="twr__caret" aria-hidden="true"></span></p>
             </div>
 
             <div class="duo__one">
-              <h3>Seamless Marquee</h3>
+              <h3><span class="ref">TXT-05</span>Seamless Marquee</h3>
               <div class="mrq">
                 <div class="mrq__track">
                   <div class="mrq__set">
@@ -180,7 +171,7 @@
             </div>
 
             <div class="duo__one">
-              <h3>Rolling Word Swap</h3>
+              <h3><span class="ref">TXT-10</span>Rolling Word Swap</h3>
               <p class="wrl">
                 <span>Built for</span>
                 <span class="wrl__slot"><span class="wrl__stack" id="wrl-stack"></span></span>
@@ -220,7 +211,7 @@
           </div>
         </div>
         <div class="field">
-          <label for="f-message">What do you need? <span class="field__hint">(a website, a logo, business cards, photographs or video &mdash; or just a question)</span></label>
+          <label for="f-message">What do you need? <span class="field__hint">(a website, a logo, business cards &mdash; or just a question)</span></label>
           <textarea id="f-message" name="message" rows="4" required></textarea>
         </div>
         <button type="submit" class="btn" id="f-submit">Send</button>

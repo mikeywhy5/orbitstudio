@@ -374,6 +374,12 @@ h2 {
   margin: 0 0 18px;
 }
 
+/* The section that ends in the vault button is labelled in the vault’s own
+   colour, so the heading and the button at the foot of it agree. The purple
+   is 9.15:1 on the page ground, against the blue’s 5.38 — it needs no
+   darker twin the way the accent does. */
+h2.h2--vault { color: var(--vault); }
+
 /* a rule that runs out from the label rather than under it */
 h2::after {
   content: "";
@@ -451,16 +457,63 @@ a:hover { text-decoration: underline; }
    rather than two. The demos inside already carry their own frames, which
    is why these do not take the hover lift as well — a card that rises when
    you reach for the thing inside it is the card getting in the way. */
+/* These cards are the vault’s shop window, so they are bounded in the
+   vault’s purple rather than the hairline grey the rest of the page uses,
+   and the heading above them and the button below them are the same
+   colour. The border is 9.81:1 on the card face.
+
+   Hover lights a halo in the same purple: two shadows, a tight ring that
+   reads as the border thickening and a wide soft one that reads as the
+   glow. Both are shadows rather than a border change, so nothing moves
+   and the text does not reflow under the pointer. */
 .features li {
   padding: 20px;
-  border: 1px solid var(--line-soft);
+  border: 1px solid var(--vault);
   border-radius: 14px;
   background: var(--surface);
+  transition: box-shadow 220ms ease, border-color 220ms ease;
+}
+
+/* hover:hover keeps this off touch screens, where a tap would light the
+   glow and leave it lit until you tapped something else */
+@media (hover: hover) {
+  .features li:hover {
+    box-shadow:
+      0 0 0 3px rgba(85, 28, 171, 0.16),
+      0 10px 30px rgba(85, 28, 171, 0.28);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .features li { transition: none; }
 }
 
 .features li + li { margin-top: 12px; }
 
-.features h3 { font-size: 16px; font-weight: 600; margin-bottom: 5px; letter-spacing: -0.01em; }
+/* balance: where a name does run to two lines, split it evenly rather than
+   let the browser strand one word on the second. */
+.features h3 {
+  font-size: 16px; font-weight: 600; margin-bottom: 5px; letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* The vault’s own reference for the specimen, so anyone who likes one here
+   can go and find it by code rather than by hunting for the name. It sits on
+   its own line above the name, which is how the vault itself sets it, and in
+   the purple this section already runs on — 9.81:1 on the card face.
+
+   Inside the heading rather than beside it: each card lends its rows to a
+   subgrid so the demos in a pair start on the same line, and a fifth child
+   would not fit the four-row band the pair agrees on. */
+.features h3 .ref {
+  display: block;
+  margin-bottom: 3px;
+  font-family: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--vault);
+}
 .features p { color: var(--muted); font-size: 15px; }
 
 /* ---------- buttons ---------- */
