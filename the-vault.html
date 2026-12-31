@@ -273,6 +273,152 @@ body{
   .facetlist{left:0;right:0;width:auto}
 }
 
+/* ===================== the phone layout =====================
+   Everything here is off above 760px, where the masthead and the rail do
+   the same job with room to spare. */
+/* The desktop-only banner: off here, on inside the phone layout below.
+   White on this red is 6.47:1, and the red is the one the Desktop badge
+   already uses, so the card says it twice in one colour. */
+.dsk{display:none}
+
+.appbar,.apphome{display:none}
+
+@media (max-width:760px){
+  /* the desktop header has nothing left to do on this screen */
+  .masthead{display:none}
+
+  .apphome{display:block;padding:26px 18px 40px}
+  .apphome__brand{
+    margin:0;text-align:center;font:700 25px var(--display);
+    letter-spacing:-.01em;color:var(--signal-text);
+  }
+  .apphome__tag{
+    margin:7px 0 22px;text-align:center;font-family:var(--mono);font-size:10.5px;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--chalk-3);line-height:1.6;
+  }
+
+  .apphome__search input{
+    width:100%;background:var(--slab);border:1px solid var(--rule);color:var(--chalk);
+    font-family:var(--mono);font-size:14px;padding:13px 14px;border-radius:var(--r-sm);
+    outline:none;-webkit-appearance:none;
+  }
+  .apphome__search input:focus{border-color:var(--signal)}
+
+  /* Two across is the most that fits a category name and its count without
+     either of them shrinking to nothing. */
+  .appcats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 22px}
+  .appcat{
+    display:flex;flex-direction:column;align-items:flex-start;gap:4px;
+    min-height:76px;padding:14px;background:var(--slab);border:1px solid var(--rule);
+    border-radius:var(--r);color:var(--chalk);text-align:left;cursor:pointer;
+    font-family:var(--body);
+  }
+  .appcat:active{border-color:var(--signal);background:var(--signal-soft)}
+  /* a category holding nothing right now — under a search, or the
+     Mobile filter — is not a door worth showing */
+  .appcat.empty{display:none}
+  .appcat__name{font-size:15px;font-weight:600;line-height:1.25}
+  .appcat__n{
+    font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--chalk-3);font-variant-numeric:tabular-nums;
+  }
+  /* the one that holds everything reads as the way in, not as a thirteenth */
+  .appcat--all{grid-column:1 / -1;min-height:auto;flex-direction:row;align-items:center;justify-content:space-between;background:var(--signal);border-color:var(--signal)}
+  .appcat--all .appcat__name,.appcat--all .appcat__n{color:var(--on-signal)}
+
+  .apphome__sub{
+    margin:26px 0 10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--chalk-3);font-weight:400;
+  }
+  /* The behaviour filter lives in a dropdown on the desktop, which the
+     masthead takes with it on this screen. Same checkboxes, laid out as
+     chips you can hit with a thumb. */
+  .appfacets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+  .appfacet{
+    display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px;
+    background:var(--slab);border:1px solid var(--rule);border-radius:999px;
+    color:var(--chalk-2);font-family:var(--body);font-size:13.5px;cursor:pointer;
+  }
+  .appfacet[aria-pressed="true"]{background:var(--signal);border-color:var(--signal);color:var(--on-signal)}
+  /* No dimming on the count: at 70% it came to 3.23:1 on the chip,
+     under the 4.5 it needs. Inheriting the chip colour gives 6.39
+     unpressed and 9.81 on the purple. */
+  .appfacet .n{font-family:var(--mono);font-size:11px;font-variant-numeric:tabular-nums}
+  .appfacet.empty{display:none}
+
+  /* Mobile friendly sits inside the category grid, under All features */
+  .appcats .apptool{grid-column:1 / -1}
+
+  .apphome__tools{display:grid;gap:9px}
+  .apptool{
+    display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;
+    background:var(--slab);border:1px solid var(--rule);border-radius:var(--r-sm);
+    color:var(--chalk-2);font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;
+    text-transform:uppercase;cursor:pointer;
+  }
+  .apptool[aria-pressed="true"]{background:var(--signal);border-color:var(--signal);color:var(--on-signal)}
+  .apptool .n{font-variant-numeric:tabular-nums}
+
+  .apphome__leave{
+    display:block;margin-top:26px;text-align:center;font-family:var(--mono);
+    font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--chalk-3);
+    text-decoration:none;
+  }
+
+  /* The bar that replaces the masthead once a category is open. Sticky, so
+     the way back is always a thumb away however far down the list you are. */
+  body.m-list .appbar{
+    display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;
+    padding:10px 14px;background:var(--veil);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--rule);
+  }
+  .appbar__back{
+    display:grid;place-items:center;width:40px;height:40px;margin-left:-8px;
+    background:none;border:0;color:var(--chalk);cursor:pointer;
+  }
+  .appbar__title{font:600 17px var(--body);color:var(--chalk)}
+  .appbar__count{
+    margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--chalk-3);font-variant-numeric:tabular-nums;
+  }
+
+  /* ---- desktop-only, said properly ---- */
+  .dsk{
+    display:block;position:absolute;left:0;right:0;top:0;z-index:4;
+    padding:9px 12px;background:#B91C1C;color:#FFFFFF;
+    box-shadow:0 2px 10px rgba(0,0,0,.18);
+  }
+  .dsk b{
+    display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;
+    font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  }
+  /* a sign, not an emoji: it renders the same on every phone */
+  .dsk b::before{
+    content:"";width:14px;height:14px;flex:none;border-radius:50%;
+    background:#FFFFFF;
+    -webkit-mask:radial-gradient(circle at 7px 10.5px,#000 1.2px,transparent 1.3px),linear-gradient(#000,#000) 7px 3px/1.6px 5px no-repeat;
+            mask:radial-gradient(circle at 7px 10.5px,#000 1.2px,transparent 1.3px),linear-gradient(#000,#000) 7px 3px/1.6px 5px no-repeat;
+  }
+  .dsk span{
+    display:block;margin-top:3px;font-family:var(--body);font-size:12.5px;
+    line-height:1.4;color:#FFFFFF;
+  }
+  /* The play button lives at the top right of the stage, which the banner
+     now covers: drop it to the bottom rather than leave a control sitting
+     behind an opaque strip. */
+  .spec.deskonly .stagebtns{top:auto;bottom:9px}
+
+  /* the whole card carries it too, so it reads as different at a glance
+     while you are scrolling past rather than only once you stop */
+  .spec.deskonly{border-color:rgba(185,28,28,.45)}
+  .spec.deskonly .mob.no{background:#B91C1C;color:#FFFFFF;border-color:#B91C1C}
+
+  /* one screen at a time */
+  body.m-home .sheet,body.m-home .colophon{display:none}
+  body.m-list .apphome{display:none}
+  body.m-list .sheet{padding-top:16px}
+}
+
 /* ---------- grid ---------- */
 .sheet{max-width:1560px;margin:0 auto;padding:26px 24px 90px}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
@@ -675,6 +821,53 @@ body{
     </div>
   </div>
 </header>
+
+<!-- ===================== the phone layout =====================
+     On a phone the masthead is the wrong shape: a wordmark, a tagline, five
+     toolbar buttons and a rail of thirteen categories that has to be swiped
+     sideways before you can see what is in it. This is the same vault as two
+     screens instead — a home of categories, then one category at a time.
+
+     It drives the controls that are already there rather than filtering on
+     its own: a category button presses the matching rail button, so there is
+     one filtering path and not two that can disagree. -->
+<header class="appbar" id="appbar">
+  <button type="button" class="appbar__back" id="appback" aria-label="Back to all categories">
+    <svg viewBox="0 0 16 16" aria-hidden="true" width="16" height="16">
+      <path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <span class="appbar__title" id="appbarTitle">All</span>
+  <span class="appbar__count" id="appbarCount"></span>
+</header>
+
+<section class="apphome" id="apphome">
+  <h1 class="apphome__brand">Orbit Features Vault</h1>
+  <p class="apphome__tag">We curate the features. You choose your favourites.</p>
+
+  <div class="apphome__search">
+    <input id="mq" type="search" autocomplete="off"
+           placeholder="Search effects, techniques, tags" aria-label="Search effects">
+  </div>
+
+  <nav class="appcats" id="appcats" aria-label="Categories"></nav>
+
+  <h2 class="apphome__sub">Filter by behaviour</h2>
+  <div class="appfacets" id="appfacets"></div>
+
+  <div class="apphome__tools">
+    <button type="button" class="apptool" id="mpick">
+      <span aria-hidden="true">&#9733;</span> Favourites <span class="n" id="mpickCount">0</span>
+    </button>
+    <button type="button" class="apptool" id="mmob">
+      Mobile friendly <span class="n" id="mmobCount">0</span>
+    </button>
+    <button type="button" class="apptool" id="mexport">Export my list</button>
+  </div>
+
+  <a class="apphome__leave" href="index.html">&#8592; Back to site</a>
+</section>
 
 <main class="sheet" id="sheet">
   <div class="grid" id="grid"></div>
@@ -14406,7 +14599,15 @@ function build(){
         (playable ? '<div class="stagebtns">' +
           '<button class="play" title="Play" aria-label="Play">&#9654;</button>' +
         '</div>' : '') +
-        (e.scroll ? '<span class="scrollhint">&#9654; play, or scroll inside</span>' : '');
+        (e.scroll ? '<span class="scrollhint">&#9654; play, or scroll inside</span>' : '') +
+        /* A phone meeting one of these would otherwise get a demo that
+           sits there doing nothing and a 9.5px badge to explain why. The
+           banner is off above 760px, where the badge is the right size
+           for the room. */
+        (mobileRating(e) === 'no'
+          ? '<div class="dsk"><b>Desktop only</b>' +
+            '<span>' + MOBILE_LABEL.no[1] + '</span></div>'
+          : '');
     }
 
     const body = document.createElement('div');
@@ -14428,6 +14629,7 @@ function build(){
       '<h3>' + e.title + '</h3>' +
       '<p class="desc">' + e.desc + '</p>';
 
+    if (mobileRating(e) === 'no') card.classList.add('deskonly');
     card.append(stage, body);
     grid.appendChild(card);
 
@@ -14605,6 +14807,7 @@ function apply(){
   }
 
   sheet.classList.toggle('is-empty', shown === 0);
+  syncApp();
 }
 
 moreBtn.addEventListener('click', function(){
@@ -14623,6 +14826,148 @@ moreBtn.addEventListener('click', function(){
     ? 'Loaded ' + pageSize() + ' more — ' + left + ' still to come'
     : 'Loaded the last of them');
 });
+
+/* ===================== the phone layout =====================
+   Two screens: a home of categories, and one category at a time. Nothing
+   here filters anything — each control presses the desktop control it
+   stands for, so there is a single filtering path and the two can never
+   disagree about what is on screen. syncApp() copies the numbers back.
+
+   Elements are looked up by id at the moment they are used rather than held
+   in consts: some of the controls below are declared later in this script,
+   and syncApp() runs from the first apply() before those lines are reached. */
+
+const appCats = document.getElementById('appcats');
+const appBtns = {};                       /* cat key -> name/count/button */
+const APP_LABEL = { all:'All features' };
+CATS.forEach(function(pair){ if (pair[0] !== 'all') APP_LABEL[pair[0]] = pair[1]; });
+
+function showList(){
+  document.body.classList.remove('m-home');
+  document.body.classList.add('m-list');
+  window.scrollTo(0,0);
+}
+function showHome(){
+  document.body.classList.remove('m-list');
+  document.body.classList.add('m-home');
+  window.scrollTo(0,0);
+}
+
+/* presses the rail button this one stands for, then shows the list */
+function openCat(key){
+  const tab = rail.querySelector('[data-cat="' + key + '"]');
+  if (tab) tab.click();
+  showList();
+}
+
+CATS.forEach(function(pair){
+  const key = pair[0], label = pair[1];
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'appcat' + (key === 'all' ? ' appcat--all' : '');
+  b.innerHTML = '<span class="appcat__name">' + (key === 'all' ? 'All features' : label) +
+                '</span><span class="appcat__n"></span>';
+  b.addEventListener('click', function(){ openCat(key); });
+  appBtns[key] = { btn:b, name:b.querySelector('.appcat__name'), count:b.querySelector('.appcat__n') };
+  appCats.appendChild(b);
+});
+
+/* Mobile friendly rides up with the categories instead of sitting down
+   among the tools: on a phone it is the filter that actually gets used,
+   and under All features it reads as the second way in. */
+appCats.insertBefore(document.getElementById('mmob'), appBtns.all.btn.nextSibling);
+
+const appFacets = document.getElementById('appfacets');
+const appFacetBtns = {};
+FACETS.forEach(function(f){
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'appfacet';
+  b.setAttribute('aria-pressed','false');
+  b.innerHTML = '<span>' + f.label + '</span><span class="n"></span>';
+  b.addEventListener('click', function(){
+    /* ticks the real checkbox, which owns state.facets */
+    const box = document.querySelector('#facetBoxes input[value="' + f.id + '"]');
+    if (box) box.click();
+  });
+  appFacetBtns[f.id] = { btn:b, count:b.querySelector('.n') };
+  appFacets.appendChild(b);
+});
+
+document.getElementById('appback').addEventListener('click', showHome);
+
+/* The search box stays on the home screen as you type: the count on every
+   category moves with each letter, which answers "where are the marquees"
+   without leaving the screen. Enter opens the matches. */
+const mq = document.getElementById('mq');
+mq.addEventListener('input', function(){
+  qInput.value = mq.value;
+  qInput.dispatchEvent(new Event('input'));
+});
+mq.addEventListener('keydown', function(ev){
+  if (ev.key === 'Enter'){ ev.preventDefault(); mq.blur(); openCat('all'); }
+});
+
+/* Favourites is a place you go, so it opens the list. Mobile friendly is a
+   filter across all of them, so it stays put and lets the counts answer. */
+document.getElementById('mpick').addEventListener('click', function(){
+  const real = document.getElementById('pickFilter');
+  real.click();
+  if (real.getAttribute('aria-pressed') === 'true') showList();
+});
+document.getElementById('mmob').addEventListener('click', function(){
+  document.getElementById('mobFilter').click();
+});
+document.getElementById('mexport').addEventListener('click', function(){
+  document.getElementById('exportBtn').click();
+});
+
+function syncApp(){
+  if (!appCats) return;
+
+  Object.keys(appBtns).forEach(function(key){
+    const n = railCounts[key] ? railCounts[key].textContent : '0';
+    appBtns[key].count.textContent = n + (n === '1' ? ' feature' : ' features');
+    appBtns[key].btn.classList.toggle('empty', n === '0');
+  });
+
+  FACETS.forEach(function(f){
+    const m = appFacetBtns[f.id];
+    if (!m || !facetCounts[f.id]) return;
+    const n = facetCounts[f.id].textContent;
+    m.count.textContent = n;
+    m.btn.setAttribute('aria-pressed', state.facets.indexOf(f.id) > -1 ? 'true' : 'false');
+    /* a chip that is on stays put even at zero, or there is no way off it */
+    m.btn.classList.toggle('empty', n === '0' && state.facets.indexOf(f.id) === -1);
+  });
+
+  /* with a search running, the way in is the results, not everything */
+  if (appBtns.all){
+    appBtns.all.name.textContent = state.q.trim() ? 'Search results' : 'All features';
+  }
+
+  document.getElementById('mpickCount').textContent =
+    document.getElementById('pickCount').textContent;
+  document.getElementById('mmobCount').textContent =
+    document.getElementById('mobCount').textContent;
+  document.getElementById('mpick').setAttribute('aria-pressed',
+    document.getElementById('pickFilter').getAttribute('aria-pressed'));
+  document.getElementById('mmob').setAttribute('aria-pressed',
+    document.getElementById('mobFilter').getAttribute('aria-pressed'));
+
+  /* name what is actually on screen: a filter that cuts across the
+     categories outranks the category, or the bar says 'All features'
+     over a screen holding one starred card. */
+  document.getElementById('appbarTitle').textContent =
+    state.onlyPicked ? 'Favourites' :
+    state.q.trim()   ? 'Search results' :
+    (APP_LABEL[state.cat] || 'All features');
+  const n = railCounts[state.cat] ? railCounts[state.cat].textContent : '';
+  document.getElementById('appbarCount').textContent =
+    n ? n + (n === '1' ? ' feature' : ' features') : '';
+}
+
+document.body.classList.add('m-home');
 
 /* --- controls --- */
 /* Debounced: a keystroke redraws 351 cards, and doing that on every letter
