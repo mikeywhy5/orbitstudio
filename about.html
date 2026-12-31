@@ -23,7 +23,7 @@
     </h1>
 
     <div class="siteheader__actions">
-      <a class="btn btn--sm" href="portal.html">Client Portal</a>
+      <a class="btn btn--sm btn--portal" href="portal.html">Client Portal</a>
 
       <nav class="menu" aria-label="Site">
         <button type="button" class="menu__btn" id="menu-btn"
@@ -38,9 +38,9 @@
         <ul class="menu__list" id="menu-list" hidden>
           <li><a href="index.html">Home</a></li>
           <li><a href="services.html">Services</a></li>
-          <li><a href="the-vault.html">Features Vault</a></li>
-          <li><a href="portal.html">Client Portal</a></li>
           <li><a href="about.html">Contact / About</a></li>
+          <li><a class="menu__key" href="the-vault.html">Features Vault</a></li>
+          <li><a class="menu__key menu__portal" href="portal.html">Client Portal</a></li>
         </ul>
       </nav>
     </div>
@@ -118,7 +118,7 @@
           </div>
         </div>
         <div class="field">
-          <label for="a-message">What do you need?</label>
+          <label for="a-message">What do you need? <span class="field__hint">(a website, a logo, business cards, photographs or video &mdash; or just a question)</span></label>
           <textarea id="a-message" name="message" rows="5" required></textarea>
         </div>
         <p><button class="btn" type="submit">Send</button></p>

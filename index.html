@@ -23,7 +23,7 @@
       <img class="brand__logo" src="logo-orbit-studio.webp" alt="Orbit Studio" width="1056" height="160">
     </h1>
     <div class="siteheader__actions">
-      <a class="btn btn--sm" href="portal.html">Client Portal</a>
+      <a class="btn btn--sm btn--portal" href="portal.html">Client Portal</a>
 
       <nav class="menu" aria-label="Site">
         <button type="button" class="menu__btn" id="menu-btn"
@@ -38,9 +38,9 @@
         <ul class="menu__list" id="menu-list" hidden>
           <li><a href="index.html">Home</a></li>
           <li><a href="services.html">Services</a></li>
-          <li><a href="the-vault.html">Features Vault</a></li>
-          <li><a href="portal.html">Client Portal</a></li>
           <li><a href="about.html">Contact / About</a></li>
+          <li><a class="menu__key" href="the-vault.html">Features Vault</a></li>
+          <li><a class="menu__key menu__portal" href="portal.html">Client Portal</a></li>
         </ul>
       </nav>
     </div>
@@ -68,6 +68,15 @@
             <h3>Logo &amp; Business Card Design</h3>
             <p>A mark that works as well on a van door as it does on a phone screen, and cards to match. Supplied in print and web formats, so you own the files and are not tied to us to use them.</p>
             <p class="seemore"><a href="services.html#eg-logos">See examples</a></p>
+          </div>
+        </li>
+        <!-- No See examples link yet: the services page has an examples
+             section for websites and one for logos, and nothing to put in a
+             third one. The link goes in once there is work to point it at. -->
+        <li>
+          <div>
+            <h3>Photography &amp; Videography</h3>
+            <p>Stock photographs make a site look like everyone else&rsquo;s. We shoot your own crew, your own jobs and your own premises, and the files are yours to use anywhere &mdash; the site, social, listings, print.</p>
           </div>
         </li>
       </ol>
@@ -141,7 +150,7 @@
     <section>
       <h2>Clients</h2>
       <p>Already working with us? Your build is on the client portal &mdash; enter the password we gave you to see how it looks before it goes live.</p>
-      <p><a class="btn" href="portal.html">Open Client Portal</a></p>
+      <p><a class="btn btn--portal" href="portal.html">Open Client Portal</a></p>
     </section>
 
     <section id="contact">
@@ -166,7 +175,7 @@
           </div>
         </div>
         <div class="field">
-          <label for="f-message">What do you need?</label>
+          <label for="f-message">What do you need? <span class="field__hint">(a website, a logo, business cards, photographs or video &mdash; or just a question)</span></label>
           <textarea id="f-message" name="message" rows="4" required></textarea>
         </div>
         <button type="submit" class="btn" id="f-submit">Send</button>
