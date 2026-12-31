@@ -192,7 +192,7 @@ body{
 /* always present, at the end of the toolbar next to Export — tinted on
    hover so it still reads as the destructive one of the group */
 .clearbtn:hover{border-color:#FF6B6B;color:#FF6B6B}
-/* the active state matches the card badge color, so button and card agree */
+/* the active state matches the card badge colour, so button and card agree */
 .mobbtn[aria-pressed="true"]{background:#3DDC97;border-color:#3DDC97;color:#000000}
 .mobbtn .n{margin-left:7px;font-variant-numeric:tabular-nums;opacity:.75}
 
@@ -334,7 +334,7 @@ body{
 /* stages unload when scrolled well away, so only nearby demos animate */
 .stage.loaded .skel{display:none}
 /* Stage furniture sits on the always-dark stage, so it keeps dark-surface
-   colors in both themes rather than following the page tokens. */
+   colours in both themes rather than following the page tokens. */
 .stagebtns{
   position:absolute;top:9px;right:9px;z-index:2;
   display:flex;gap:6px;
@@ -384,7 +384,7 @@ body{
   color:var(--signal-text);border:1px solid var(--signal-dim);border-radius:4px;padding:2px 6px;
 }
 
-/* touch suitability, color-coded so it reads at a glance across the grid */
+/* touch suitability, colour-coded so it reads at a glance across the grid */
 .mob{
   font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
   border:1px solid;border-radius:4px;padding:2px 6px;cursor:help;
@@ -456,7 +456,7 @@ body{
 
 /* ---------- cheat sheet: note layout, standard dark palette ----------
    Content is sized to fit (no fixed-height stage, so nothing clips), but
-   the colors are the same tokens every other card already uses. */
+   the colours are the same tokens every other card already uses. */
 :root{
   --note-paper:var(--stage); --note-ink:var(--chalk);
   --note-ink-2:var(--chalk-3); --note-rule:var(--rule); --note-accent:var(--signal);
@@ -631,19 +631,19 @@ body{
 
       <div class="tools">
         <button class="pickbtn" id="pickFilter" aria-pressed="false">
-          <span class="star">&#9733;</span><span>Favorites</span><span class="n" id="pickCount">0</span>
+          <span class="star">&#9733;</span><span>Favourites</span><span class="n" id="pickCount">0</span>
         </button>
         <button class="mobbtn" id="mobFilter" aria-pressed="false"
                 title="Show only what works on a touch screen">Mobile friendly<span class="n" id="mobCount">0</span></button>
         <span class="exportcue">
-          <button class="exportbtn" id="exportBtn" title="Email or copy your favorites">Export</button>
+          <button class="exportbtn" id="exportBtn" title="Email or copy your favourites">Export</button>
           <!-- The arrow is the last thing on the line so that it lands under
                the button; the sentence runs leftward from it, where there is
                room, rather than off the right edge of the header. -->
           <span class="exportcue__note">Picked your favourites? Click Export to copy your list.
             <span class="exportcue__arrow" aria-hidden="true">&#8593;</span></span>
         </span>
-        <button class="clearbtn" id="clearBtn" title="Unstar everything">Clear favorites</button>
+        <button class="clearbtn" id="clearBtn" title="Unstar everything">Clear favourites</button>
         <a class="backlink" href="index.html">&#8592; Back to site</a>
       </div>
     </div>
@@ -694,7 +694,7 @@ body{
 
 <dialog class="expdlg" id="expDlg" aria-labelledby="expTitle">
   <form id="expForm" method="dialog">
-    <h3 id="expTitle">Export favorites</h3>
+    <h3 id="expTitle">Export favourites</h3>
     <p class="expdlg-count" id="expCount"></p>
 
     <label for="expName">Business name <span>optional</span></label>
@@ -712,7 +712,7 @@ body{
 </dialog>
 
 <dialog class="expdlg" id="clrDlg" aria-labelledby="clrTitle">
-  <h3 id="clrTitle">Clear favorites?</h3>
+  <h3 id="clrTitle">Clear favourites?</h3>
   <p class="expdlg-count" id="clrCount"></p>
   <p class="clrdlg-warn">This unstars everything and cannot be undone.
     Export first if you still need the list.</p>
@@ -742,7 +742,7 @@ const CATS = [
   ['bg',    'Backgrounds'],
   ['ui',    'Loaders & UI'],
   ['layout','Layout'],
-  ['color', 'Color'],
+  ['color', 'Colour'],
   ['type',  'Fonts'],
   ['cursor','Mouse Icons'],
   ['trail', 'Mouse Trails'],
@@ -3086,14 +3086,14 @@ code:
 <div class="gls-scene">
   <div class="gls">
     <h4>Frosted panel</h4>
-    <p>Blurs the color field behind it.</p>
+    <p>Blurs the colour field behind it.</p>
   </div>
 </div>`
 });
 
 fx({
 id:'wave-divider', cat:'bg', title:'Animated Wave Divider',
-desc:'Two SVG wave paths sliding at different speeds and opacities across a section edge. Far more convincing than a single wave, and it hides the hard line between two background colors.',
+desc:'Two SVG wave paths sliding at different speeds and opacities across a section edge. Far more convincing than a single wave, and it hides the hard line between two background colours.',
 dur:'12s / 18s loops', ease:[0,0,1,1], trigger:'loop', tags:['SVG','duplicate path'],
 code:
 `<style>
@@ -3694,7 +3694,7 @@ code:
     margin:0;text-align:center;
     font:600 26px/1.35 "Space Grotesk","Bahnschrift SemiCondensed",system-ui;
 
-    /* two hard stops: filled color up to --p, muted after it */
+    /* two hard stops: filled colour up to --p, muted after it */
     background:linear-gradient(90deg,
       #22D3EE 0%, #22D3EE var(--p,0%),
       #a8b0c5 var(--p,0%), #a8b0c5 100%);
@@ -4095,7 +4095,7 @@ code:
 
 fx({
 id:'outline-fill-text', cat:'text', title:'Outline to Fill',
-desc:'Hollow display type that floods with color on hover, done by transitioning the text fill against a fixed stroke. Restrained enough for a real heading, unlike most outline treatments.',
+desc:'Hollow display type that floods with colour on hover, done by transitioning the text fill against a fixed stroke. Restrained enough for a real heading, unlike most outline treatments.',
 dur:'520ms', ease:[.22,1,.36,1], trigger:'hover', tags:['text-stroke','background-clip'],
 code:
 `<style>
@@ -4648,7 +4648,7 @@ code:
 
 fx({
 id:'cursor-gradient', cat:'bg', title:'Gradient Follows Cursor',
-desc:'Two large radial blooms chase the pointer with easing, one lagging further than the other so the color separates as you move and settles back together when you stop.',
+desc:'Two large radial blooms chase the pointer with easing, one lagging further than the other so the colour separates as you move and settles back together when you stop.',
 dur:'continuous lerp', ease:[0,0,1,1], trigger:'pointermove', tags:['rAF','lerp'],
 code:
 `<style>
@@ -4955,10 +4955,10 @@ code:
 <\/script>`
 });
 
-/* ============================= COLOR ============================= */
+/* ============================= COLOUR ============================= */
 
 fx({
-id:'scheme-wheel', cat:'color', title:'Color Scheme Builder', static:true,
+id:'scheme-wheel', cat:'color', title:'Colour Scheme Builder', static:true,
 desc:'Drag the hue and every classic scheme recalculates from it. All of them are just fixed rotations around the wheel &mdash; complementary is +180&deg;, triadic is &plusmn;120&deg;, analogous is &plusmn;30&deg;. Reading the numbers is the fastest way to learn the rules.',
 meta:'6 schemes', tags:['HSL','interactive'],
 code:
@@ -5131,7 +5131,7 @@ palette({
 
 palette({
   id:'steel-lime', title:'Steel & Lime', tags:['trades','industrial'],
-  desc:'High-visibility lime against cool gray &mdash; the colors of site safety gear. Reads as competent and hard-wearing, which suits construction and civil work.',
+  desc:'High-visibility lime against cool gray &mdash; the colours of site safety gear. Reads as competent and hard-wearing, which suits construction and civil work.',
   bg:'#16191C', surface:'#212529', muted:'#9BA3AB', text:'#F2F4F6', accent:'#C7F04A',
   headline:'Roofing done right, first time', blurb:'Fully insured, WorkSafeBC registered, 20 years on the tools.', cta:'Get a quote'
 });
@@ -5380,7 +5380,7 @@ pairing({
   blurb:'Massage, physiotherapy and rehabilitation in a space that stays quiet all day.'
 });
 
-/* ====================== COLOR — MORE PALETTES ====================== */
+/* ====================== COLOUR — MORE PALETTES ====================== */
 
 palette({
   id:'arctic-clinic', title:'Arctic Clinic', tags:['medical','clean'],
@@ -5398,7 +5398,7 @@ palette({
 
 palette({
   id:'olive-bone', title:'Olive & Bone', tags:['earthy','outdoors'],
-  desc:'Field colors: olive drab and unbleached bone. Muted enough that photography stays the loudest thing on the page, which suits agriculture, outfitters and outdoor trades.',
+  desc:'Field colours: olive drab and unbleached bone. Muted enough that photography stays the loudest thing on the page, which suits agriculture, outfitters and outdoor trades.',
   bg:'#F2F0E6', surface:'#FBFAF5', muted:'#71715E', text:'#22261A', accent:'#5C6B33',
   headline:'Grown here, sold here', blurb:'Twelve acres off Prairie Central. Farm gate open Thursday to Sunday.', cta:'This week&rsquo;s box'
 });
@@ -5419,7 +5419,7 @@ palette({
 
 palette({
   id:'sage-clay', title:'Sage & Clay', tags:['interiors','architecture'],
-  desc:'Two muted naturals at similar lightness, which keeps everything calm and slightly flat. Lean on texture and photography for contrast rather than color.',
+  desc:'Two muted naturals at similar lightness, which keeps everything calm and slightly flat. Lean on texture and photography for contrast rather than colour.',
   bg:'#EFEDE7', surface:'#FAF9F6', muted:'#7C8175', text:'#2B2E28', accent:'#A6785C',
   headline:'Rooms that age well', blurb:'Residential interiors across the valley, from single rooms to full builds.', cta:'View portfolio'
 });
@@ -5466,11 +5466,11 @@ palette({
   headline:'Fabrication and structural steel', blurb:'Shop drawings, CWB-certified welding, delivery across the Lower Mainland.', cta:'Request a bid'
 });
 
-/* ======================= COLOR — WORKING TOOLS ======================= */
+/* ======================= COLOUR — WORKING TOOLS ======================= */
 
 fx({
 id:'contrast-checker', cat:'color', title:'Contrast Checker', static:true,
-desc:'Pick any two colors and see the real WCAG ratio with pass and fail marks. Body text needs 4.5:1 and large text 3:1 &mdash; this is the single check that catches most accessibility problems before a build starts.',
+desc:'Pick any two colours and see the real WCAG ratio with pass and fail marks. Body text needs 4.5:1 and large text 3:1 &mdash; this is the single check that catches most accessibility problems before a build starts.',
 meta:'WCAG 2.1', tags:['accessibility','interactive'], h:true,
 code:
 `<style>
@@ -5562,7 +5562,7 @@ code:
 
 fx({
 id:'tint-ramp', cat:'color', title:'Tint & Shade Ramp', static:true,
-desc:'One brand color expanded into a full 50-to-900 scale by moving lightness in HSL. Every design system needs this &mdash; you almost never want the raw brand color for borders, hovers or disabled states.',
+desc:'One brand colour expanded into a full 50-to-900 scale by moving lightness in HSL. Every design system needs this &mdash; you almost never want the raw brand colour for borders, hovers or disabled states.',
 meta:'10 steps', tags:['design system','HSL'], h:true,
 code:
 `<style>
@@ -6179,7 +6179,7 @@ code:
 
 fx({
 id:'password-strength', cat:'ui', title:'Password Strength',
-desc:'Four segments that fill and change color as the rules are met, with the unmet rule named underneath. Telling someone <em>why</em> it is weak is the part most implementations skip, and the only part that helps.',
+desc:'Four segments that fill and change colour as the rules are met, with the unmet rule named underneath. Telling someone <em>why</em> it is weak is the part most implementations skip, and the only part that helps.',
 dur:'320ms', ease:[.65,0,.35,1], trigger:'typing', tags:['validation','feedback'],
 code:
 `<style>
@@ -6555,7 +6555,7 @@ code:
 });
 
 fx({
-id:'section-color-shift', cat:'scroll', title:'Section Color Shift',
+id:'section-color-shift', cat:'scroll', title:'Section Colour Shift',
 desc:'The page background eases to each section&rsquo;s own colour as it takes over the screen. Gives a long page distinct chapters without any hard edges between them.',
 dur:'900ms', ease:[.45,0,.55,1], trigger:'section enter', tags:['CSS variables','IntersectionObserver'], scroll:true, h:true,
 code:
@@ -6588,7 +6588,7 @@ code:
 
   const io = new IntersectionObserver(entries => {
     entries.forEach(en => {
-      // whichever section owns the middle of the viewport sets the color
+      // whichever section owns the middle of the viewport sets the colour
       if (en.isIntersecting) page.style.setProperty('--bg', en.target.dataset.bg);
     });
   }, { rootMargin: '-45% 0px -45% 0px' });
@@ -7129,7 +7129,7 @@ code:
     font:700 34px "Space Grotesk",system-ui;letter-spacing:.06em;text-transform:uppercase;
     color:#F7FDFF;
   }
-  /* the glow: same color, increasing blur */
+  /* the glow: same colour, increasing blur */
   .neo span{
     text-shadow:
       0 0 5px #fff, 0 0 11px #22D3EE, 0 0 22px #22D3EE,
@@ -7526,7 +7526,7 @@ code:
 
 fx({
 id:'text-fill-scroll', cat:'text', title:'Text Fills on Scroll',
-desc:'A gradient hard-stop clipped to the glyphs, with the stop position tied to scroll. Because the boundary is sharp rather than soft, the color appears to pour into the letters as you move.',
+desc:'A gradient hard-stop clipped to the glyphs, with the stop position tied to scroll. Because the boundary is sharp rather than soft, the colour appears to pour into the letters as you move.',
 dur:'scroll-linked', ease:[0,0,1,1], trigger:'scroll position', tags:['background-clip','hard stop'], scroll:true, h:true,
 code:
 `<style>
@@ -7538,7 +7538,7 @@ code:
   .tfs-head{
     margin:0;text-align:center;
     font:800 30px/1.15 "Space Grotesk",system-ui;letter-spacing:-.015em;
-    /* a hard stop: filled color up to --p, dim beyond it */
+    /* a hard stop: filled colour up to --p, dim beyond it */
     background:linear-gradient(90deg,
       #22D3EE 0%, #8B5CF6 var(--p,0%), #bfc6d5 var(--p,0%), #bfc6d5 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent;
@@ -7662,7 +7662,7 @@ pairing({
 
 pairing({
   id:'chivo-newsreader', title:'Chivo + Newsreader',
-  desc:'A sturdy grotesque paired with a serif drawn for screen reading. Newsreader has an optical size axis, so it holds its color whether set at 12px or 32px.',
+  desc:'A sturdy grotesque paired with a serif drawn for screen reading. Newsreader has an optical size axis, so it holds its colour whether set at 12px or 32px.',
   meta:'grotesque + optical serif', tags:['news','long-form'],
   query:'family=Chivo:wght@600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600',
   display:'"Chivo",system-ui,sans-serif', body:'"Newsreader",Georgia,serif',
@@ -8537,7 +8537,7 @@ code:
   .gpd{
     display:grid;grid-template-columns:repeat(3,1fr);
     gap:1px;                                  /* the gap becomes the rule */
-    background:rgba(20,20,20,.14);          /* which shows this color */
+    background:rgba(20,20,20,.14);          /* which shows this colour */
     border:1px solid rgba(20,20,20,.14);border-radius:9px;overflow:hidden;
     width:250px;font-family:"Inter","Segoe UI",system-ui;
   }
@@ -13973,7 +13973,7 @@ code:
    APP
    ============================================================ */
 
-/* The stage shell mirrors the Orbit surface colors and loads the brand fonts.
+/* The stage shell mirrors the Orbit surface colours and loads the brand fonts.
    A white ground and ink text, the same as the site: the specimens were
    converted from the dark stage they were first written against.
 
@@ -14038,7 +14038,7 @@ function curveGlyph(ease){
   const W = 30, H = 15;
   const p = ease || [.4,0,.2,1];
   const x1 = p[0]*W, y1 = H - p[1]*H, x2 = p[2]*W, y2 = H - p[3]*H;
-  // colors come from the theme tokens, so the glyphs follow the toggle
+  // colours come from the theme tokens, so the glyphs follow the toggle
   return '<svg width="' + W + '" height="' + (H+14) + '" viewBox="-1 -8 ' + (W+2) + ' ' + (H+15) + '" aria-hidden="true">' +
     '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="none" style="stroke:var(--rule-2)" stroke-width="1"/>' +
     '<path d="M0 ' + H + ' C ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ', ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + ', ' + W + ' 0" ' +
@@ -14188,22 +14188,36 @@ function copyText(text){
    clear of it. Several specimens run permanent rAF loops (starfield, particles,
    wireframe), so leaving all 67 live would burn the CPU for nothing. Reloading
    on re-entry also replays one-shot animations, which is what you want anyway. */
+/* The frame is made the first time it is wanted and thrown away when the
+ stage leaves, which takes its timers and rAF loops with it. */
+function ensureFrame(stage){
+  let frame = stage.querySelector('iframe');
+  if (frame) return frame;
+
+  const e = EFFECTS[+stage.dataset.i];
+  frame = document.createElement('iframe');
+  frame.dataset.i = stage.dataset.i;
+  frame.title = e.title.replace(/"/g,'') + ' demo';
+  frame.setAttribute('scrolling', e.scroll ? 'yes' : 'no');
+  frame.srcdoc = docFor(e);
+
+  /* after the skeleton, before the controls, as it was in the markup */
+  stage.insertBefore(frame, stage.querySelector('.stagebtns, .scrollhint'));
+  stage.classList.add('loaded');
+  return frame;
+}
+
 const io = new IntersectionObserver(function(entries){
   entries.forEach(function(en){
-    const frame = en.target;
-    const stage = frame.parentElement;
+    const stage = en.target;
     if (en.isIntersecting){
-      if (frame.dataset.loaded) return;
-      frame.dataset.loaded = '1';
-      frame.removeAttribute('src');   // srcdoc only wins on a clean slate
-      frame.srcdoc = docFor(EFFECTS[+frame.dataset.i]);
-      stage.classList.add('loaded');
-    } else if (frame.dataset.loaded){
-      delete frame.dataset.loaded;
-      frame.removeAttribute('srcdoc');
-      frame.src = 'about:blank';   // tears down timers and rAF loops inside
-      stage.classList.remove('loaded');
+      ensureFrame(stage);
+      return;
     }
+    const frame = stage.querySelector('iframe');
+    if (!frame) return;
+    frame.remove();
+    stage.classList.remove('loaded');
   });
 }, { rootMargin:'400px 0px' });
 
@@ -14382,9 +14396,13 @@ function build(){
       stage.innerHTML = e.code;
     } else {
       stage.className = 'stage' + (e.h ? ' tall' : '');
+      /* No iframe here. One per card, 364 of them, cost 1.7s of a 2.8s
+         load — each is a whole document, and all but the handful on screen
+         were built only to sit empty. The observer below makes one when a
+         stage is nearly in view. */
+      stage.dataset.i = i;
       stage.innerHTML =
         '<div class="skel">loading stage</div>' +
-        '<iframe data-i="' + i + '" title="' + e.title.replace(/"/g,'') + ' demo" scrolling="' + (e.scroll?'yes':'no') + '"></iframe>' +
         (playable ? '<div class="stagebtns">' +
           '<button class="play" title="Play" aria-label="Play">&#9654;</button>' +
         '</div>' : '') +
@@ -14402,7 +14420,7 @@ function build(){
                  MOBILE_LABEL[r][0] + '</span>';
         })() +
         (e.flag ? '<span class="flag">' + e.flag + '</span>' : '') +
-        '<button class="star-btn" title="Add to favorites" aria-label="Add to favorites"' +
+        '<button class="star-btn" title="Add to favourites" aria-label="Add to favourites"' +
           ' aria-pressed="' + picks.has(e.id) + '">' +
           (picks.has(e.id) ? '&#9733;' : '&#9734;') +
         '</button>' +
@@ -14416,15 +14434,18 @@ function build(){
     // note cards are plain static HTML already in the DOM — nothing to lazy
     // load, unload, replay or scroll-drive, so skip all of the iframe wiring
     if (!isNote){
-      const frame = stage.querySelector('iframe');
-      io.observe(frame);
+      io.observe(stage);
 
       const playBtn = stage.querySelector('.play');
       if (playBtn){
         /* Always a restart, never a stop: on a demo already running, the
-           only useful thing a second press can mean is "again". */
+           only useful thing a second press can mean is "again".
+
+           The frame is asked for at press time, not held from build: by
+           then the observer has almost certainly made it, and if the press
+           somehow beats the observer this makes it rather than failing. */
         playBtn.addEventListener('click', function(){
-          startPlay(e, frame, stage, playBtn);
+          startPlay(e, ensureFrame(stage), stage, playBtn);
         });
       }
     }
@@ -14437,7 +14458,7 @@ function build(){
       card.classList.toggle('picked', on);
       starBtn.innerHTML = on ? '&#9733;' : '&#9734;';
       starBtn.setAttribute('aria-pressed', on);
-      starBtn.title = on ? 'Remove from favorites' : 'Add to favorites';
+      starBtn.title = on ? 'Remove from favourites' : 'Add to favourites';
       if (on){   // visible confirmation the client can see land
         starBtn.classList.remove('pop');
         void starBtn.offsetWidth;
@@ -14482,10 +14503,10 @@ function clearAllPicks(){
     const star = c.card.querySelector('.star-btn');
     star.innerHTML = '&#9734;';
     star.setAttribute('aria-pressed', 'false');
-    star.title = 'Add to favorites';
+    star.title = 'Add to favourites';
   });
 
-  // if the Favorites filter was on, drop back to everything
+  // if the Favourites filter was on, drop back to everything
   if (state.onlyPicked){
     state.onlyPicked = false;
     document.getElementById('pickFilter').setAttribute('aria-pressed', 'false');
@@ -14637,16 +14658,16 @@ const expDlg = document.getElementById('expDlg');
 const expName = document.getElementById('expName');
 const BIZ_KEY = 'motionvault.business.v1';
 
-function favorites(){
+function favourites(){
   return EFFECTS.filter(function(e){ return picks.has(e.id); });
 }
 
 document.getElementById('exportBtn').addEventListener('click', function(){
-  const list = favorites();
-  if (!list.length) { toast('No favorites yet — tap a star first'); return; }
+  const list = favourites();
+  if (!list.length) { toast('No favourites yet — tap a star first'); return; }
 
   document.getElementById('expCount').textContent =
-    list.length + (list.length === 1 ? ' favorite' : ' favorites') + ' ready';
+    list.length + (list.length === 1 ? ' favourite' : ' favourites') + ' ready';
   try { expName.value = localStorage.getItem(BIZ_KEY) || ''; } catch(err){}
 
   expDlg.showModal();
@@ -14658,13 +14679,13 @@ document.getElementById('exportBtn').addEventListener('click', function(){
    never drift apart. 'compact' drops everything but the reference numbers,
    which is the fallback when a long shortlist will not fit in a mailto URL. */
 function buildLines(biz, compact){
-  const list = favorites();
+  const list = favourites();
   const CAT_LABEL = {};
   CATS.forEach(function(pair){ CAT_LABEL[pair[0]] = pair[1]; });
 
   const lines = [];
   if (biz){ lines.push(biz.toUpperCase(), ''); }
-  lines.push('THE VAULT — FAVORITES (' + list.length + ')');
+  lines.push('THE VAULT — FAVOURITES (' + list.length + ')');
   lines.push(new Date().toLocaleDateString(undefined,
     { day:'numeric', month:'long', year:'numeric' }));
   lines.push('');
@@ -14686,9 +14707,9 @@ function rememberBiz(){
 /* Copy route — the original behaviour, now on a button of its own. */
 document.getElementById('expCopy').addEventListener('click', function(){
   const biz = rememberBiz();
-  const n = favorites().length;
+  const n = favourites().length;
   copyText(buildLines(biz, false).join('\n'))
-    .then(function(){ toast('Copied ' + n + (n === 1 ? ' favorite' : ' favorites')); })
+    .then(function(){ toast('Copied ' + n + (n === 1 ? ' favourite' : ' favourites')); })
     .catch(function(){ toast('Copy blocked — click the page once, then try again'); });
   expDlg.close();
 });
@@ -14706,8 +14727,8 @@ const MAIL_MAX = 1800;
 document.getElementById('expForm').addEventListener('submit', function(ev){
   ev.preventDefault();
   const biz = rememberBiz();
-  const n   = favorites().length;
-  const subject = 'The Vault — my favorites' + (biz ? ' (' + biz + ')' : '');
+  const n   = favourites().length;
+  const subject = 'The Vault — my favourites' + (biz ? ' (' + biz + ')' : '');
 
   let body = buildLines(biz, false).join('\r\n');
   if (encodeURIComponent(body).length > MAIL_MAX)
@@ -14728,20 +14749,20 @@ document.getElementById('expForm').addEventListener('submit', function(ev){
     '?subject=' + encodeURIComponent(subject) +
     '&body='    + encodeURIComponent(body);
 
-  toast('Opening your email app with ' + n + (n === 1 ? ' favorite' : ' favorites'));
+  toast('Opening your email app with ' + n + (n === 1 ? ' favourite' : ' favourites'));
   expDlg.close();
 });
 
 document.getElementById('expCancel').addEventListener('click', function(){ expDlg.close(); });
 
-/* ---- clear favorites ---- */
+/* ---- clear favourites ---- */
 const clrDlg = document.getElementById('clrDlg');
 
 document.getElementById('clearBtn').addEventListener('click', function(){
   // always visible, so an empty click needs real feedback rather than doing nothing
-  if (!picks.size) { toast('No favorites to clear'); return; }
+  if (!picks.size) { toast('No favourites to clear'); return; }
   document.getElementById('clrCount').textContent =
-    picks.size + (picks.size === 1 ? ' favorite' : ' favorites') + ' starred';
+    picks.size + (picks.size === 1 ? ' favourite' : ' favourites') + ' starred';
   clrDlg.showModal();
   document.getElementById('clrCancel').focus();   // land on the safe option
 });
@@ -14753,7 +14774,7 @@ document.getElementById('clrGo').addEventListener('click', function(){
   const n = picks.size;
   clearAllPicks();
   clrDlg.close();
-  toast('Cleared ' + n + (n === 1 ? ' favorite' : ' favorites'));
+  toast('Cleared ' + n + (n === 1 ? ' favourite' : ' favourites'));
 });
 // click the backdrop to dismiss
 expDlg.addEventListener('click', function(ev){ if (ev.target === expDlg) expDlg.close(); });
