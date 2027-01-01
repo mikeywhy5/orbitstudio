@@ -184,6 +184,25 @@ body {
   font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--vault);
 }
 
+.picked { margin: -6px 0 22px; }
+.picked__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.picked__list li {
+  display: flex; align-items: baseline; gap: 9px;
+  padding: 7px 11px; border-radius: 8px;
+  background: var(--accent-soft); font-size: 14.5px;
+}
+.picked__n {
+  flex: none; min-width: 30px; text-align: center;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 11.5px; font-weight: 700; color: #fff;
+  background: var(--vault); border-radius: 999px; padding: 3px 7px;
+}
+.picked__ref {
+  flex: none; font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--vault);
+}
+.picked__bad { margin: 8px 0 0; font-size: 14px; color: var(--error); font-weight: 600; }
+
 .review { border: 1px solid var(--line); border-radius: 12px; padding: 4px 20px 16px; background: var(--bg); }
 .review__head {
   font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
@@ -381,18 +400,30 @@ body {
 
         <fieldset class="step" data-title="Features, timing and budget" hidden>
           <legend class="step__legend">Features, timing and budget</legend>
-          <p class="step__hint">The codes are from the features vault, so anything ticked can be shown to them on the spot.</p>
+          <p class="step__hint">Every feature in the vault has a number on it.
+             Put the ones they pick out here &mdash; any order, separated by
+             spaces or commas &mdash; and the names fill in underneath so you can
+             read them back.</p>
+
+          <div class="field">
+            <label for="i-featnos">Feature numbers</label>
+            <input type="text" id="i-featnos" name="feature_numbers"
+                   autocomplete="off" spellcheck="false" inputmode="numeric"
+                   placeholder="47, 112, 203">
+          </div>
+
+          <!-- Filled in by script as the numbers are typed. It is the check
+               that the number written down is the feature meant: a client
+               saying "two-oh-three" and a card reading "Fading Breadcrumbs"
+               are easy to get out of step otherwise. -->
+          <div class="picked" id="picked" hidden>
+            <ul class="picked__list" id="picked-list"></ul>
+            <p class="picked__bad" id="picked-bad" hidden></p>
+          </div>
+
           <fieldset class="group">
-            <legend>Features they want</legend>
-            <div class="opts opts--grid">
-              <label class="opt"><input type="checkbox" id="i-f1" name="features" value="LAY-01 Before and after slider"><span><span class="opt__ref">LAY-01</span>Before / after slider</span></label>
-              <label class="opt"><input type="checkbox" id="i-f2" name="features" value="UIX-07 Star ratings"><span><span class="opt__ref">UIX-07</span>Star ratings</span></label>
-              <label class="opt"><input type="checkbox" id="i-f3" name="features" value="UIX-05 Counting numbers"><span><span class="opt__ref">UIX-05</span>Counting numbers</span></label>
-              <label class="opt"><input type="checkbox" id="i-f4" name="features" value="LAY-03 Sticky header"><span><span class="opt__ref">LAY-03</span>Sticky header</span></label>
-              <label class="opt"><input type="checkbox" id="i-f5" name="features" value="LAY-02 Bento grid"><span><span class="opt__ref">LAY-02</span>Bento grid</span></label>
-              <label class="opt"><input type="checkbox" id="i-f6" name="features" value="DIM-01 Flip cards"><span><span class="opt__ref">DIM-01</span>Flip cards</span></label>
-              <label class="opt"><input type="checkbox" id="i-f7" name="features" value="BGD-05 Frosted glass"><span><span class="opt__ref">BGD-05</span>Frosted glass</span></label>
-              <label class="opt"><input type="checkbox" id="i-f8" name="features" value="SCR-13 Timeline progress"><span><span class="opt__ref">SCR-13</span>Timeline progress</span></label>
+            <legend>If they have not picked any</legend>
+            <div class="opts">
               <label class="opt"><input type="checkbox" id="i-f9" name="features" value="Wants a recommendation"><span>Leave it to us</span></label>
             </div>
           </fieldset>
@@ -455,7 +486,7 @@ body {
 
         <fieldset class="step" data-title="Review and save" hidden>
           <legend class="step__legend">Review and save</legend>
-          <p class="step__hint">Read this back to them before saving — it is the fastest way to catch a wrong phone number.</p>
+          <p class="step__hint">Read this back to them before saving.</p>
           <div class="review" id="review"></div>
           <div class="saved" id="saved" hidden>
             <h2>Saved</h2>
@@ -478,6 +509,12 @@ body {
     </div>
   </footer>
 </div>
+
+<!-- Every specimen in the vault: number, code and name. Generated by
+     tools/build-feature-index.js; rebuild it when the vault changes. A
+     script tag rather than a fetch, because this page is opened straight
+     off disk and fetch() cannot read a neighbouring file from file://. -->
+<script src="feature-index.js"></script>
 
 <script>
 (function () {
@@ -580,6 +617,72 @@ body {
     if (at < steps.length - 1 && valid(at)) goTo(at + 1);
   });
 
+  /* ------------------------------------------------------------------
+     Feature numbers.
+
+     What is typed is a list of numbers; what is wanted is a list of
+     features. These turn one into the other, and say plainly when a number
+     is not one of the 364 rather than quietly dropping it.
+     ------------------------------------------------------------------ */
+  var BY_NUMBER = {};
+  (window.VAULT_FEATURES || []).forEach(function (f) { BY_NUMBER[f.n] = f; });
+
+  function readFeatureNumbers() {
+    var raw = el("i-featnos").value;
+    var seen = {};
+    var found = [], bad = [];
+
+    (raw.match(/\d+/g) || []).forEach(function (t) {
+      var n = Number(t);
+      if (seen[n]) return;            // saying 47 twice is still one feature
+      seen[n] = true;
+      if (BY_NUMBER[n]) found.push(BY_NUMBER[n]);
+      else bad.push(n);
+    });
+    return { found: found, bad: bad };
+  }
+
+  function showFeatures() {
+    var picked = readFeatureNumbers();
+    var box = el("picked");
+    var list = el("picked-list");
+    var badP = el("picked-bad");
+
+    list.textContent = "";
+    picked.found.forEach(function (f) {
+      var li = document.createElement("li");
+      var n = document.createElement("span");
+      n.className = "picked__n";
+      n.textContent = String(f.n);
+      var r = document.createElement("span");
+      r.className = "picked__ref";
+      r.textContent = f.ref;
+      var t = document.createElement("span");
+      t.textContent = f.title;
+      li.appendChild(n); li.appendChild(r); li.appendChild(t);
+      list.appendChild(li);
+    });
+
+    if (picked.bad.length) {
+      badP.textContent = picked.bad.length === 1
+        ? "There is no feature " + picked.bad[0] + ". The vault runs 1 to " + (window.VAULT_FEATURES || []).length + "."
+        : "No feature " + picked.bad.join(", ") + ". The vault runs 1 to " + (window.VAULT_FEATURES || []).length + ".";
+    }
+    badP.hidden = !picked.bad.length;
+    box.hidden = !picked.found.length && !picked.bad.length;
+  }
+
+  el("i-featnos").addEventListener("input", showFeatures);
+
+  /* If the index did not load the field still works, it just cannot name
+     anything. Better to say so than to call every number wrong. */
+  if (!(window.VAULT_FEATURES || []).length) {
+    el("i-featnos").insertAdjacentHTML("afterend",
+      '<p class="picked__bad">feature-index.js did not load, so numbers ' +
+      'cannot be checked or named here. They will still be saved.</p>');
+    BY_NUMBER = new Proxy({}, { get: function () { return undefined; } });
+  }
+
   function review() {
     var out = el("review");
     out.textContent = "";
@@ -615,6 +718,19 @@ body {
         /* The password is not read back on screen: this is often the step
            still up while a screen share is still running. */
         if (input && input.id === "i-password" && value) value = "(set)";
+
+        /* Numbers are what was typed; names are what gets read back to the
+           client. One per line, each carrying the code it will be built
+           from. */
+        if (input && input.id === "i-featnos") {
+          var picked = readFeatureNumbers();
+          value = picked.found.map(function (f) {
+            return f.n + "  " + f.ref + "  " + f.title;
+          }).join("\n");
+          if (picked.bad.length) {
+            value += (value ? "\n" : "") + "not a feature: " + picked.bad.join(", ");
+          }
+        }
         if (value) rows.push([name, value]);
       });
 
@@ -662,6 +778,15 @@ body {
       } else if (f.value.trim()) {
         answers[f.name] = f.value.trim();
       }
+    });
+
+    /* Resolved, not just the digits. A number is only a position in the
+       vault — delete a specimen and every number after it shifts — so what
+       is written down carries the code and the name with it. Those do not
+       move. */
+    var picked = readFeatureNumbers();
+    answers.features_picked = picked.found.map(function (f) {
+      return { n: f.n, ref: f.ref, title: f.title };
     });
 
     var payload = {

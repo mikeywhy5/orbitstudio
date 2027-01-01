@@ -26,6 +26,28 @@ and cannot be recovered — write it down before closing the terminal.
 
 They cannot sign in until it is live.
 
+## Feature numbers
+
+Every specimen in the vault carries a number from 1 to 364, shown on its card
+in a violet circle beside its code. Typing a number on its own into the
+vault's search box brings up that one specimen.
+
+Step 5 of the intake takes those numbers. The names fill in underneath as you
+type, so you can read them back before moving on.
+
+`tools/feature-index.js` is what makes that work — number, code and name for
+all 364. **Rebuild it whenever a specimen is added to or removed from the
+vault:**
+
+```
+node tools/build-feature-index.js
+```
+
+A number is only a position in file order, so deleting a specimen shifts every
+number after it. That is why the codes exist and are pinned in the vault's
+`REFS`, and why a saved client file records the code and the name alongside
+the number. Read numbers out to clients; build from the codes.
+
 ## How the portal stores clients
 
 One AES-256-GCM blob per client in `js/portal-data.js`, each encrypted under
