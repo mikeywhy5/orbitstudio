@@ -18,6 +18,19 @@
   src: url(../fonts/inter-var.woff2) format("woff2");
 }
 
+/* The hero is set in this, to match the reference it was drawn from. The
+   latin subset of the variable face, 400-500 only — the two weights the
+   hero actually uses — which is why it is 42KB rather than the 180KB the
+   full family would be. Apache-2.0, self-hosted like the rest.
+   From https://fonts.gstatic.com/s/roboto/v51/ */
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(../fonts/roboto-var.woff2) format("woff2");
+}
+
 @font-face {
   font-family: "Unbounded";
   font-style: normal;
@@ -35,6 +48,93 @@
   font-weight: 200 700;
   font-display: swap;
   src: url(../fonts/oswald-var.woff2) format("woff2");
+}
+
+/* ==========================================================================
+   Page transitions.
+
+   One page wipes over the last, from the top right, the way a panel swings
+   across. Done with the browser's own cross-document view transitions, so
+   there is no script in the way: links stay ordinary links, the back button
+   stays the back button, and a browser that does not support it simply
+   navigates the way it always did.
+
+   The alternative — catching every click, playing an overlay, then setting
+   location — makes every navigation wait for the animation before it even
+   starts fetching, and strands the reader behind a stuck overlay if
+   anything goes wrong. Not worth it for a wipe.
+
+   Both documents have to opt in for a transition to happen between them,
+   which is why this also appears in the vault's own stylesheet.
+   ========================================================================== */
+
+@view-transition { navigation: auto; }
+
+/* The page being left holds still and the new one comes over the top of it
+   — new is painted above old by default, so the wipe reads as something
+   sliding over rather than two pictures cross-fading. */
+::view-transition-old(root) { animation: none; }
+
+::view-transition-new(root) {
+  /* The arriving page is a panel hinged on the top-right corner of the
+     screen. At -90deg it is swung out past the right edge entirely; at 0 it
+     covers the viewport — a quarter circle, which is the motion itself
+     rather than a straight edge pretending to be one.
+
+     Two animations, because they are two different things happening to the
+     same element. The swing is the whole 520ms. The reveal is 130ms at the
+     very end: until then the panel is held flat white, so what crosses the
+     screen is a blank card and the page only resolves as it lands.
+
+     The white is the page's own snapshot with brightness(0) driving every
+     pixel to black and invert(1) turning that white — which costs nothing
+     extra, where a separate white layer would mean a third element the
+     view-transition tree does not give us. */
+  transform-origin: 100% 0;
+  animation:
+    orbit-swing-in 520ms ease-in-out both,
+    orbit-swing-reveal 130ms cubic-bezier(.3, 1, .4, 1) 390ms both;
+}
+
+@keyframes orbit-swing-in {
+  from { transform: rotate(-90deg); }
+  to   { transform: rotate(0deg); }
+}
+
+@keyframes orbit-swing-reveal {
+  from { filter: brightness(0) invert(1); }
+  to   { filter: brightness(1) invert(0); }
+}
+
+/* Going into the portal, the page opens out of the middle instead.
+
+   One class more specific than the swing above, so it replaces it — and
+   it has to replace the whole animation shorthand, because the swing is
+   two animations and leaving either behind would fight this one.
+
+   71% is not a guess. A percentage radius on circle() resolves against
+   sqrt(w^2 + h^2) / sqrt(2), while the distance from the middle of the
+   screen to its corner is sqrt(w^2 + h^2) / 2 — so the radius that just
+   covers the viewport is sqrt(2)/2, 70.7%, whatever the window size.
+   Rounding up to 71 covers it; going much past wastes the end of the
+   animation finishing something already finished. */
+html.arrives-circle::view-transition-new(root) {
+  animation: 620ms cubic-bezier(0.45, 0, 0.25, 1) both orbit-circle-open;
+}
+
+/* The page being left holds still underneath while the circle grows. */
+html.arrives-circle::view-transition-old(root) { animation: none; }
+
+@keyframes orbit-circle-open {
+  from { clip-path: circle(0% at 50% 50%); }
+  to   { clip-path: circle(71% at 50% 50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Straight to the new page. The navigation still happens; it just has no
+     movement in front of it. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none; }
 }
 
 :root {
@@ -103,6 +203,16 @@ html { -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
+
+/* Services and About run on white rather than the warm off-white the rest
+   of the site uses. Carried on a class, not on body:not(.home), because
+   the portal is a bare <body> too and keeps the warm ground.
+
+   Worth knowing: the header is already --surface, which is this same
+   white, so on these two pages the bar and the page are one colour and
+   the hairline under it is the only thing separating them. It is there,
+   and this is why it has to stay. */
+body.page { background: var(--surface); }
 
 body {
   margin: 0;
@@ -218,6 +328,138 @@ body {
 
 
 .siteheader h1 { font-size: 23px; letter-spacing: -0.01em; margin: 0; }
+/* ==========================================================================
+   The split header: links left, wordmark centred, actions right.
+
+   Used by the three marketing pages. The portal keeps its own header — it
+   says which room you are in, which a centred wordmark would not — and the
+   vault has a masthead of its own.
+   ========================================================================== */
+
+.siteheader--split .siteheader__in {
+  display: grid;
+  /* Equal side columns, so the middle one is centred on the page rather
+     than on whatever is left over between the two ends. */
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Three classes, to beat the 1040px the homepage sets on this same element:
+   this header runs the full width like the rest of the hero under it. */
+.siteheader.siteheader--split .siteheader__in {
+  max-width: none;
+  padding: 15px clamp(18px, 3.2vw, 44px);
+}
+
+/* The dropdown is for narrow windows only now — on a wide one every one
+   of its entries is already on the bar. */
+.siteheader--split .menu { display: none; }
+
+.navlinks { display: flex; align-items: center; gap: clamp(16px, 2.2vw, 30px); }
+
+.navlinks a {
+  /* 12px at 700, not 11.5 at 500. body sets -webkit-font-smoothing:
+     antialiased, which drops subpixel rendering and thins every stroke;
+     at this size and tracking that made pure black render visibly grey.
+     The colour was already #000 — weight is what makes it look it. */
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  /* Pure black rather than the site ink (#141414). At 11.5px with this much
+     letter-spacing the ink reads grey, which is not what a nav wants. */
+  color: #000000;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.navlinks a:hover { color: var(--accent-text); text-decoration: none; }
+
+/* ---------- the wordmark ---------- */
+
+.siteheader--split .brand {
+  justify-self: center;
+  margin: 0;
+  display: block;
+}
+
+.wordmark {
+  display: block;
+  font-family: var(--font);
+  font-size: clamp(16px, 1.5vw, 19px);
+  /* 800, not 700. Inter is declared here as a variable face across 100-900,
+     so this is a real weight cut rather than the browser smearing the
+     outline to fake one. */
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  /* Letter-spacing is added after the last letter too, so a centred word
+     sits half a space left of true centre. Pushing it back by one space
+     puts it where the eye expects it. */
+  text-indent: 0.3em;
+  white-space: nowrap;
+}
+/* .brand a sets colour:inherit and .brand is the accent blue, so on every
+   page but the home one the wordmark came out blue. Two classes and an
+   element beats it in every state. */
+.brand a.wordmark,
+.brand a.wordmark:visited,
+.brand a.wordmark:active { color: var(--ink); text-decoration: none; }
+a.wordmark:hover { opacity: 0.7; }
+
+/* ---------- the two actions ---------- */
+
+.siteheader--split .siteheader__actions { justify-self: end; }
+
+.btn.btn--pill {
+  border-radius: 999px;
+  font-size: 11.5px;
+  /* 700, matching the nav links beside them. Inter is loaded here as a
+     variable face, so this is a real bold rather than a synthesised one. */
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 11px 21px;
+  white-space: nowrap;
+}
+
+/* The quiet one: the ink at a tenth, so it reads as a button without
+   competing with the one beside it. */
+.btn.btn--ghost {
+  background: rgba(20, 20, 20, 0.08);
+  color: var(--ink);
+  box-shadow: none;
+}
+.btn.btn--ghost:hover { background: rgba(20, 20, 20, 0.14); box-shadow: none; }
+a.btn--ghost, a.btn--ghost:visited, a.btn--ghost:hover, a.btn--ghost:active { color: var(--ink); }
+
+/* The loud one. Near-black rather than the site blue, which is tuned to
+   carry dark text and cannot carry white — 2.82:1. White on the ink is
+   17.4:1. */
+.btn.btn--ink {
+  background: var(--ink);
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+.btn.btn--ink:hover { background: #2b2b2b; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.24); }
+a.btn--ink, a.btn--ink:visited, a.btn--ink:hover, a.btn--ink:active { color: #ffffff; }
+
+/* ---------- narrow ---------- */
+
+@media (max-width: 880px) {
+  /* The links and both pills fold into the menu, which already carries
+     every one of them. The wordmark goes to the left, because a centred
+     one with nothing on its left reads as badly placed rather than
+     centred. */
+  .siteheader--split .siteheader__in { grid-template-columns: auto 1fr; }
+  .siteheader--split .navlinks { display: none; }
+  .siteheader--split .brand { justify-self: start; }
+  .siteheader--split .btn--pill { display: none; }
+  .siteheader--split .menu { display: block; }
+}
+
 .siteheader .brand__logo { height: 30px; }
 /* ---------- menu trigger ---------- */
 

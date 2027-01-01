@@ -1,0 +1,674 @@
+/* ==========================================================================
+   The homepage hero: an isometric board, and the power crossing it.
+
+   Loaded only by index.html. The board itself is drawn by
+   tools/build-circuit.js, which emits classes and no colours — the palette
+   is entirely here.
+
+   The mechanic: .rig is several screens tall, .rig__stage is stuck to the
+   top of the viewport inside it, so scrolling that stretch does not move
+   the page, it moves the camera. js/circuit.js turns scroll position into
+   one number and sets it as --p. Everything below reads that number.
+   ========================================================================== */
+
+.rig {
+  --p: 0;                    /* 0 at the top of the run, 1 at the end */
+  position: relative;
+
+  /* Up under the header and out past the gutter, so the ground is the whole
+     top of the screen and not a panel with a white frame around it. body
+     carries 20px of side padding for the content column; the header already
+     steps back out of it the same way.
+
+     --hdr is set by js/circuit.js from the bar's real height. The fallback
+     is only for the instant before that runs. */
+  margin-left: calc(-1 * var(--gutter));
+  margin-right: calc(-1 * var(--gutter));
+  /* Four stops plus the hero to read first. Shorter and the stages flick
+     past before they can be read; longer and it turns into a chore. */
+  height: 460vh;
+  /* A flat fallback for any sliver of this section not covered by the
+     pinned stage. The ground proper is on .rig__stage below. */
+  background: #e4ecf5;
+}
+
+/* home.css gives every section on this page 86px of top margin, and at one
+   class plus an element that beats a bare .rig. The hero is not a section in
+   that sense: it starts at the very top of the page and runs up under the
+   bar. Matching its element as well is what it takes to win. */
+body.home section.rig {
+  margin-top: calc(-1 * var(--hdr, 62px));
+}
+
+.rig__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  isolation: isolate;
+  /* The ground. One viewport tall and pinned, so it does not travel under
+     the reader as the camera moves across the board. */
+  background: linear-gradient(180deg, #eef3f9 0%, #dfe8f2 55%, #d3dfec 100%);
+}
+
+/* A cold light above the board, so the ground is not a flat field. */
+.rig__stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* One soft grey settling under the board so it does not float on a flat
+     white field. No hue in it — the board supplies that. */
+  background: radial-gradient(85% 60% at 52% 86%, rgba(20, 38, 28, .055), transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ---------- the bar, while it is over the hero ----------
+
+   site.css holds the bar to one white whatever the scroll does, because a
+   bar that changes colour under the reader is worse than one that does not.
+   This is the deliberate exception: over the hero there is nothing behind
+   the header worth covering, and the ground reads better unbroken. It turns
+   back into a bar the moment real content is due underneath it.
+
+   Three classes, to beat .siteheader.is-stuck. */
+body.home .siteheader.is-clear {
+  background: transparent;
+  border-bottom-color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body.home .siteheader {
+    transition: background-color 280ms ease, border-color 280ms ease;
+  }
+}
+
+/* ---------- the board ---------- */
+
+/* ---------- the dot field ----------
+
+   A grid of light blue dots over the ground, invisible until the pointer
+   is near them. Sized and drawn in js/circuit.js.
+
+   The field lies over the board, not behind it. Behind, the board's top
+   face — one large opaque polygon — hides most of it, and the reader would
+   move the pointer across the middle of the hero and see nothing.
+
+   z-index 2 reads as "above the board" but not above the words: the copy,
+   the cue and the steps are all z-index 2 as well, and they come after
+   this canvas in the document, so they still paint over it. There is no
+   value between the board's 1 and their 2 to use instead. */
+.rig__dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.rig__scene {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 91vw;
+  max-width: 1300px;
+  z-index: 1;
+  /* The camera. Now that the board is turned, the run comes down the page
+     as much as across it, so the camera follows in both — a steady sweep
+     down and to the right as --p rises. A transform, so it is composited
+     and never lays anything out again.
+
+     The figures come from the drawing rather than from taste. The viewBox
+     is 297.5 by 322.6 with its origin at (-97.5, -18.6), which puts the
+     first stop 303px into the scene and the last 890px, at this width.
+     These four offsets are what carry one to the near side of the screen
+     at the start and the other to it at the end. No scale — growing the
+     element moves both and the numbers stop meaning anything. */
+  transform: translate3d(
+    calc(-43% - (var(--p) * 21%)),
+    calc(-19% - (var(--p) * 47%)),
+    0);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.pcb { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* The board is drawn as two elements with the same viewBox, laid exactly on
+   top of each other. The board itself never changes once drawn — it is only
+   moved — while the line across it changes every frame of the scroll. Kept
+   in one element, each of those frames re-rasterises all two hundred faces
+   of the board; kept apart, the board is painted once and the frame cost is
+   three shapes on a layer of their own. */
+.pcb--live {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(0);       /* its own layer, so it repaints alone */
+}
+
+/* ---------- the palette the generator leaves to us ---------- */
+
+.pcb-f--t { fill: #ffffff; }
+.pcb-f--l { fill: #dde7f1; }
+.pcb-f--r { fill: #c6d5e4; }
+
+/* The board itself, a shade under the parts standing on it. */
+.pcb-board.pcb-f--t { fill: #e7eef6; }
+.pcb-board.pcb-f--l { fill: #d0dce9; }
+.pcb-board.pcb-f--r { fill: #bccddd; }
+
+/* Chips are dark. Everything else on this board is a pale component on a
+   pale board, and a white box with legs does not read as a chip so much as
+   a box with legs — the package being darker than the board it sits on is
+   most of the signal. */
+.pcb-chip.pcb-f--t { fill: #9fb0c2; }
+.pcb-chip.pcb-f--l { fill: #7f92a7; }
+.pcb-chip.pcb-f--r { fill: #6b7e94; }
+
+/* The lid, a shade off the package around it. */
+.pcb-lid.pcb-f--t { fill: #8d9fb3; }
+.pcb-dot { fill: #5d6e82; }
+
+/* Solder pads, printed on the board under every lead. A shade off the
+   board itself — it is these, more than the legs, that say the part is
+   soldered down rather than resting there. */
+.pcb-pad { fill: #c2cedb; }
+
+/* Silkscreen: the part number, too small to read, which is how it looks
+   on a real board from this distance. */
+.pcb-silk { fill: #d7e1ec; opacity: .75; }
+.pcb-box.is-live .pcb-silk { fill: #dff0fb; }
+
+/* Lit, the package stays darker than the board — it brightens rather than
+   turning into everything else. */
+.pcb-box.is-live .pcb-chip.pcb-f--t { fill: #5aa8dc; }
+.pcb-box.is-live .pcb-chip.pcb-f--l { fill: #3d8cc4; }
+.pcb-box.is-live .pcb-chip.pcb-f--r { fill: #2f7cb0; }
+.pcb-box.is-live .pcb-lid.pcb-f--t { fill: #7fc2ea; }
+.pcb-box.is-live .pcb-dot { fill: #e8f4fc; }
+
+.pcb-pin.pcb-f--t, .pcb-pin.pcb-f--l, .pcb-pin.pcb-f--r { fill: #b9c8d8; }
+.pcb-smd.pcb-f--t { fill: #eef3f8; }
+.pcb-cap.pcb-f--t { fill: #f6f9fc; }
+
+/* The screen is a face, not a box of its own — it reads as glass only
+   because it is darker than everything around it. */
+/* The glass is on --r now, not --l: that is the face left square to the
+   camera once the board is turned. */
+.pcb-screen.pcb-f--r { fill: #93a9bf; }
+.pcb-screen.pcb-f--t { fill: #c9d7e5; }
+.pcb-screen.pcb-f--l { fill: #7e94ab; }
+
+.pcb-trace {
+  fill: none;
+  stroke: #b2c2d4;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.pcb-trace--faint { stroke: #c3d0de; stroke-width: 1.2; }
+.pcb-via { fill: #aebed0; }
+
+/* the run the power takes, unlit */
+.pcb-run {
+  fill: none;
+  stroke: #a8bbcf;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* ---------- the power ----------
+   One path drawn twice. The dash array is set by script to the path's own
+   length, and the offset is wound back as --p rises, so the line draws
+   itself along the route. */
+
+.pcb-live {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+/* Nine viewBox units was thirty-odd pixels on screen: a blue slab, not a
+   light around the wire. */
+.pcb-live--glow { stroke: rgba(62, 162, 224, .22); stroke-width: 5.5; }
+.pcb-live--core { stroke: #2f93d4; stroke-width: 2; }
+
+.pcb-spark { fill: #ffffff; stroke: #2f93d4; stroke-width: 1.2; opacity: 0; }
+
+/* a part wakes up as the power reaches it */
+.pcb-box { transition: none; }
+.pcb-box.is-live .pcb-f--t { fill: #eaf5ff; }
+.pcb-box.is-live .pcb-f--l { fill: #bcdcf3; }
+.pcb-box.is-live .pcb-f--r { fill: #97c6e6; }
+
+.pcb-box.is-live .pcb-screen.pcb-f--r { fill: #2f93d4; }
+.pcb-box.is-live .pcb-screen.pcb-f--l { fill: #2b7fb6; }
+.pcb-box.is-live .pcb-screen.pcb-f--t { fill: #bcdcf3; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pcb-box .pcb-f { transition: fill 420ms ease; }
+}
+
+/* Nothing sits behind the stages. The board and the ground show straight
+   through, which is the whole point of them being over it — so the text has
+   to carry its own contrast rather than lean on a panel.
+
+   That is why it is pure black and not the softer greys it used to be. The
+   darkest thing it can land on is a lit chip's right face, #2f7cb0, where
+   black measures 4.63:1; the greys were down at 1.5 there. The hierarchy
+   between a step you are on and one you are not now comes from size and
+   from the rule beside it, not from colour. */
+
+/* ---------- the words ---------- */
+
+.rig__copy {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 19vh;
+  width: min(1100px, 92vw);
+  text-align: center;
+  pointer-events: none;
+
+  /* Leaving, the hero turns away rather than fading out: it swings around
+     the vertical axis and tips forward, which is the reference's own exit —
+     perspective(1000px) translate(-127px, -120px) rotateY(-60deg)
+     rotateX(-35deg), taken off it and matched exactly.
+
+     Driven straight off --p rather than by a class, so it tracks the wheel
+     instead of playing a fixed animation once a threshold is crossed. The
+     turn is spent over the first eleventh of the run; the fade comes later
+     and separately, because the reference never fades at all and what gets
+     noticed should be the turn. Ours has to go eventually — the stage is
+     pinned for four screens and a headline hanging about edge-on for all of
+     them is not a feature. */
+  --exit: clamp(0, calc(var(--p) / 0.11), 1);
+  --gone: clamp(0, calc((var(--p) - 0.055) / 0.06), 1);
+
+  opacity: calc(1 - var(--gone));
+  transform:
+    perspective(1000px)
+    translateX(-50%)
+    translate(calc(var(--exit) * -127px), calc(var(--exit) * -120px))
+    rotateY(calc(var(--exit) * -60deg))
+    rotateX(calc(var(--exit) * -35deg));
+}
+
+/* ==========================================================================
+   Arriving here, the card is blue.
+
+   A view transition is animated by the document being navigated TO, not the
+   one being left — which is why this lives in the homepage's own stylesheet
+   and nowhere else. Going to Services or About still gets the white card
+   from site.css; coming back here gets the hero's own blue, so the thing
+   that sweeps across belongs to the page it is opening.
+
+   The card is held flat for the first 390ms and released at the end, as
+   the white one is. The colour is reached with CSS filter functions alone,
+   because a url() filter pointing at an SVG feFlood does resolve but is
+   simply not applied to a view-transition pseudo-element — the page shows
+   straight through it.
+   ========================================================================== */
+::view-transition-new(root) {
+  animation:
+    orbit-swing-in 520ms ease-in-out both,
+    orbit-swing-reveal-blue 130ms cubic-bezier(.3, 1, .4, 1) 390ms both;
+}
+
+@keyframes orbit-swing-reveal-blue {
+  /* brightness(0) destroys the snapshot, invert(1) makes that flat white,
+     and the rest steers that white to #dfeaf5, the hero's own blue. The
+     numbers are solved from the filter matrices in the spec, clamping to
+     gamut after every function the way the browser does — solved without
+     that clamping the chain comes out pink, because saturate pushes the
+     colour far out of range before the hue ever acts on it.
+
+     Every function has its identity at the other end, which is what lets
+     the whole chain interpolate to the real page. */
+  from {
+    filter: brightness(0) invert(1) sepia(0.8) saturate(7.9) hue-rotate(174deg) brightness(0.96);
+  }
+  to {
+    filter: brightness(1) invert(0) sepia(0) saturate(1) hue-rotate(0deg) brightness(1);
+  }
+}
+
+/* ---------- the intro ----------
+
+   The ground and the board are not in here on purpose: they are painted as
+   soon as they are parsed, with nothing held back. What arrives late is
+   only what sits on top of them — the bar's contents, then the headline,
+   then the lede, then the cue. The page is never empty while it waits.
+
+   Title, then lede, then the cue rising out of its own line. Built as
+   animations rather than transitions on a class added by script: an
+   animation with "both" holds its opening frame before it starts, so the
+   words are never briefly visible and then yanked away, and none of it
+   depends on JavaScript having run. Under reduced motion the whole block
+   is skipped and the words are simply there.
+
+   1.5s on this curve is slow for a transition and right for an entrance —
+   it is the first thing on the page and has nothing to be in a hurry for. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The bar's contents, not the bar. .siteheader is sticky, and putting a
+     transform on a sticky element is asking for trouble for no gain — over
+     the hero the bar itself is transparent anyway, so what there is to see
+     arrive is what is inside it. */
+  body.home .siteheader__in {
+    animation: orbit-intro-settle 900ms var(--ease-out, cubic-bezier(.16, 1, .3, 1)) 240ms both;
+  }
+
+  body.home .rig__title {
+    animation: orbit-intro-rise 1500ms var(--ease-out, cubic-bezier(.16, 1, .3, 1)) 380ms both;
+  }
+  body.home .rig__lede {
+    animation: orbit-intro-rise 1500ms var(--ease-out, cubic-bezier(.16, 1, .3, 1)) 620ms both;
+  }
+  body.home .rig__cue-in {
+    animation: orbit-intro-mask 1500ms var(--ease-out, cubic-bezier(.16, 1, .3, 1)) 940ms both;
+  }
+}
+
+/* The header comes down rather than up: it belongs at the top of the
+   screen, so arriving from above reads as settling into place. */
+@keyframes orbit-intro-settle {
+  from { opacity: 0; transform: translate3d(0, -12px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes orbit-intro-rise {
+  from { opacity: 0; transform: translate3d(0, 38px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* No fade on this one: it comes up from behind the edge of its own line,
+   so there is nothing to fade — it is simply not there yet. */
+@keyframes orbit-intro-mask {
+  from { transform: translate3d(0, 115%, 0); }
+  to   { transform: none; }
+}
+
+.rig__cue { overflow: hidden; }
+.rig__cue-in { display: inline-block; }
+
+.rig__title {
+  /* site.css styles every h2 as a small uppercase section label: flex,
+     12px, letter-spaced, uppercase. This one is a headline, so all of that
+     is put back. display:block matters as much as the rest — inside a flex
+     box the line break in the markup does nothing. */
+  display: block;
+  text-transform: none;
+  margin: 0 0 26px;
+  /* Measured off the reference: 96px, weight 500 — medium, not bold — with
+     the line height pulled under 1 and the tracking at -0.06em. Those four
+     together are most of why it reads the way it does.
+
+     The face is Roboto, the same as the reference, self-hosted as a latin
+     subset of the variable file. Inter stays behind it as the fallback:
+     it is already loaded, so a first paint that beats the download lands
+     on a near-identical grotesque rather than on Times. */
+  font-family: "Roboto", var(--font);
+  font-size: clamp(38px, 7.4vw, 96px);
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  font-weight: 500;
+  color: #050419;
+  text-wrap: balance;
+}
+
+.rig__lede {
+  margin: 0 auto;
+  max-width: 46ch;
+  /* 24px at 1.2, and the same ink as the headline rather than a softer grey
+     — the reference does not step the lede down in colour, only in size. */
+  font-family: "Roboto", var(--font);
+  font-size: clamp(16px, 1.85vw, 24px);
+  line-height: 1.2;
+  color: #050419;
+  /* Three lines ending on a single orphaned word reads as a mistake. This
+     evens the lines up instead of filling each one to the measure. */
+  text-wrap: balance;
+}
+
+.rig__cue {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: clamp(22px, 4.5vh, 48px);
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #475c72;        /* 5.11 on the darkest end of the ground */
+  pointer-events: none;
+}
+
+/* ---------- the stages ---------- */
+
+.rig__steps {
+  position: absolute;
+  z-index: 2;
+  left: clamp(20px, 5vw, 70px);
+  bottom: clamp(38px, 8vh, 84px);
+  width: min(420px, 42vw);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rig__step {
+  position: relative;          /* the rail hangs off this */
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding: 5px 0;
+}
+
+.rig__n {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #000000;        /* 4.63 on the darkest part of the board */
+}
+
+/* The badge: a rounded square behind the number, grown from nothing when
+   the step becomes the one being read. A pseudo-element at z-index -1
+   rather than a background on .rig__n itself, because a background cannot
+   be scaled independently of the text sitting on it. .rig__n must not set
+   a z-index of its own, or it becomes a stacking context and traps this
+   behind its own contents. */
+.rig__n::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(20, 20, 20, .10);
+  transform: scale(0);
+}
+.rig.is-live .rig__step.is-at .rig__n::before { transform: scale(1); }
+
+/* The rail under the number, and the part of it that has filled. Only the
+   open step shows one — the others have no body for it to run beside. */
+.rig__track {
+  position: absolute;
+  left: 17px;
+  top: 40px;
+  bottom: 4px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: rgba(0, 0, 0, .16);
+  opacity: 0;
+  pointer-events: none;
+}
+.rig.is-live .rig__step.is-at .rig__track { opacity: 1; }
+
+.rig__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: #000000;
+  /* Set by js/circuit.js from how far through this one stage the run has
+     got, so the rail fills as the line crosses the board. */
+  transform: scaleY(var(--fill, 0));
+  transform-origin: top center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rig__n::before { transition: transform 360ms var(--ease-out, cubic-bezier(.16, 1, .3, 1)); }
+  .rig__track { transition: opacity 300ms ease; }
+}
+
+.rig__body h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #000000;
+}
+
+.rig__body p {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #000000;
+}
+
+/* ---------- with script: one stage at a time ---------- */
+
+.rig.is-live .rig__body p {
+  /* Collapsed rather than hidden, so opening one is a height that animates
+     and a paragraph that is still read in order by anything that does not
+     care about height. */
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  margin-top: 0;
+}
+
+/* Nothing but the hero until the reader has started moving. */
+.rig.is-live .rig__steps { opacity: 0; }
+.rig.is-live.is-past .rig__steps { opacity: 1; }
+
+.rig.is-live .rig__step.is-at .rig__n { color: #000000; }
+.rig.is-live .rig__step.is-at .rig__body h3 { color: #000000; font-size: 21px; }
+.rig.is-live .rig__step.is-at .rig__body p {
+  max-height: 14em;
+  opacity: 1;
+  margin-top: 7px;
+}
+.rig.is-live .rig__step.is-done .rig__n { color: #000000; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rig.is-live .rig__body p {
+    transition: max-height 420ms var(--ease-out, cubic-bezier(.16,1,.3,1)),
+                opacity 260ms ease, margin-top 420ms ease;
+  }
+  .rig.is-live .rig__body h3 { transition: color 260ms ease, font-size 260ms ease; }
+  .rig.is-live .rig__step { transition: border-color 260ms ease; }
+  /* No transition on .rig__copy: it is driven continuously from --p now,
+     and a transition on a value that changes every frame only lags it. */
+  .rig.is-live .rig__steps { transition: opacity 420ms ease; }
+}
+
+/* The hero gets out of the way once the first stage is reached. */
+/* The copy is handled continuously above; this class only still drives the
+   cue, the stage list and the wash. */
+.rig.is-past .rig__cue { opacity: 0; }
+.rig__cue { transition: opacity 400ms ease; }
+
+/* Until the script says otherwise the stage list is a plain list and the
+   board is a still picture. That is the no-script view and, below, the
+   reduced-motion one. */
+
+/* ---------- smaller screens ---------- */
+
+@media (max-width: 900px) {
+  /* No pinning on a phone: a sticky stage that eats four screens of scroll
+     is a trap on a touch device, and the board is too wide to read at this
+     size anyway. It becomes a picture with the stages listed under it. */
+  .rig { height: auto; }
+  .rig__stage {
+    position: static; height: auto; overflow: hidden;
+    padding: calc(var(--hdr, 62px) + 22px) 0 36px;
+    display: flex; flex-direction: column;
+  }
+  /* headline first, then the board, then the stages */
+  .rig__copy  { order: 1; }
+  .rig__scene { order: 2; }
+  .rig__steps { order: 3; }
+  .rig__scene {
+    position: relative;
+    left: auto; top: auto;
+    width: 150%;
+    margin: 10px 0 4px -25%;
+    transform: none !important;
+  }
+  .rig__copy {
+    position: static;
+    transform: none !important;
+    opacity: 1 !important;
+    width: auto;
+    padding: 12px clamp(18px, 5vw, 30px) 0;
+  }
+  .rig__steps {
+    position: static;
+    width: auto;
+    padding: 0 clamp(18px, 5vw, 30px);
+    margin-top: 18px;
+  }
+  .rig__cue { display: none; }
+  /* every stage open, since there is no scroll to open them */
+  .rig.is-live .rig__body p { max-height: none; opacity: 1; margin-top: 7px; overflow: visible; }
+  .rig.is-live .rig__step.is-at .rig__body h3 { font-size: 17px; }
+}
+
+/* ---------- less movement ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  /* The script does not run at all here, so nothing can add the lit class.
+     These repeat the lit colours so the still picture shows the finished
+     journey rather than a line that arrived at dead components. */
+  .pcb-chip.pcb-f--t { fill: #5aa8dc; }
+  .pcb-chip.pcb-f--l { fill: #3d8cc4; }
+  .pcb-chip.pcb-f--r { fill: #2f7cb0; }
+  .pcb-lid.pcb-f--t  { fill: #7fc2ea; }
+  .pcb-dot           { fill: #e8f4fc; }
+  .pcb-screen.pcb-f--l { fill: #2f93d4; }
+  .pcb-screen.pcb-f--r { fill: #2b7fb6; }
+  .pcb-screen.pcb-f--t { fill: #bcdcf3; }
+
+  /* No pin, no camera, no travelling spark. The board is shown lit from end
+     to end and every stage is open, because the point of the section is the
+     stages and they must not be behind an animation that will not run. */
+  .rig { height: auto; }
+  .rig__stage {
+    position: static; height: auto;
+    padding: calc(var(--hdr, 62px) + 22px) 0 40px;
+    display: flex; flex-direction: column;
+  }
+  .rig__copy  { order: 1; }
+  .rig__scene { order: 2; }
+  .rig__steps { order: 3; }
+  .rig__scene { position: relative; left: auto; top: auto; width: 100%; margin: 0 auto; transform: none !important; }
+  .rig__copy { position: static; transform: none !important; opacity: 1 !important; width: auto; padding: 10px 20px 0; }
+  .rig__steps { position: static; width: auto; padding: 0 20px; margin-top: 20px; }
+  .rig__cue { display: none; }
+  .rig.is-live .rig__body p { max-height: none !important; opacity: 1 !important; margin-top: 7px; overflow: visible; }
+  .pcb-spark { display: none; }
+}

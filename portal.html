@@ -1,5 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<!-- arrives-circle: this page opens out of the middle of the screen
+     rather than swinging in from a corner. The rule is in css/site.css.
+     It lives on <html> because the view-transition pseudo-elements hang
+     off the root, where a class on <body> could never reach them. -->
+<html lang="en" class="arrives-circle">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,7 +22,11 @@
   <div class="siteheader__in">
     <p class="siteheader__title">Client Portal</p>
     <div class="siteheader__actions">
+      <!-- The way back to the site is closed while the site is not public.
+           Put this line back, and the one in js/portal.js that hides the
+           footer link, on the day it opens.
       <a class="btn btn--sm" href="index.html">&#8592; Back to site</a>
+      -->
     </div>
   </div>
 </header>
@@ -297,10 +305,16 @@
 
   <div class="statusbar">
     <p id="status">Enter your password to continue.</p>
-    <!-- Two destinations, one link: the way out of the sign-in is the main
-         site, and the way out of a build is the sign-in. Set here for the
-         gate, rewritten by the script once a build is open. -->
-    <p><a id="gate-back" href="index.html">Home</a></p>
+    <!-- One destination now, not two. The way out of a build is still the
+         sign-in. The way out of the sign-in used to be the main site, which
+         is shut until the site is public.
+
+         It ships hidden and already pointing at the portal, rather than
+         visible and pointing at the site, so there is no moment before the
+         script runs where the closed door is on screen — and if the script
+         never runs at all, what is there goes somewhere harmless.
+         js/portal.js shows it again once a build is open. -->
+    <p><a id="gate-back" href="portal.html" hidden>Back to Client Portal</a></p>
   </div>
 </main>
 

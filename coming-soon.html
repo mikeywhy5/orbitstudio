@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit Studio — website coming soon</title>
+<meta name="description" content="Orbit Studio. Custom websites, logos and business cards, from one studio in BC's Fraser Valley. The site is on its way.">
+<meta name="theme-color" content="#eef3f9">
+
+<!-- The Orbit mark, the same one beside the name in the header. Two files:
+     a tab bar can be light or dark, and one icon cannot read on both. -->
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32-dark.png" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<!-- The wordmark is the first thing painted and the only thing worth
+     waiting for, so the face it is set in is fetched alongside the CSS
+     rather than after it. crossorigin is required even same-origin. -->
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+
+<!-- For the tokens, the typeface and the button, so this page cannot drift
+     away from the rest of the site. It also carries the page transition, so
+     the way through to the portal is the same wipe as everywhere else. -->
+<link rel="stylesheet" href="css/site.css">
+
+<style>
+/* ==========================================================================
+   The holding page.
+
+   One screen, three things on it, centred. It borrows the homepage's own
+   ground so that when the real site goes up the change reads as the same
+   place opening rather than a different one.
+   ========================================================================== */
+
+html, body { height: 100%; }
+
+body.soon {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  /* The hero's ground, the same three stops. */
+  background: linear-gradient(180deg, #eef3f9 0%, #dfe8f2 55%, #d3dfec 100%);
+  /* Fills the screen on a phone too, where 100vh counts the address bar
+     and leaves a gap at the bottom. */
+  min-height: 100dvh;
+}
+
+.soon__in {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  padding: 32px 20px;
+  text-align: center;
+}
+
+.soon__mark {
+  margin: 0;
+  font-family: var(--font);
+  font-size: clamp(38px, 9vw, 86px);
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: #050419;
+  /* Letter-spacing is added after the last letter too, so a centred word
+     sits half a space left of true centre. This puts it back. */
+  text-indent: 0.28em;
+}
+
+.soon__note {
+  margin: clamp(18px, 3vh, 30px) 0 0;
+  font-size: clamp(11px, 1.3vw, 13px);
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #475c72;        /* 5.11 on the darkest end of this ground */
+  text-indent: 0.26em;
+}
+
+.soon__act { margin: clamp(34px, 6vh, 56px) 0 0; }
+
+/* The parallax layer. translate3d rather than top/left so the whole thing
+   is a compositor move: no layout, no paint, just the layer shifted. */
+.soon__layer {
+  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0);
+  will-change: transform;
+}
+
+/* The dot field.
+
+   A 26px grid of light blue dots — the same spacing and colour as the
+   hero's — with a radial mask over it so only the part near the pointer
+   is drawn. The mask's soft middle stop keeps the edge from reading as a
+   cut circle; without it the field ends on a visible rim.
+
+   On the homepage this same idea is done on a canvas instead, because
+   there the mask repaints a full viewport of moving board art on every
+   pointer move. Here there is nothing else to repaint. */
+.soon__dots {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 420ms ease;
+  background-image: radial-gradient(circle, #8cbce6 1.7px, transparent 1.8px);
+  background-size: 26px 26px;
+  --mx: 50%;
+  --my: 50%;
+  -webkit-mask-image: radial-gradient(circle 210px at var(--mx) var(--my),
+    #000 0%, rgba(0, 0, 0, .45) 58%, transparent 74%);
+          mask-image: radial-gradient(circle 210px at var(--mx) var(--my),
+    #000 0%, rgba(0, 0, 0, .45) 58%, transparent 74%);
+}
+
+.soon__dots.is-lit { opacity: 1; }
+
+/* The words sit above the field. */
+.soon__in { position: relative; z-index: 1; }
+
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+  .soon__dots { display: none; }
+}
+
+/* Nothing should move for a reader who has asked for less movement, and a
+   phone has no pointer to follow in the first place. */
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+  .soon__layer { transform: none; }
+}
+
+/* Arrive rather than appear. Each a beat after the last, on the curve the
+   rest of the site uses. "both" holds the opening frame before it starts,
+   so nothing is briefly visible and then snatched away, and none of it
+   needs JavaScript to have run. */
+@media (prefers-reduced-motion: no-preference) {
+  .soon__mark { animation: soon-rise 1100ms var(--ease-out, cubic-bezier(.16, 1, .3, 1)) both; }
+  .soon__note { animation: soon-rise 1100ms var(--ease-out, cubic-bezier(.16, 1, .3, 1)) 220ms both; }
+  .soon__act  { animation: soon-rise 1100ms var(--ease-out, cubic-bezier(.16, 1, .3, 1)) 420ms both; }
+}
+
+@keyframes soon-rise {
+  from { opacity: 0; transform: translate3d(0, 20px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body class="soon">
+
+<!-- The dot field, behind everything. A patterned layer under a radial
+     mask: cheap here because the page is otherwise still, so the repaint
+     the mask costs on each pointer move has nothing to compete with. -->
+<div class="soon__dots" id="soon-dots" aria-hidden="true"></div>
+
+<main class="soon__in">
+  <!-- Each line sits in its own layer. The layer carries the parallax and
+       the element inside keeps its entrance animation: both want to drive
+       transform, and one element cannot run two. The numbers are how far
+       each travels, in px at the edge of the screen — the wordmark is
+       nearest the reader so it moves most. -->
+  <div class="soon__layer" style="--depth: 17"><h1 class="soon__mark">Orbit</h1></div>
+  <div class="soon__layer" style="--depth: 11"><p class="soon__note">Website coming soon</p></div>
+
+  <!-- The one way in that still has to work. Clients have builds to look at
+       whether or not the public site is up yet. The classes are the header's
+       own, so it is the same button they already know. -->
+  <div class="soon__layer" style="--depth: 6">
+    <p class="soon__act">
+      <a class="btn btn--pill btn--ink" href="portal.html">Client Portal</a>
+    </p>
+  </div>
+</main>
+
+<script>
+/* ---------------------------------------------------------------------------
+   Two things follow the pointer on this page, and they share one loop.
+
+     - the three lines of type, each travelling a different distance, which
+       is what gives a flat page depth;
+     - the dot field's mask, trailing slightly behind the cursor.
+
+   One requestAnimationFrame drives both, and it stops the moment everything
+   has settled, so a still pointer costs nothing.
+
+   Vertical parallax is damped to 60%: the eye forgives sideways movement far
+   more readily than up and down, and at full strength the wordmark looks like
+   it is sliding off its line.
+   --------------------------------------------------------------------------- */
+(function () {
+  var layers = [].slice.call(document.querySelectorAll(".soon__layer"));
+  var dots = document.getElementById("soon-dots");
+  if (!layers.length && !dots) return;
+
+  /* No pointer to follow, or a reader who would rather things held still. */
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  var tx = 0, ty = 0;     /* parallax target, -1 to 1 */
+  var cx = 0, cy = 0;     /* parallax now */
+  var tmx = 0, tmy = 0;   /* mask target, px */
+  var cmx = 0, cmy = 0;   /* mask now */
+  var seen = false, running = false;
+
+  var depths = layers.map(function (el) {
+    return parseFloat(getComputedStyle(el).getPropertyValue("--depth")) || 0;
+  });
+
+  function frame() {
+    cx += (tx - cx) * 0.085;
+    cy += (ty - cy) * 0.085;
+    cmx += (tmx - cmx) * 0.16;
+    cmy += (tmy - cmy) * 0.16;
+
+    for (var i = 0; i < layers.length; i++) {
+      var d = depths[i];
+      layers[i].style.setProperty("--dx", (cx * d).toFixed(2) + "px");
+      layers[i].style.setProperty("--dy", (cy * d * 0.6).toFixed(2) + "px");
+    }
+
+    if (dots) {
+      dots.style.setProperty("--mx", cmx.toFixed(1) + "px");
+      dots.style.setProperty("--my", cmy.toFixed(1) + "px");
+    }
+
+    var still = Math.abs(tx - cx) < 0.0015 && Math.abs(ty - cy) < 0.0015 &&
+                Math.abs(tmx - cmx) < 0.4 && Math.abs(tmy - cmy) < 0.4;
+    if (still) { running = false; return; }
+    requestAnimationFrame(frame);
+  }
+
+  function wake() {
+    if (running) return;
+    running = true;
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener("pointermove", function (e) {
+    /* -1 at one edge, 0 in the middle, 1 at the other. */
+    tx = (e.clientX / window.innerWidth) * 2 - 1;
+    ty = (e.clientY / window.innerHeight) * 2 - 1;
+    tmx = e.clientX;
+    tmy = e.clientY;
+
+    /* First sighting: put the field where the pointer already is rather
+       than flying it in from the corner, then fade it up. */
+    if (!seen) {
+      seen = true;
+      cmx = tmx; cmy = tmy;
+      if (dots) dots.classList.add("is-lit");
+    }
+    wake();
+  }, { passive: true });
+
+  /* Pointer gone, or the window put aside: type eases home, field fades. */
+  function home() {
+    tx = 0; ty = 0;
+    if (dots) dots.classList.remove("is-lit");
+    seen = false;
+    wake();
+  }
+  document.addEventListener("pointerleave", home);
+  window.addEventListener("blur", home);
+})();
+</script>
+
+</body>
+</html>

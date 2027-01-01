@@ -10,20 +10,29 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32-dark.png" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- The stylesheet is where these are named, so without this the browser
+     does not learn they exist until it has fetched and parsed the CSS, and
+     the first paint of a 76px headline happens in a fallback face that then
+     swaps under the reader. crossorigin is required even same-origin: fonts
+     are fetched anonymously, and without it this downloads twice. -->
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/unbounded-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
 </head>
-<body>
+<body class="page">
 
-<header class="siteheader" id="siteheader">
+<header class="siteheader siteheader--split" id="siteheader">
   <div class="siteheader__in">
-    <h1 class="brand">
-      <a href="index.html">
-        <img class="brand__logo" src="logo-orbit-studio.webp" alt="Orbit Studio" width="1056" height="160">
-      </a>
-    </h1>
+      <nav class="navlinks" aria-label="Main">
+        <a href="services.html">Services</a>
+        <a href="about.html">About</a>
+      </nav>
+
+    <h1 class="brand"><a class="wordmark" href="index.html">Orbit</a></h1>
 
     <div class="siteheader__actions">
-      <a class="btn btn--sm" href="portal.html">Client Portal</a>
+      <a class="btn btn--pill btn--ghost" href="the-vault.html">Features Vault</a>
+      <a class="btn btn--pill btn--ink" href="portal.html">Client Portal</a>
 
       <nav class="menu" aria-label="Site">
         <button type="button" class="menu__btn" id="menu-btn"

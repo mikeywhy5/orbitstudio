@@ -35,6 +35,69 @@
   src:url(fonts/unbounded-700.woff2) format("woff2");
 }
 
+/* ==========================================================================
+   Page transitions.
+
+   One page wipes over the last, from the top right, the way a panel swings
+   across. Done with the browser's own cross-document view transitions, so
+   there is no script in the way: links stay ordinary links, the back button
+   stays the back button, and a browser that does not support it simply
+   navigates the way it always did.
+
+   The alternative — catching every click, playing an overlay, then setting
+   location — makes every navigation wait for the animation before it even
+   starts fetching, and strands the reader behind a stuck overlay if
+   anything goes wrong. Not worth it for a wipe.
+
+   Both documents have to opt in for a transition to happen between them,
+   which is why this also appears in css/site.css.
+   ========================================================================== */
+
+@view-transition { navigation: auto; }
+
+/* The page being left holds still and the new one comes over the top of it
+   — new is painted above old by default, so the wipe reads as something
+   sliding over rather than two pictures cross-fading. */
+::view-transition-old(root) { animation: none; }
+
+::view-transition-new(root) {
+  /* The arriving page is a panel hinged on the top-right corner of the
+     screen. At -90deg it is swung out past the right edge entirely; at 0 it
+     covers the viewport — a quarter circle, which is the motion itself
+     rather than a straight edge pretending to be one.
+
+     Two animations, because they are two different things happening to the
+     same element. The swing is the whole 520ms. The reveal is 130ms at the
+     very end: until then the panel is held flat white, so what crosses the
+     screen is a blank card and the page only resolves as it lands.
+
+     The white is the page's own snapshot with brightness(0) driving every
+     pixel to black and invert(1) turning that white — which costs nothing
+     extra, where a separate white layer would mean a third element the
+     view-transition tree does not give us. */
+  transform-origin: 100% 0;
+  animation:
+    orbit-swing-in 520ms ease-in-out both,
+    orbit-swing-reveal 130ms cubic-bezier(.3, 1, .4, 1) 390ms both;
+}
+
+@keyframes orbit-swing-in {
+  from { transform: rotate(-90deg); }
+  to   { transform: rotate(0deg); }
+}
+
+@keyframes orbit-swing-reveal {
+  from { filter: brightness(0) invert(1); }
+  to   { filter: brightness(1) invert(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Straight to the new page. The navigation still happens; it just has no
+     movement in front of it. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none; }
+}
+
 :root{
   /* Values match the homepage (css/site.css). The names date from the
      original dark site and now read inverted — --ink is the page ground and

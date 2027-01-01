@@ -56,17 +56,22 @@ body.home .siteheader__in { max-width: 1040px; }
   body.home .siteheader__in { padding-left: 48px; padding-right: 48px; }
 }
 
-/* The bar earns its line only once there is something under it to separate.
-   Backdrop blur is the one expensive thing here, so it is spent on a 60px
-   strip and nowhere else, and only while the page is scrolled. */
+/* No line and no shadow under the bar on this page, at any scroll. What
+   separates it from what passes underneath is the frosted backdrop below,
+   which is enough — a hairline and a drop shadow on top of that read as an
+   edge stuck to the screen.
+
+   The other pages keep their hairline: they have no blur and no hero, and
+   white on that off-white is 1.07:1, so without the line the bar would be
+   the right colour and still invisible. */
 body.home .siteheader {
   border-bottom-color: transparent;
-  transition: border-color var(--dur-hand) var(--ease-soft),
-              box-shadow var(--dur-hand) var(--ease-soft);
+  box-shadow: none;
+  transition: background-color var(--dur-hand) var(--ease-soft);
 }
 body.home .siteheader.is-stuck {
-  border-bottom-color: var(--line-soft);
-  box-shadow: 0 1px 0 rgba(20, 20, 20, 0.02), 0 10px 30px -22px rgba(20, 20, 20, 0.35);
+  border-bottom-color: transparent;
+  box-shadow: none;
 }
 @supports (backdrop-filter: blur(10px)) {
   body.home .siteheader.is-stuck {

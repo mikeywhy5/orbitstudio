@@ -1,0 +1,411 @@
+#!/usr/bin/env node
+/* ==========================================================================
+   Draw the homepage's isometric circuit board.
+
+       node tools/build-circuit.js
+
+   Writes the <svg> into index.html between the CIRCUIT_START and
+   CIRCUIT_END markers. Hand-writing a few hundred isometric coordinates is
+   not something anyone should do twice, so the geometry lives here as plan
+   coordinates and the projection is done in code.
+
+   Plan space is a flat board: x runs right-and-back, y runs left-and-back,
+   z is height above the board. The projection is a true 2:1 isometric —
+
+       screen x = (x - y) * cos(30)
+       screen y = (x + y) * sin(30) - z
+
+   Every face carries a class rather than a fill, so the stylesheet owns the
+   palette and the lit states. Nothing here knows what colour anything is.
+   ========================================================================== */
+"use strict";
+
+var fs = require("fs");
+var path = require("path");
+
+/* 38 degrees rather than the usual 30. The steeper the angle the more the
+   board reads as something you are looking down at, which is what lets a
+   run across it feel like travelling down the page instead of sideways
+   across a shelf. */
+var ANG = 38 * Math.PI / 180;
+var COSA = Math.cos(ANG);            /* 0.788 */
+var SINA = Math.sin(ANG);            /* 0.616 */
+
+/* How far the board is turned in its own plane, in degrees. This is the
+   other half of steepening the run: the camera angle above decides how far
+   down you look, and this decides which way the board faces under it.
+
+   With the 38 degree camera, a track along the board's x axis comes down
+   at:
+
+       turn  0  ->  38 deg        turn 25  ->  65 deg
+       turn 10  ->  48 deg        turn 30  ->  71 deg
+       turn 15  ->  54 deg        turn 40  ->  84 deg
+       turn 20  ->  59 deg        turn 45  ->  90 deg, straight down
+
+   45 would be exactly vertical and is also where it falls apart: the side
+   of every box turns edge-on and collapses to nothing, so chips and
+   capacitors flatten to single faces and the whole thing stops reading as
+   something with depth. 30 is about as far as it goes while a box still
+   looks like a box.
+
+   Turned about the middle of the board rather than a corner, so the layout
+   pivots where it sits instead of swinging off across the frame.
+
+   It is done here, to the coordinates, and not with a CSS rotate on the
+   finished drawing. Height is projected straight down the screen, so
+   turning the plan leaves every vertical edge vertical and the parts go on
+   standing up. Rotating the rendered image lays them all over instead. */
+var SPIN = 30 * Math.PI / 180;
+var SPIN_C = Math.cos(SPIN), SPIN_S = Math.sin(SPIN);
+var SPIN_X = 150, SPIN_Y = 85;       /* BW / 2 and BD / 2 */
+
+function iso(x, y, z) {
+  var dx = x - SPIN_X, dy = y - SPIN_Y;
+  var rx = SPIN_X + dx * SPIN_C - dy * SPIN_S;
+  var ry = SPIN_Y + dx * SPIN_S + dy * SPIN_C;
+  return [(rx - ry) * COSA, (rx + ry) * SINA - (z || 0)];
+}
+
+var out = [];          /* svg fragments, painted in the order pushed */
+var pts = [];          /* every projected point, for working out the viewBox */
+
+function p(x, y, z) {
+  var q = iso(x, y, z);
+  pts.push(q);
+  return q[0].toFixed(1) + "," + q[1].toFixed(1);
+}
+
+function poly(cls, coords) {
+  out.push('<polygon class="' + cls + '" points="' + coords.join(" ") + '"/>');
+}
+
+/* A box standing on the board. Three faces are visible from this angle:
+   the top, and the two sides facing the camera. Painter's order only works
+   if boxes are emitted back-to-front, which is what sortDepth below does. */
+function box(o) {
+  var x = o.x, y = o.y, w = o.w, d = o.d, h = o.h;
+  var z = o.z || 0, k = o.cls || "", id = o.id ? ' data-part="' + o.id + '"' : "";
+  var g = [];
+
+  g.push('<polygon class="pcb-f pcb-f--r ' + k + '" points="' +
+    [p(x + w, y, z), p(x + w, y + d, z), p(x + w, y + d, z + h), p(x + w, y, z + h)].join(" ") + '"/>');
+  g.push('<polygon class="pcb-f pcb-f--l ' + k + '" points="' +
+    [p(x, y + d, z), p(x + w, y + d, z), p(x + w, y + d, z + h), p(x, y + d, z + h)].join(" ") + '"/>');
+  g.push('<polygon class="pcb-f pcb-f--t ' + k + '" points="' +
+    [p(x, y, z + h), p(x + w, y, z + h), p(x + w, y + d, z + h), p(x, y + d, z + h)].join(" ") + '"/>');
+
+  /* The lid: a flat plate inset on the top face, no sides of its own. Most
+     packages have one and it is most of what makes a box read as a chip. */
+  if (o.lid) {
+    var m = o.lid;
+    g.push('<polygon class="pcb-f pcb-f--t pcb-lid ' + k + '" points="' +
+      [p(x + m, y + m, z + h), p(x + w - m, y + m, z + h),
+       p(x + w - m, y + d - m, z + h), p(x + m, y + d - m, z + h)].join(" ") + '"/>');
+  }
+
+  /* Silkscreen. A couple of fine lines where the part number would be
+     printed. Illegible at this size, which is exactly how a part number
+     looks on a board photographed from this far away — what registers is
+     that something is written there. */
+  if (o.marks) {
+    for (var mi = 0; mi < o.marks; mi++) {
+      var my = y + d * (0.42 + mi * 0.17);
+      var mx0 = x + w * (mi === 0 ? 0.3 : 0.36), mx1 = x + w * (mi === 0 ? 0.72 : 0.64);
+      g.push('<polygon class="pcb-silk" points="' +
+        [p(mx0, my, z + h), p(mx1, my, z + h),
+         p(mx1, my + d * 0.045, z + h), p(mx0, my + d * 0.045, z + h)].join(" ") + '"/>');
+    }
+  }
+
+  /* Pin one. Every chip has a mark at the corner the numbering starts from,
+     and its absence is one of those things that reads as wrong before it
+     reads as missing. */
+  if (o.dot) {
+    var q = iso(x + o.dot, y + o.dot, z + h);
+    pts.push(q);
+    g.push('<ellipse class="pcb-dot" cx="' + q[0].toFixed(1) + '" cy="' +
+           q[1].toFixed(1) + '" rx="1.6" ry="0.95"/>');
+  }
+
+  out.push('<g class="pcb-box ' + k + '"' + id + '>' + g.join("") + "</g>");
+}
+
+/* A solder pad: flat on the board, no height, so it is printed rather than
+   built. Goes straight into the output at the point it is called, which is
+   before any part is drawn, so pins sit on top of their pads. */
+function solderPad(x, y, w, d) {
+  out.push('<polygon class="pcb-pad" points="' +
+    [p(x, y, BH), p(x + w, y, BH), p(x + w, y + d, BH), p(x, y + d, BH)].join(" ") + '"/>');
+}
+
+/* A run of board trace through plan points, at a fixed height. */
+function trace(points, cls, z) {
+  var d = points.map(function (q, i) {
+    return (i ? "L" : "M") + p(q[0], q[1], z == null ? 1.2 : z);
+  }).join(" ");
+  out.push('<path class="' + (cls || "pcb-trace") + '" d="' + d + '" />');
+  return d;
+}
+
+/* ---------------------------------------------------------------------- */
+/* the board                                                              */
+/* ---------------------------------------------------------------------- */
+
+var BW = 300, BD = 170, BH = 4;       /* plan width, depth, thickness */
+
+box({ x: 0, y: 0, w: BW, d: BD, h: BH, cls: "pcb-board" });
+
+/* ---------------------------------------------------------------------- */
+/* the route the power takes                                              */
+/* ---------------------------------------------------------------------- */
+
+/* Four stops on one diagonal. In this projection a point moves down the
+   screen as x and y rise together, so a run that steps along x and then
+   along y into each part descends steadily across the board — which is the
+   shape the camera follows. */
+var STOPS = [
+  { id: "plan",   x: 52,  y: 124, label: "Plan" },
+  { id: "design", x: 112, y: 96,  label: "Design" },
+  { id: "build",  x: 176, y: 66,  label: "Build" },
+  { id: "launch", x: 242, y: 34,  label: "Launch" }
+];
+
+var SOURCE = { x: 8, y: 146 };
+
+/* Right-angled jogs between stops, the way a real board is routed. */
+var route = [[SOURCE.x, SOURCE.y]];
+STOPS.forEach(function (s) {
+  var last = route[route.length - 1];
+  route.push([s.x, last[1]]);        /* run along x */
+  route.push([s.x, s.y]);            /* then along y into the part */
+});
+
+/* A second supply, dropping in from the top edge of the board and joining
+   the main run exactly where it reaches the computer. Both are drawn from
+   the same moment; this one is shorter, so js/circuit.js paces it to land
+   on the junction at the same instant the long way round gets there.
+
+   It ends on the computer's own plan coordinates rather than near them, so
+   the two lines finish on one point and the join is a join. */
+var FEED = [
+  [60,   4, BH + 0.6],
+  [60,  30, BH + 0.6],
+  [176, 30, BH + 0.6],
+  [176, 66, BH + 0.6]
+];
+
+/* ---------------------------------------------------------------------- */
+/* decoration: other traces and pads, so the board is not one lonely wire  */
+/* ---------------------------------------------------------------------- */
+
+var DECO = [
+  [[20, 30], [90, 30], [90, 62], [140, 62]],
+  [[150, 12], [150, 44], [210, 44]],
+  [[30, 96], [30, 60], [66, 60]],
+  [[120, 150], [190, 150], [190, 112], [250, 112]],
+  [[258, 86], [282, 86], [282, 140]],
+  [[70, 158], [140, 158]],
+  [[208, 152], [208, 126]],
+  [[96, 16], [128, 16]]
+];
+DECO.forEach(function (r) { trace(r, "pcb-trace pcb-trace--faint"); });
+
+/* vias, in a loose scatter rather than a grid */
+var VIA = [[44, 42], [62, 44], [118, 30], [134, 36], [166, 20], [228, 58],
+           [246, 96], [268, 120], [96, 112], [78, 136], [154, 128], [196, 90],
+           [212, 140], [36, 112], [286, 60], [104, 146]];
+VIA.forEach(function (v) {
+  var q = iso(v[0], v[1], BH);
+  pts.push(q);
+  out.push('<ellipse class="pcb-via" cx="' + q[0].toFixed(1) + '" cy="' +
+           q[1].toFixed(1) + '" rx="2.2" ry="1.3"/>');
+});
+
+/* ---------------------------------------------------------------------- */
+/* parts                                                                   */
+/* ---------------------------------------------------------------------- */
+
+/* Sorted back to front before drawing: in an isometric view the thing with
+   the smaller x+y is further away and has to be painted first, or a near
+   part ends up behind a far one. */
+var parts = [];
+function part(o) { parts.push(o); }
+
+/* where the second supply drops onto the board */
+part({ x: 55, y: -2, w: 11, d: 13, h: 9, z: BH, cls: "pcb-part pcb-part--conn", id: "feed" });
+part({ x: 127, y: 0.5, w: 2.6, d: 8, h: 11, z: BH, cls: "pcb-part pcb-part--pin" });
+part({ x: 131.5, y: 0.5, w: 2.6, d: 8, h: 11, z: BH, cls: "pcb-part pcb-part--pin" });
+
+/* the power connector the run starts from */
+part({ x: 2, y: 138, w: 14, d: 18, h: 15, z: BH, cls: "pcb-part pcb-part--conn", id: "source" });
+part({ x: 4, y: 141, w: 3, d: 12, h: 19, z: BH, cls: "pcb-part pcb-part--pin" });
+part({ x: 9, y: 141, w: 3, d: 12, h: 19, z: BH, cls: "pcb-part pcb-part--pin" });
+
+/* a chip at each stop, growing as the work does */
+/* Flat, because chips are flat. These were nearly cubes, which is the one
+   proportion that stops a box reading as a package however many pins are
+   hung off it — a real QFP is a wafer a couple of millimetres thick on a
+   body twenty across. The board keeps its skyline from the capacitors and
+   the heatsink, which are genuinely that tall. */
+var CHIP = [
+  { w: 22, d: 22, h: 4.5, pins: 10 },
+  { w: 26, d: 26, h: 5.5, pins: 12 },
+  { w: 30, d: 30, h: 7,   pins: 14 }
+];
+STOPS.slice(0, 3).forEach(function (s, i) {
+  var c = CHIP[i];
+  var x0 = s.x - c.w / 2, y0 = s.y - c.d / 2;
+  part({ x: x0, y: y0, w: c.w, d: c.d, h: c.h, z: BH,
+         cls: "pcb-part pcb-chip", id: s.id,
+         lid: Math.max(2.5, c.w * 0.16), dot: Math.max(3, c.w * 0.13), marks: 2 });
+
+  /* Pins on all four sides, fine and many. Six fat legs a side reads as a
+     connector; it is the pitch that reads as a chip. Each one sits on a
+     solder pad printed on the board, which is drawn flat and before the
+     parts so the lead lands on it rather than floating. */
+  var PINS = c.pins, LEAD = 3.2, PW = Math.max(0.8, c.w / PINS * 0.46);
+  for (var n = 0; n < PINS; n++) {
+    var t = (n + 0.5) / PINS;
+    var px = x0 + c.w * t - PW / 2;
+    var py = y0 + c.d * t - PW / 2;
+
+    solderPad(px - 0.4, y0 + c.d,        PW + 0.8, LEAD + 0.6);
+    solderPad(px - 0.4, y0 - LEAD - 0.6, PW + 0.8, LEAD + 0.6);
+    solderPad(x0 + c.w,        py - 0.4, LEAD + 0.6, PW + 0.8);
+    solderPad(x0 - LEAD - 0.6, py - 0.4, LEAD + 0.6, PW + 0.8);
+
+    part({ x: px, y: y0 + c.d,  w: PW, d: LEAD, h: 0.9, z: BH, cls: "pcb-part pcb-pin" });
+    part({ x: px, y: y0 - LEAD, w: PW, d: LEAD, h: 0.9, z: BH, cls: "pcb-part pcb-pin" });
+    part({ x: x0 + c.w, y: py,  w: LEAD, d: PW, h: 0.9, z: BH, cls: "pcb-part pcb-pin" });
+    part({ x: x0 - LEAD, y: py, w: LEAD, d: PW, h: 0.9, z: BH, cls: "pcb-part pcb-pin" });
+  }
+});
+
+/* The last stop is the machine the finished site comes up on. */
+var L = STOPS[3];
+part({ x: L.x - 22, y: L.y - 16, w: 44, d: 32, h: 4, z: BH, cls: "pcb-part pcb-desk" });
+part({ x: L.x - 5, y: L.y - 3, w: 10, d: 10, h: 16, z: BH + 4, cls: "pcb-part pcb-stand" });
+/* The screen: a thin upright slab, drawn last so it stands over its foot.
+
+   Thin across x and wide across y, which is the opposite way round from
+   how it started. With the board turned, the face whose normal runs along
+   +y is the one that has gone edge-on, and a monitor seen edge-on is a
+   blade. The +x face is the one still square to the camera, so the glass
+   is put on that side instead. */
+part({ x: L.x - 2, y: L.y - 26, w: 3.5, d: 52, h: 34, z: BH + 20,
+       cls: "pcb-part pcb-screen", id: "launch" });
+
+/* capacitors and small parts for texture */
+var SMALL = [
+  /* capacitors: the tall cans that give a board its skyline */
+  [100, 52, 9, 9, 26], [76, 32, 7, 7, 19], [140, 48, 8, 8, 22],
+  [196, 18, 9, 9, 28], [262, 66, 8, 8, 24], [30, 92, 8, 8, 20],
+  [166, 124, 9, 9, 17], [222, 96, 7, 7, 15],
+  /* flat surface-mount parts, for texture between them */
+  [88, 148, 9, 5, 3], [152, 140, 9, 5, 3], [34, 70, 5, 9, 3],
+  [244, 130, 5, 9, 3], [118, 126, 8, 4, 2.5], [276, 34, 6, 10, 3],
+  [206, 146, 7, 4, 2.5], [58, 58, 4, 8, 3], [128, 16, 8, 4, 2.5],
+  /* a heatsink: a row of fins beside the biggest chip */
+  [192, 52, 3, 20, 14], [197, 52, 3, 20, 14], [202, 52, 3, 20, 14],
+  [207, 52, 3, 20, 14],
+  /* Out on the far side. An empty top reads as an unfinished drawing
+     rather than as space. */
+  [26, 14, 12, 12, 16], [48, 22, 7, 7, 21], [84, 8, 10, 10, 13],
+  [116, 22, 6, 6, 18], [146, 6, 14, 9, 9], [174, 14, 7, 7, 23],
+  [206, 4, 9, 9, 12], [236, 16, 6, 6, 19], [262, 8, 11, 7, 8],
+  [286, 18, 6, 10, 14], [76, 4, 5, 9, 3], [132, 32, 8, 4, 2.5],
+  [252, 40, 4, 8, 3]
+];
+SMALL.forEach(function (s) {
+  part({ x: s[0], y: s[1], w: s[2], d: s[3], h: s[4], z: BH,
+         cls: "pcb-part " + (s[4] > 5 ? "pcb-cap" : "pcb-smd") });
+});
+
+parts.sort(function (a, b) { return (a.x + a.y) - (b.x + b.y); });
+parts.forEach(box);
+
+/* ---------------------------------------------------------------------- */
+/* the live run, over the top of everything it passes                      */
+/* ---------------------------------------------------------------------- */
+
+var runD = route.map(function (q, i) {
+  return (i ? "L" : "M") + p(q[0], q[1], BH + 0.6);
+}).join(" ");
+
+var feedD = FEED.map(function (q, i) {
+  return (i ? "L" : "M") + p(q[0], q[1], q[2]);
+}).join(" ");
+
+out.push('<path class="pcb-run" d="' + runD + '"/>');
+out.push('<path class="pcb-run" d="' + feedD + '"/>');
+
+/* Everything from here goes into a second <svg> laid over the first.
+
+   The reason is paint, not tidiness. The dash offset on the live runs
+   changes every frame of the scroll, and a change anywhere inside an SVG
+   re-rasterises that SVG — which, in one element, means re-drawing every
+   face of the board across fifteen hundred pixels, every frame. Split in
+   two, the board is painted once and only moved after that, and the few
+   things that actually change sit on their own. */
+var liveOut = [];
+
+/* The glow is a second, wider, softer stroke rather than an SVG filter on
+   the first. A filter on a path this long is re-rasterised every frame the
+   dash offset moves; two plain strokes are not. */
+liveOut.push('<path class="pcb-live pcb-live--glow" id="pcb-live-glow" d="' + runD + '"/>');
+liveOut.push('<path class="pcb-live pcb-live--core" id="pcb-live" d="' + runD + '"/>');
+liveOut.push('<path class="pcb-live pcb-live--glow" id="pcb-feed-glow" d="' + feedD + '"/>');
+liveOut.push('<path class="pcb-live pcb-live--core" id="pcb-feed" d="' + feedD + '"/>');
+
+/* a marker at the head of each run */
+liveOut.push('<circle class="pcb-spark" id="pcb-spark" r="3.4" cx="0" cy="0"/>');
+liveOut.push('<circle class="pcb-spark" id="pcb-feed-spark" r="3.4" cx="0" cy="0"/>');
+
+/* Where each stop sits on screen, so js/circuit.js can light a part and
+   pace the run without deriving the projection a second time. */
+var marks = STOPS.map(function (st) {
+  var q = iso(st.x, st.y, BH);
+  return { id: st.id, label: st.label, x: +q[0].toFixed(1), y: +q[1].toFixed(1) };
+});
+
+/* ---------------------------------------------------------------------- */
+/* viewBox from what was actually drawn                                    */
+/* ---------------------------------------------------------------------- */
+
+var xs = pts.map(function (q) { return q[0]; });
+var ys = pts.map(function (q) { return q[1]; });
+var pad = 14;
+var minX = Math.min.apply(null, xs) - pad, maxX = Math.max.apply(null, xs) + pad;
+var minY = Math.min.apply(null, ys) - pad, maxY = Math.max.apply(null, ys) + pad;
+var vb = [minX, minY, maxX - minX, maxY - minY].map(function (n) { return n.toFixed(1); }).join(" ");
+
+/* Two elements, same viewBox, stacked by the stylesheet so their
+   coordinate spaces line up exactly. */
+var svg =
+  '<svg class="pcb pcb--art" id="pcb" viewBox="' + vb + '" aria-hidden="true" ' +
+  'preserveAspectRatio="xMidYMid meet" ' +
+  "data-stops='" + JSON.stringify(marks) + "'>\n" +
+  out.join("\n") + "\n</svg>\n" +
+  '<svg class="pcb pcb--live" viewBox="' + vb + '" aria-hidden="true" ' +
+  'preserveAspectRatio="xMidYMid meet">\n' +
+  liveOut.join("\n") + "\n</svg>";
+
+/* ---------------------------------------------------------------------- */
+
+var INDEX = path.join(__dirname, "..", "index.html");
+var html = fs.readFileSync(INDEX, "utf8");
+var S = "<!-- CIRCUIT_START -->", E = "<!-- CIRCUIT_END -->";
+var a = html.indexOf(S), b = html.indexOf(E);
+if (a < 0 || b < 0) {
+  console.error("index.html has no CIRCUIT_START / CIRCUIT_END markers.");
+  process.exit(1);
+}
+html = html.slice(0, a + S.length) + "\n" + svg + "\n      " + html.slice(b);
+fs.writeFileSync(INDEX, html);
+
+console.log("Drew the board into index.html.");
+console.log("  viewBox " + vb);
+console.log("  " + parts.length + " parts, " + DECO.length + " decorative runs, " + VIA.length + " vias");
+console.log("  artwork " + out.length + " shapes, live layer " + liveOut.length + " shapes");
+console.log("  stops: " + marks.map(function (m) { return m.label + " (" + m.x + "," + m.y + ")"; }).join("  "));

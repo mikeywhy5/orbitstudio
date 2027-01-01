@@ -822,13 +822,28 @@
 
   function footerBack(signedIn) {
     if (!backLink) return;
-    backLink.textContent = signedIn ? "Back to Client Portal" : "Home";
-    backLink.setAttribute("href", signedIn ? "portal.html" : "index.html");
+
+    /* Signed in, this is the way back to the sign-in and is kept. Signed
+       out it used to read "Home" and point at the main site, which is shut
+       while the site is not public — so rather than leave a link going
+       somewhere nobody should be yet, there is no link at all.
+
+       Hidden rather than deleted: the signed-in half of this element is how
+       a client signs out, and that still has to work. Restore these lines,
+       and the button in portal.html, when the site opens. */
+    backLink.hidden = !signedIn;
+    if (!signedIn) return;
+
+    backLink.textContent = "Back to Client Portal";
+    backLink.setAttribute("href", "portal.html");
   }
 
   if (backLink) {
     backLink.addEventListener("click", function (e) {
-      /* Home is a plain link and is left alone. */
+      /* Leaving a build drops the session as well as navigating, or the
+         twenty minutes would carry the next load straight back in. The
+         guard below is belt and braces: while the site is shut this link
+         only ever points at the portal, so it never returns early. */
       if (backLink.getAttribute("href") !== "portal.html") return;
       e.preventDefault();
       dropSession();
