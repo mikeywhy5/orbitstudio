@@ -14,8 +14,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32-dark.png" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="css/site.css">
+<!-- Homepage only. Everything in it is scoped to body.home, so the pages
+     that share site.css are untouched by it. -->
+<link rel="stylesheet" href="css/home.css">
 </head>
-<body>
+<body class="home">
 
 <header class="siteheader" id="siteheader">
   <div class="siteheader__in">
@@ -228,5 +231,6 @@
 </main>
 
 <script src="js/site.js"></script>
+<script src="js/home.js"></script>
 </body>
 </html>

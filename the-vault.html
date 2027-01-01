@@ -403,15 +403,16 @@ body{
     display:block;margin-top:3px;font-family:var(--body);font-size:12.5px;
     line-height:1.4;color:#FFFFFF;
   }
-  /* The play button lives at the top right of the stage, which the banner
-     now covers: drop it to the bottom rather than leave a control sitting
-     behind an opaque strip. */
-  .spec.deskonly .stagebtns{top:auto;bottom:9px}
 
   /* the whole card carries it too, so it reads as different at a glance
      while you are scrolling past rather than only once you stop */
   .spec.deskonly{border-color:rgba(185,28,28,.45)}
   .spec.deskonly .mob.no{background:#B91C1C;color:#FFFFFF;border-color:#B91C1C}
+
+  /* 30px is fine for a pointer and a miss waiting to happen for a thumb.
+     Named through .spec because this block sits above the base rule in
+     the file, and at equal weight the later one would win. */
+  .spec .ctl .play{width:48px;height:44px}
 
   /* one screen at a time */
   body.m-home .sheet,body.m-home .colophon{display:none}
@@ -481,23 +482,24 @@ body{
 .stage.loaded .skel{display:none}
 /* Stage furniture sits on the always-dark stage, so it keeps dark-surface
    colours in both themes rather than following the page tokens. */
-.stagebtns{
-  position:absolute;top:9px;right:9px;z-index:2;
-  display:flex;gap:6px;
+/* The stage controls, now in the card rather than over the demo. Set in the
+   same mono pill as Export and Clear favourites, so every control on the
+   page reads as one family. */
+.ctl{display:flex;align-items:center;gap:7px;margin-bottom:7px;min-height:34px}
+/* pushed to the far end, so the button sits left whether or not it is there */
+.ctl__meta{margin-left:auto;display:flex;align-items:center;gap:10px}
+/* .play, not every button in the row: the star shares it now, and it
+   carries its own styling — a pill drawn round it reads as a second
+   control rather than the mark it is. */
+.ctl .play{
+  width:34px;height:30px;display:grid;place-items:center;padding:0;
+  background:transparent;border:1px solid var(--rule);border-radius:999px;
+  color:var(--chalk-2);cursor:pointer;
+  transition:color .15s,border-color .15s,background .15s;
 }
-.stagebtns button{
-  width:27px;height:27px;display:grid;place-items:center;
-  background:rgba(15,18,24,.82);border:1px solid #3B4453;border-radius:6px;
-  color:#C3CAD6;cursor:pointer;font-size:12px;line-height:1;
-  backdrop-filter:blur(6px);transition:opacity .15s,color .15s,border-color .15s;
-}
-.stagebtns button:hover{color:var(--signal-text);border-color:var(--signal)}
-
-/* The only control on a stage, so it stays visible rather than waiting to
-   be hunted for. */
-.play{opacity:.62}
-.stage:hover .play,.play:focus-visible{opacity:1}
-.play.on{opacity:1;color:var(--signal-text);border-color:var(--signal)}
+.ctl .play:hover{color:var(--signal-text);border-color:var(--signal)}
+/* Running is worth seeing from across the page. */
+.ctl .play.on{background:var(--signal);border-color:var(--signal);color:var(--on-signal)}
 .scrollhint{
   position:absolute;left:9px;bottom:9px;z-index:2;pointer-events:none;
   font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
@@ -521,10 +523,7 @@ body{
 
 .body{padding:13px 15px 0;flex:1 1 auto}
 .idrow{display:flex;align-items:center;gap:10px;margin-bottom:3px}
-.refid{
-  font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--chalk-3);
-  margin-right:auto;
-}
+.refid{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--chalk-3)}
 .flag{
   font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
   color:var(--signal-text);border:1px solid var(--signal-dim);border-radius:4px;padding:2px 6px;
@@ -14395,7 +14394,7 @@ function ensureFrame(stage){
   frame.srcdoc = docFor(e);
 
   /* after the skeleton, before the controls, as it was in the markup */
-  stage.insertBefore(frame, stage.querySelector('.stagebtns, .scrollhint'));
+  stage.insertBefore(frame, stage.querySelector('.scrollhint, .dsk'));
   stage.classList.add('loaded');
   return frame;
 }
@@ -14449,6 +14448,14 @@ function resetPlay(stage, btn){
   btn.setAttribute("aria-label", "Play");
   btn.classList.remove("on");
 }
+
+/* Drawn rather than typed, so it is the same shape on every platform rather
+   than whatever that device makes of a play character, and it takes the
+   button’s colour with it when the button lights up. */
+const ICON_PLAY =
+  '<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">' +
+    '<path d="M3 1.4 10.2 6 3 10.6Z" fill="currentColor"/>' +
+  '</svg>';
 
 function startPlay(e, frame, stage, btn){
   /* A press during playback is a restart, so the timer from the previous
@@ -14596,9 +14603,6 @@ function build(){
       stage.dataset.i = i;
       stage.innerHTML =
         '<div class="skel">loading stage</div>' +
-        (playable ? '<div class="stagebtns">' +
-          '<button class="play" title="Play" aria-label="Play">&#9654;</button>' +
-        '</div>' : '') +
         (e.scroll ? '<span class="scrollhint">&#9654; play, or scroll inside</span>' : '') +
         /* A phone meeting one of these would otherwise get a demo that
            sits there doing nothing and a 9.5px badge to explain why. The
@@ -14613,18 +14617,34 @@ function build(){
     const body = document.createElement('div');
     body.className = 'body';
     body.innerHTML =
+      /* The top line of the card: the control that drives the demo on the
+         left, and on the right what the specimen is and whether it is
+         yours. The play button used to float in the corner of the stage,
+         over the demo it drives.
+
+         The row is here even on a specimen with nothing to play — 111 of
+         them are still pictures — because the badge and the star belong to
+         every card, and only the button is conditional. */
+      '<div class="ctl">' +
+        (playable
+          ? '<button type="button" class="play" title="Play from the start" ' +
+              'aria-label="Play from the start">' + ICON_PLAY + '</button>'
+          : '') +
+        '<span class="ctl__meta">' +
+          (function(){
+            const r = mobileRating(e);
+            return '<span class="mob ' + r + '" title="' + MOBILE_LABEL[r][1] + '">' +
+                   MOBILE_LABEL[r][0] + '</span>';
+          })() +
+          (e.flag ? '<span class="flag">' + e.flag + '</span>' : '') +
+          '<button class="star-btn" title="Add to favourites" aria-label="Add to favourites"' +
+            ' aria-pressed="' + picks.has(e.id) + '">' +
+            (picks.has(e.id) ? '&#9733;' : '&#9734;') +
+          '</button>' +
+        '</span>' +
+      '</div>' +
       '<div class="idrow">' +
         '<span class="refid">' + e.ref + '</span>' +
-        (function(){
-          const r = mobileRating(e);
-          return '<span class="mob ' + r + '" title="' + MOBILE_LABEL[r][1] + '">' +
-                 MOBILE_LABEL[r][0] + '</span>';
-        })() +
-        (e.flag ? '<span class="flag">' + e.flag + '</span>' : '') +
-        '<button class="star-btn" title="Add to favourites" aria-label="Add to favourites"' +
-          ' aria-pressed="' + picks.has(e.id) + '">' +
-          (picks.has(e.id) ? '&#9733;' : '&#9734;') +
-        '</button>' +
       '</div>' +
       '<h3>' + e.title + '</h3>' +
       '<p class="desc">' + e.desc + '</p>';
@@ -14638,7 +14658,8 @@ function build(){
     if (!isNote){
       io.observe(stage);
 
-      const playBtn = stage.querySelector('.play');
+      const playBtn = body.querySelector('.play');
+
       if (playBtn){
         /* Always a restart, never a stop: on a demo already running, the
            only useful thing a second press can mean is "again".
@@ -14650,6 +14671,7 @@ function build(){
           startPlay(e, ensureFrame(stage), stage, playBtn);
         });
       }
+
     }
 
     const starBtn = body.querySelector('.star-btn');

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>New client — Orbit Studio</title>
+<link rel="stylesheet" href="../css/site.css">
+<style>
+/* Local tool, one file. The look comes from site.css; what is here is the
+   stepper, which nothing else on the site has a use for. */
+
+.toolbar {
+  background: #14304a; color: #fff;
+  padding: 10px 20px; font-size: 14px; font-weight: 600;
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.toolbar span { opacity: .85; font-weight: 400; }
+
+.intakehead { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+.intakehead h1 { margin: 0 0 2px; }
+.intakehead .lede { margin: 0; }
+
+.progress { height: 6px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
+.progress__fill {
+  display: block; height: 100%; border-radius: 999px; background: var(--accent-text);
+  /* scaleX, not width: a transform is composited, a width is a layout. */
+  transform: scaleX(var(--at, .1428)); transform-origin: left center;
+  transition: transform 300ms cubic-bezier(.16,1,.3,1);
+}
+.steps { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 10px 0 22px; }
+.steps__count { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
+.steps__dots { list-style: none; display: flex; gap: 7px; margin: 0; padding: 0; }
+.steps__dots li { width: 8px; height: 8px; border-radius: 999px; background: var(--line); transition: background 200ms ease, transform 200ms ease; }
+.steps__dots li.is-done { background: var(--accent-text); }
+.steps__dots li.is-at { background: var(--accent-text); transform: scale(1.5); }
+
+.step { border: 0; padding: 0; margin: 0; min-width: 0; }
+.step__legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.step__hint { margin: 0 0 20px; color: var(--muted); max-width: 60ch; }
+
+/* The one step you would not read out to the client. */
+.step__mine {
+  margin: 0 0 20px; padding: 10px 14px; border-radius: 10px;
+  background: rgba(180,105,14,.12); color: #8a4f0a; font-weight: 600; font-size: 14px;
+}
+
+.group { border: 0; padding: 0; margin: 0 0 22px; min-width: 0; }
+.group legend { padding: 0; font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 9px; }
+.opts { display: grid; gap: 8px; }
+@media (min-width: 760px) { .opts--grid { grid-template-columns: repeat(2, 1fr); } }
+.opt {
+  display: flex; align-items: center; gap: 11px; min-height: 44px;
+  padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface); cursor: pointer; font-size: 15px;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.opt:hover { border-color: var(--accent); background: var(--accent-soft); }
+.opt input { flex: none; width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+.opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.opt:focus-within { outline: 2px solid var(--accent-text); outline-offset: 1px; }
+.opt__ref { display: inline-block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--vault); margin-right: 7px; }
+
+.review { border: 1px solid var(--line); border-radius: 14px; padding: 4px 22px 18px; margin-bottom: 20px; background: var(--bg); }
+.review__head { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent-text); margin: 20px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.review__list { display: grid; grid-template-columns: minmax(0,14em) minmax(0,1fr); gap: 7px 20px; margin: 0; font-size: 15px; }
+.review__list dt { color: var(--muted); }
+.review__list dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.stepnav { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+
+.btn--intake { background: var(--accent-text); color: #fff; font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.24), 0 8px 20px -10px var(--accent-text); }
+.btn--intake:hover { background: #155e87; color: #fff; }
+.btn--quiet { background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+.btn--quiet:hover { background: var(--bg); border-color: var(--muted); box-shadow: none; }
+
+.saved { margin-top: 22px; border: 1px solid #107a4e; border-radius: 14px; background: rgba(16,122,78,.07); padding: 20px 22px; }
+.saved h2 { margin: 0 0 6px; font-size: 19px; color: #0d6440; }
+.saved code {
+  display: block; margin: 12px 0 0; padding: 12px 14px; border-radius: 8px;
+  background: #14304a; color: #eaf2f8; font-size: 13px; overflow-wrap: anywhere;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+/* Desktop only, as the form is meant to be filled beside a client. */
+#narrow { display: none; }
+@media (max-width: 899px) {
+  #narrow { display: block; }
+  .intake { display: none; }
+}
+</style>
+</head>
+<body>
+
+<p class="toolbar">
+  <strong>Local tool — not part of the website</strong>
+  <span>Nothing here is published. Saving writes a file to your computer.</span>
+</p>
+
+<main class="window window--card">
+  <div class="window__body">
+
+    <div id="narrow">
+      <h1>Open this on a computer</h1>
+      <p>This form is meant to be filled in beside a client, or on a shared screen over a call.</p>
+    </div>
+
+    <div class="intake">
+      <div class="intakehead">
+        <div>
+          <h1>New client</h1>
+          <p class="lede" id="step-of">The business</p>
+        </div>
+      </div>
+
+      <div class="progress" role="progressbar" id="step-bar"
+           aria-valuemin="1" aria-valuemax="7" aria-valuenow="1" aria-label="Progress">
+        <span class="progress__fill"></span>
+      </div>
+      <div class="steps">
+        <p class="steps__count" id="step-count">Step 1 of 7</p>
+        <ol class="steps__dots" id="step-dots" aria-hidden="true">
+          <li class="is-at"></li><li></li><li></li><li></li><li></li><li></li><li></li>
+        </ol>
+      </div>
+
+      <form id="intake-form" novalidate>
+
+        <fieldset class="step" data-title="The business">
+          <legend class="step__legend">The business</legend>
+          <p class="step__hint">Who they are and how to reach them.</p>
+          <div class="field">
+            <label for="i-business">Business name *</label>
+            <input type="text" id="i-business" name="business" required autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="i-contact">Who we are talking to</label>
+            <input type="text" id="i-contact" name="contact" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field__row">
+            <div class="field">
+              <label for="i-email">Email</label>
+              <input type="email" id="i-email" name="email" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field">
+              <label for="i-phone">Phone</label>
+              <input type="tel" id="i-phone" name="phone" autocomplete="off">
+            </div>
+          </div>
+          <div class="field">
+            <label for="i-trade">What the business does</label>
+            <input type="text" id="i-trade" name="trade" autocomplete="off" placeholder="Roofing, bookkeeping, landscaping.">
+          </div>
+          <div class="field">
+            <label for="i-area">Where they work</label>
+            <input type="text" id="i-area" name="area" autocomplete="off" placeholder="Towns or areas they serve.">
+          </div>
+        </fieldset>
+
+        <fieldset class="step" data-title="Their website now" hidden>
+          <legend class="step__legend">Their website now</legend>
+          <p class="step__hint">What they have today, if anything.</p>
+          <fieldset class="group">
+            <legend>Do they have a website?</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" id="i-h1" name="has_site" value="No website yet" checked><span>No website yet</span></label>
+              <label class="opt"><input type="radio" id="i-h2" name="has_site" value="Yes, there is one"><span>Yes, there is one</span></label>
+              <label class="opt"><input type="radio" id="i-h3" name="has_site" value="Only a social page"><span>Only a social page</span></label>
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="i-current">Current address</label>
+            <input type="text" id="i-current" name="current_url" autocomplete="off" spellcheck="false" placeholder="Website, or their Facebook page.">
+          </div>
+          <div class="field">
+            <label for="i-host">Who looks after it now</label>
+            <input type="text" id="i-host" name="host" autocomplete="off" placeholder="Host, agency, nephew, nobody.">
+          </div>
+          <div class="field">
+            <label for="i-domain">Who owns the domain name</label>
+            <input type="text" id="i-domain" name="domain" autocomplete="off" placeholder="Worth asking now — it holds jobs up later.">
+          </div>
+          <div class="field">
+            <label for="i-wrong">What is not working about it</label>
+            <textarea id="i-wrong" name="wrong" rows="4" placeholder="In their words."></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset class="step" data-title="What we are building" hidden>
+          <legend class="step__legend">What we are building</legend>
+          <p class="step__hint">Tick everything that is in scope.</p>
+          <fieldset class="group">
+            <legend>The work</legend>
+            <div class="opts opts--grid">
+              <label class="opt"><input type="checkbox" id="i-w1" name="work" value="A new website"><span>A new website</span></label>
+              <label class="opt"><input type="checkbox" id="i-w2" name="work" value="Rebuild of their old site"><span>Rebuild of their old site</span></label>
+              <label class="opt"><input type="checkbox" id="i-w3" name="work" value="Logo"><span>Logo</span></label>
+              <label class="opt"><input type="checkbox" id="i-w4" name="work" value="Business cards"><span>Business cards</span></label>
+              <label class="opt"><input type="checkbox" id="i-w5" name="work" value="Hosting and domain"><span>Hosting and domain</span></label>
+              <label class="opt"><input type="checkbox" id="i-w6" name="work" value="Showing up on Google"><span>Showing up on Google</span></label>
+              <label class="opt"><input type="checkbox" id="i-w7" name="work" value="Ongoing updates"><span>Ongoing updates</span></label>
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="i-pages">Pages it needs</label>
+            <textarea id="i-pages" name="pages" rows="3" placeholder="Home, services, gallery, about, contact."></textarea>
+          </div>
+          <div class="field">
+            <label for="i-goal">What the website has to do for them</label>
+            <textarea id="i-goal" name="goal" rows="3" placeholder="Phone calls, quote requests, look credible."></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset class="step" data-title="Look and feel" hidden>
+          <legend class="step__legend">Look and feel</legend>
+          <p class="step__hint">Easier to answer by pointing at things.</p>
+          <div class="field">
+            <label for="i-likes">Websites they like</label>
+            <textarea id="i-likes" name="likes" rows="3" placeholder="Addresses, or just whose site they mean."></textarea>
+          </div>
+          <div class="field">
+            <label for="i-colours">Colours</label>
+            <input type="text" id="i-colours" name="colours" autocomplete="off" placeholder="What they use now, or what they want.">
+          </div>
+          <fieldset class="group">
+            <legend>Logo</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" id="i-l1" name="logo" value="Has a logo, happy with it" checked><span>Has one, happy with it</span></label>
+              <label class="opt"><input type="radio" id="i-l2" name="logo" value="Has a logo, wants it tidied up"><span>Has one, wants it tidied</span></label>
+              <label class="opt"><input type="radio" id="i-l3" name="logo" value="Needs a logo"><span>Needs one</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="group">
+            <legend>Photographs</legend>
+            <div class="opts">
+              <label class="opt"><input type="radio" id="i-p1" name="photos" value="Has photographs ready" checked><span>Has photographs ready</span></label>
+              <label class="opt"><input type="radio" id="i-p2" name="photos" value="Has some, needs more"><span>Has some, needs more</span></label>
+              <label class="opt"><input type="radio" id="i-p3" name="photos" value="Has none"><span>Has none</span></label>
+            </div>
+          </fieldset>
+        </fieldset>
+
+        <fieldset class="step" data-title="Features, timing and budget" hidden>
+          <legend class="step__legend">Features, timing and budget</legend>
+          <p class="step__hint">The codes are from the features vault, so anything ticked can be shown to them on the spot.</p>
+          <fieldset class="group">
+            <legend>Features they want</legend>
+            <div class="opts opts--grid">
+              <label class="opt"><input type="checkbox" id="i-f1" name="features" value="LAY-01 Before and after slider"><span><span class="opt__ref">LAY-01</span>Before / after slider</span></label>
+              <label class="opt"><input type="checkbox" id="i-f2" name="features" value="UIX-07 Star ratings"><span><span class="opt__ref">UIX-07</span>Star ratings</span></label>
+              <label class="opt"><input type="checkbox" id="i-f3" name="features" value="UIX-05 Counting numbers"><span><span class="opt__ref">UIX-05</span>Counting numbers</span></label>
+              <label class="opt"><input type="checkbox" id="i-f4" name="features" value="LAY-03 Sticky header"><span><span class="opt__ref">LAY-03</span>Sticky header</span></label>
+              <label class="opt"><input type="checkbox" id="i-f5" name="features" value="LAY-02 Bento grid"><span><span class="opt__ref">LAY-02</span>Bento grid</span></label>
+              <label class="opt"><input type="checkbox" id="i-f6" name="features" value="DIM-01 Flip cards"><span><span class="opt__ref">DIM-01</span>Flip cards</span></label>
+              <label class="opt"><input type="checkbox" id="i-f7" name="features" value="BGD-05 Frosted glass"><span><span class="opt__ref">BGD-05</span>Frosted glass</span></label>
+              <label class="opt"><input type="checkbox" id="i-f8" name="features" value="SCR-13 Timeline progress"><span><span class="opt__ref">SCR-13</span>Timeline progress</span></label>
+              <label class="opt"><input type="checkbox" id="i-f9" name="features" value="Wants a recommendation"><span>Leave it to us</span></label>
+            </div>
+          </fieldset>
+          <div class="field__row">
+            <div class="field">
+              <label for="i-when">When they want it live</label>
+              <select id="i-when" name="when">
+                <option value="">&mdash;</option>
+                <option>As soon as possible</option><option>Within a month</option>
+                <option>One to three months</option><option>No fixed date</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="i-budget">Budget talked about</label>
+              <select id="i-budget" name="budget">
+                <option value="">&mdash;</option>
+                <option>Under $1,000</option><option>$1,000 to $2,500</option>
+                <option>$2,500 to $5,000</option><option>Over $5,000</option>
+                <option>Not discussed yet</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="i-notes">Anything else from the call</label>
+            <textarea id="i-notes" name="notes" rows="3" placeholder="Promises made, who decides, what to send after."></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset class="step" data-title="Their portal page" hidden>
+          <legend class="step__legend">Their portal page</legend>
+          <p class="step__mine">This is the only step the client does not need to see.</p>
+          <p class="step__hint">What the client portal shows them once they sign in. All of it can be changed later.</p>
+          <div class="field">
+            <label for="i-url">Where their build will live</label>
+            <input type="text" id="i-url" name="url" autocomplete="off" spellcheck="false"
+                   placeholder="https://mikeywhy5.github.io/orbitstudio/preview/their-name/">
+          </div>
+          <div class="field">
+            <label for="i-website">Domain to show them</label>
+            <input type="text" id="i-website" name="website" autocomplete="off" spellcheck="false"
+                   placeholder="Left blank, the portal shows the address above.">
+          </div>
+          <div class="field">
+            <label for="i-status">Where it is at</label>
+            <select id="i-status" name="status">
+              <option value="build">In build</option>
+              <option value="live">Live</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="i-note">A note for them on the page</label>
+            <input type="text" id="i-note" name="note" autocomplete="off" placeholder="Optional. Shown at the top of their build.">
+          </div>
+          <div class="field">
+            <label for="i-password">Their password</label>
+            <input type="text" id="i-password" name="password" autocomplete="off" spellcheck="false"
+                   placeholder="Leave blank and a strong one is generated for you.">
+          </div>
+        </fieldset>
+
+        <fieldset class="step" data-title="Review and save" hidden>
+          <legend class="step__legend">Review and save</legend>
+          <p class="step__hint">Read this back to them before saving — it is the fastest way to catch a wrong phone number.</p>
+          <div class="review" id="review"></div>
+          <div class="actions">
+            <button type="button" class="btn btn--intake" id="save">Save client file</button>
+            <button type="button" class="btn btn--quiet" id="clear">Start again</button>
+          </div>
+          <div class="saved" id="saved" hidden>
+            <h2>Saved</h2>
+            <p id="saved-where"></p>
+            <p>Add them to the portal by running this from the project folder:</p>
+            <code id="saved-cmd"></code>
+          </div>
+        </fieldset>
+      </form>
+
+      <p class="formnote" id="step-note" role="alert" aria-live="polite"></p>
+
+      <div class="stepnav">
+        <button type="button" class="btn btn--quiet" id="back" disabled>Back</button>
+        <button type="button" class="btn btn--intake" id="next">Next</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var form = document.getElementById("intake-form");
+  var steps = [].slice.call(document.querySelectorAll(".step"));
+  var at = 0;
+
+  function el(id) { return document.getElementById(id); }
+
+  function note(text) {
+    var n = el("step-note");
+    n.textContent = text || "";
+    n.classList.toggle("is-error", !!text);
+  }
+
+  function valid(i) {
+    var req = steps[i].querySelectorAll("[required]");
+    for (var n = 0; n < req.length; n++) {
+      if (!req[n].value.trim()) {
+        var lab = steps[i].querySelector('label[for="' + req[n].id + '"]');
+        note("Fill in " + (lab ? lab.textContent.replace(/\s*\*$/, "").toLowerCase() : "that field") + " to go on.");
+        req[n].focus();
+        return false;
+      }
+    }
+    note("");
+    return true;
+  }
+
+  function goTo(i) {
+    at = Math.max(0, Math.min(steps.length - 1, i));
+    steps.forEach(function (s, n) { s.hidden = n !== at; });
+    el("back").disabled = at === 0;
+    el("next").hidden = at === steps.length - 1;
+    el("step-count").textContent = "Step " + (at + 1) + " of " + steps.length;
+    el("step-of").textContent = steps[at].dataset.title || "";
+    el("step-bar").style.setProperty("--at", (at + 1) / steps.length);
+    el("step-bar").setAttribute("aria-valuenow", String(at + 1));
+    [].forEach.call(el("step-dots").children, function (d, n) {
+      d.classList.toggle("is-at", n === at);
+      d.classList.toggle("is-done", n < at);
+    });
+    note("");
+    if (at === steps.length - 1) review();
+    window.scrollTo(0, 0);
+  }
+
+  el("next").addEventListener("click", function () { if (valid(at)) goTo(at + 1); });
+  el("back").addEventListener("click", function () { goTo(at - 1); });
+
+  /* Enter moves on rather than submitting. On a form filled while talking,
+     a stray Enter that ends the thing early is the failure worth designing
+     out. Textareas keep their newlines. */
+  form.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || e.target.tagName === "TEXTAREA") return;
+    e.preventDefault();
+    if (at < steps.length - 1 && valid(at)) goTo(at + 1);
+  });
+
+  function review() {
+    var out = el("review");
+    out.textContent = "";
+    steps.slice(0, -1).forEach(function (step) {
+      var rows = [];
+      step.querySelectorAll(".field, fieldset.group").forEach(function (f) {
+        var label = f.querySelector("label, legend");
+        if (!label) return;
+        var name = label.textContent.replace(/\s*\*$/, "").trim();
+        var value = "";
+        var boxes = f.querySelectorAll('input[type="checkbox"], input[type="radio"]');
+        if (boxes.length) {
+          var on = [];
+          [].forEach.call(boxes, function (b) { if (b.checked) on.push(b.value); });
+          value = on.join(", ");
+        } else {
+          var input = f.querySelector("input, textarea, select");
+          if (input) value = input.value.trim();
+        }
+        /* The password is not read back on screen: this step is often the
+           one still up when the screen share is still running. */
+        if (input && input.id === "i-password" && value) value = "(set)";
+        if (value) rows.push([name, value]);
+      });
+      if (!rows.length) return;
+      var h = document.createElement("h3");
+      h.className = "review__head";
+      h.textContent = step.dataset.title || "";
+      out.appendChild(h);
+      var dl = document.createElement("dl");
+      dl.className = "review__list";
+      rows.forEach(function (r) {
+        var dt = document.createElement("dt"); dt.textContent = r[0];
+        var dd = document.createElement("dd"); dd.textContent = r[1];
+        dl.appendChild(dt); dl.appendChild(dd);
+      });
+      out.appendChild(dl);
+    });
+    if (!out.children.length) {
+      var p = document.createElement("p");
+      p.className = "formnote";
+      p.textContent = "Nothing filled in yet.";
+      out.appendChild(p);
+    }
+  }
+
+  function slug(s) {
+    return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "client";
+  }
+
+  el("save").addEventListener("click", function () {
+    var business = el("i-business").value.trim();
+    if (!business) { note("The business needs a name before this can be saved."); goTo(0); return; }
+
+    /* Collect every answer, then lift out the handful the portal entry is
+       built from. add-client.js reads the top-level keys and ignores the
+       rest; the rest is kept in the file so the call is not lost. */
+    var answers = {};
+    [].forEach.call(form.elements, function (f) {
+      if (!f.name) return;
+      if (f.type === "checkbox" || f.type === "radio") {
+        if (f.checked) (answers[f.name] = answers[f.name] || []).push(f.value);
+      } else if (f.value.trim()) {
+        answers[f.name] = f.value.trim();
+      }
+    });
+
+    var payload = {
+      client: business,
+      url: answers.url || "",
+      website: answers.website || "",
+      host: answers.host || "",
+      status: answers.status || "build",
+      note: answers.note || "",
+      password: answers.password || "",
+      intake: answers,
+    };
+
+    var name = "client-" + slug(business) + ".json";
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(a.href);
+
+    el("saved-where").textContent =
+      "Your browser has saved " + name + ", most likely in Downloads.";
+    el("saved-cmd").textContent = 'node tools/add-client.js "' + name + '"';
+    el("saved").hidden = false;
+  });
+
+  el("clear").addEventListener("click", function () {
+    if (!window.confirm("Clear every answer and start again?")) return;
+    form.reset();
+    el("saved").hidden = true;
+    goTo(0);
+  });
+
+  goTo(0);
+})();
+</script>
+</body>
+</html>

@@ -14,3 +14,8 @@ dist/
 # Local env files — never commit keys or endpoints
 .env
 .env.*
+
+# Client files saved by tools/intake.html. These carry real names, phone
+# numbers and email addresses, and this repository is public. They belong on
+# your computer only — the portal entry built from them is what gets pushed.
+client-*.json

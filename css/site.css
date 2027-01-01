@@ -1189,8 +1189,6 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
 
 .siteheader__actions { display: flex; align-items: center; gap: 14px; }
 
-/* Behind the password, the portal runs on its own colour. The button that
-   brings a client here is purple, so the page it opens should not be
 /* The vault button, wherever it appears. The shadow is tinted to match, or
    it would still be throwing the accent colour underneath itself. */
 .btn--vault {

@@ -1,0 +1,19 @@
+# GitHub Pages builds this site with Jekyll, and Jekyll copies everything in
+# the repository to the published site unless it is listed here.
+#
+# tools/ is for running on my own computer. Keeping it out means the intake
+# form and the add-client script stay in version control — so they cannot be
+# lost the way vault-src/build-portal.js was — without being on a public URL.
+#
+# The rest of this list is Jekyll's own default, which setting "exclude" at
+# all would otherwise switch off. None of it exists here today; it is here so
+# that adding, say, node_modules later does not quietly publish it.
+exclude:
+  - tools/
+  - .sass-cache/
+  - .jekyll-cache/
+  - gemfiles/
+  - Gemfile
+  - Gemfile.lock
+  - node_modules/
+  - vendor/

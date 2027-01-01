@@ -1,0 +1,367 @@
+/* ==========================================================================
+   Homepage only.
+
+   A separate sheet, loaded only by index.html and scoped under body.home, so
+   nothing here can reach services, about, the portal or the vault — they all
+   share site.css and none of them should move until they are asked to.
+
+   Everything that moves here moves on transform or opacity, the two things a
+   browser can hand to the compositor and animate without laying the page out
+   again. No animated shadows, filters or widths; shadows cross-fade between
+   two pseudo-elements instead, which is the same picture for none of the
+   cost. Arrival is driven by one IntersectionObserver that lets go of each
+   element after it has arrived, so nothing is watched or measured while you
+   scroll, and every bit of it is off under prefers-reduced-motion.
+   ========================================================================== */
+
+body.home {
+  /* One curve for arrivals and a shorter one for the hand, so the page moves
+     like it was drawn by the same person. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur-in: 620ms;
+  --dur-hand: 240ms;
+  --step: 65ms;        /* between one item arriving and the next */
+}
+
+/* ---------- the ground ----------
+   A fixed layer rather than a background on the body: painted once, never
+   repainted as the page scrolls past it, and it cannot lengthen the page.
+   Two washes, both barely there — the blue the site runs on, and a breath of
+   the vault's violet in the opposite corner so the page has a warm side and
+   a cool one rather than one flat field. */
+body.home::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(1100px 620px at 15% -8%, rgba(62, 162, 224, 0.13), transparent 62%),
+    radial-gradient(900px 560px at 95% 6%, rgba(85, 28, 171, 0.07), transparent 58%),
+    radial-gradient(760px 500px at 50% 104%, rgba(62, 162, 224, 0.06), transparent 60%);
+}
+
+/* ---------- room ----------
+   720px reads as a document. The page is the studio's shopfront, so it gets
+   the width to show work at a size worth looking at. The header's inner
+   column matches, or the name would sit left of everything under it. */
+body.home .window { max-width: 1040px; }
+body.home .siteheader__in { max-width: 1040px; }
+
+@media (min-width: 900px) {
+  body.home .window__body { padding: 56px 48px 24px; }
+  /* The header is a separate column from the content below it. Left at its
+     own 20px, the name sat 28px to the left of every word under it. */
+  body.home .siteheader__in { padding-left: 48px; padding-right: 48px; }
+}
+
+/* The bar earns its line only once there is something under it to separate.
+   Backdrop blur is the one expensive thing here, so it is spent on a 60px
+   strip and nowhere else, and only while the page is scrolled. */
+body.home .siteheader {
+  border-bottom-color: transparent;
+  transition: border-color var(--dur-hand) var(--ease-soft),
+              box-shadow var(--dur-hand) var(--ease-soft);
+}
+body.home .siteheader.is-stuck {
+  border-bottom-color: var(--line-soft);
+  box-shadow: 0 1px 0 rgba(20, 20, 20, 0.02), 0 10px 30px -22px rgba(20, 20, 20, 0.35);
+}
+@supports (backdrop-filter: blur(10px)) {
+  body.home .siteheader.is-stuck {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(14px) saturate(1.3);
+  }
+}
+
+/* ---------- the hero ---------- */
+
+body.home .hero { margin-bottom: 8px; }
+
+body.home .tagline {
+  /* Scales with the screen instead of stepping at a breakpoint, so there is
+     no width where it is nearly too big or nearly too small. */
+  font-size: clamp(34px, 4.8vw, 54px);
+  line-height: 1.04;
+  letter-spacing: -0.038em;
+  max-width: 16ch;
+  margin-bottom: 20px;
+}
+
+body.home .lede {
+  font-size: clamp(16.5px, 1.35vw, 19px);
+  line-height: 1.6;
+  max-width: 46ch;
+}
+
+/* The artwork is drawn on its own near-white rectangle (#F6F6F6), which was
+   invisible while the page was one flat colour and is not once there is a
+   wash behind it. Rather than fight the edge — multiplying it away took the
+   illustration's own whites with it — the rectangle is made deliberate: a
+   panel with the corner radius the rest of the page uses, a hairline, and a
+   shadow that lifts it off the wash. The seam stops being a seam. */
+body.home .hero__art {
+  border-radius: 20px;
+  box-shadow:
+    0 1px 2px rgba(20, 20, 20, 0.04),
+    0 30px 60px -30px rgba(20, 20, 20, 0.28),
+    0 0 0 1px rgba(20, 20, 20, 0.045);
+}
+
+@media (min-width: 880px) {
+  body.home .hero {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+    gap: 48px;
+    margin-bottom: 56px;
+  }
+  body.home .hero__art { max-width: 100%; }
+}
+
+/* Two animations on one element would fight over transform, so the arrival
+   is opacity and the drift is transform. The drift is a single composited
+   layer moving 8px over nine seconds — slow enough to read as the page
+   breathing rather than as something happening. */
+@media (prefers-reduced-motion: no-preference) {
+  body.home .hero__art { animation: home-drift 9s var(--ease-soft) infinite; }
+  @keyframes home-drift {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50%      { transform: translate3d(0, -9px, 0); }
+  }
+}
+
+/* ---------- section labels ----------
+   The rule beside the label draws itself out when the section arrives. */
+body.home h2::after { transform-origin: left center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  body.home .reveal h2::after { transform: scaleX(0); }
+  body.home .reveal.is-in h2::after {
+    transform: scaleX(1);
+    transition: transform 1100ms var(--ease-out) 150ms;
+  }
+}
+
+body.home section { margin-top: 64px; }
+@media (min-width: 900px) { body.home section { margin-top: 86px; } }
+
+/* ---------- cards ----------
+   The lift is a transform and the shadow under it is a second layer fading
+   in, because a box-shadow that animates is repainted every frame. */
+body.home .services li,
+body.home .features li {
+  position: relative;
+  transition: transform var(--dur-hand) var(--ease-soft),
+              border-color var(--dur-hand) var(--ease-soft);
+}
+body.home .services li::after,
+body.home .features li::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--lift-hi);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-hand) var(--ease-soft);
+}
+
+@media (hover: hover) {
+  body.home .services li:hover,
+  body.home .features li:hover { transform: translateY(-3px); }
+  body.home .services li:hover::after,
+  body.home .features li:hover::after { opacity: 1; }
+}
+
+/* The counter beside a service: filled rather than outlined, and it warms
+   when the card is under the pointer. */
+body.home .services li::before {
+  transition: background var(--dur-hand) var(--ease-soft),
+              color var(--dur-hand) var(--ease-soft),
+              transform var(--dur-hand) var(--ease-soft);
+}
+@media (hover: hover) {
+  body.home .services li:hover::before {
+    background: var(--accent);
+    color: var(--on-accent);
+    transform: scale(1.08);
+  }
+}
+
+@media (min-width: 820px) {
+  body.home .services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  body.home .services li + li { margin-top: 0; }
+}
+
+/* ---------- buttons ----------
+   A lift, and a light that crosses the face once. The sweep is a transform
+   on a pseudo-element inside an overflow-hidden button, so it costs one
+   composited layer and nothing is laid out again. */
+body.home .btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform var(--dur-hand) var(--ease-soft),
+              box-shadow var(--dur-hand) var(--ease-soft),
+              background var(--dur-hand) linear;
+}
+body.home .btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(104deg, transparent 38%, rgba(255, 255, 255, 0.5) 50%, transparent 62%);
+  transform: translate3d(-130%, 0, 0);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body.home .btn:hover::after {
+    transform: translate3d(130%, 0, 0);
+    transition: transform 820ms var(--ease-out);
+  }
+}
+@media (hover: hover) {
+  body.home .btn:hover { transform: translateY(-2px); box-shadow: var(--lift-hi); }
+}
+body.home .btn:active { transform: translateY(0); box-shadow: var(--lift); }
+
+/* ---------- links ----------
+   The underline grows from the left rather than appearing all at once. A
+   gradient sized from 0 to 100% — background-size is not a layout property,
+   so this is a paint and nothing more. */
+body.home .contact a,
+body.home .seemore a {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: background-size 320ms var(--ease-out);
+}
+body.home .contact a:hover,
+body.home .seemore a:hover { background-size: 100% 1px; }
+
+
+/* ---------- the hand ----------
+   One ring everywhere, drawn outside the element so it never covers what it
+   is pointing at. */
+body.home :focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+body.home input,
+body.home textarea {
+  transition: border-color var(--dur-hand) var(--ease-soft),
+              box-shadow var(--dur-hand) var(--ease-soft),
+              background var(--dur-hand) linear;
+}
+body.home input:focus,
+body.home textarea:focus {
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+/* ---------- arriving ----------
+   Children of a section come in one after another. The index is set by
+   script as a custom property, so the delay is arithmetic rather than a
+   stack of nth-child rules, and a section with twelve items needs no more
+   CSS than one with two.
+
+   Nothing is hidden unless the browser can observe it and the reader has not
+   asked for less movement — the script adds .st only when both hold, so with
+   either missing the page simply renders. */
+@media (prefers-reduced-motion: no-preference) {
+  body.home .st > * {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  body.home .st.in > * {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition: opacity var(--dur-in) var(--ease-out),
+                transform var(--dur-in) var(--ease-out);
+    transition-delay: calc(var(--i, 0) * var(--step));
+  }
+
+  /* The hero is the first thing seen, so its three parts are hand-timed
+     rather than left to the generic stagger. */
+  body.home .tagline.reveal.is-in { transition-delay: 40ms; }
+  body.home .lede.reveal.is-in { transition-delay: 150ms; }
+  body.home .hero__art.st-fade { opacity: 0; }
+  body.home .hero__art.st-fade.in {
+    opacity: 1;
+    transition: opacity 1000ms var(--ease-out) 240ms;
+  }
+}
+
+/* ---------- measure ----------
+   The room the page took is for showing work, not for running sentences
+   across it. Prose keeps a width the eye can track back from without
+   losing the line. */
+body.home section > p { max-width: 64ch; }
+
+/* ---------- the form ----------
+   A text box 944px wide reads as something to be endured. Given its own
+   ground at a sane width it reads as an invitation, which is what it is. */
+@media (min-width: 760px) {
+  body.home #contact-form {
+    max-width: 640px;
+    margin-top: 22px;
+    padding: 28px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    box-shadow: var(--lift);
+  }
+}
+
+/* ---------- the foot ---------- */
+body.home .statusbar { margin-top: 72px; }
+
+/* ---------- narrow ---------- */
+@media (max-width: 560px) {
+  body.home .tagline { letter-spacing: -0.03em; }
+  body.home section { margin-top: 52px; }
+  /* 14px of travel on a 360px screen is most of a line; half of it reads
+     as the same gesture without the page feeling loose.
+
+     Guarded like the rule it overrides. The class it hangs on is only ever
+     added by a script that refuses to run under reduced motion, so this
+     could not bite today — but an offset that hides something belongs with
+     the rule that brings it back, not one query away from it. */
+  @media (prefers-reduced-motion: no-preference) {
+    body.home .st > * { transform: translate3d(0, 8px, 0); }
+  }
+  body.home { --step: 55ms; }
+}
+
+/* ==========================================================================
+   Less movement, asked for.
+
+   The arrivals already sit behind a no-preference query and the script that
+   drives them refuses to run at all, so nothing here is ever hidden from a
+   reader who has asked for less. What that leaves is the movement under the
+   hand — cards lifting, buttons rising, the light crossing a button — which
+   answers to the pointer rather than to the page, and was still moving.
+
+   Durations go to nothing rather than being removed, so anything mid-flight
+   lands instead of being dropped, and state that is carried by colour or
+   shadow still changes. The transforms are then named and turned off: those
+   are the movement, and the rest is just the page keeping up.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  body.home *,
+  body.home *::before,
+  body.home *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  body.home .hero__art { animation: none; }
+  body.home .services li:hover,
+  body.home .features li:hover,
+  body.home .btn:hover,
+  body.home .services li:hover::before { transform: none; }
+  body.home .btn:hover::after { display: none; }
+}
