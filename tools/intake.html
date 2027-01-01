@@ -4,51 +4,170 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#e9ebef">
 <title>New client — Orbit Studio</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
 <link rel="stylesheet" href="../css/site.css">
 <style>
-/* Local tool, one file. The look comes from site.css; what is here is the
-   stepper, which nothing else on the site has a use for. */
+/* ==========================================================================
+   A window, not a page.
 
-.toolbar {
-  background: #14304a; color: #fff;
-  padding: 10px 20px; font-size: 14px; font-weight: 600;
-  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+   What makes a browser page feel like a browser page is that it is a
+   document: it runs as long as its content, and the whole of it scrolls. An
+   app does not. It is a fixed frame — title bar, a rail down one side, an
+   action bar pinned along the bottom — and only the middle of it moves.
+
+   So the body never scrolls, .app is a fixed-size rounded window sitting on
+   a ground, and the single scrolling region is the pane in the middle.
+   ========================================================================== */
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  padding: 20px;
+  box-sizing: border-box;
+  /* Something for the window to sit on. Without a ground behind it the
+     radius reads as a card on a page rather than a window on a desktop. */
+  background:
+    radial-gradient(900px 520px at 12% -12%, rgba(62, 162, 224, .18), transparent 60%),
+    radial-gradient(760px 520px at 102% 112%, rgba(85, 28, 171, .11), transparent 60%),
+    #e9ebef;
+  display: grid;
+  place-items: center;
+  overflow: hidden;            /* the page itself never scrolls */
+  font-family: var(--font);
 }
-.toolbar span { opacity: .85; font-weight: 400; }
 
-.intakehead { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
-.intakehead h1 { margin: 0 0 2px; }
-.intakehead .lede { margin: 0; }
-
-.progress { height: 6px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
-.progress__fill {
-  display: block; height: 100%; border-radius: 999px; background: var(--accent-text);
-  /* scaleX, not width: a transform is composited, a width is a layout. */
-  transform: scaleX(var(--at, .1428)); transform-origin: left center;
-  transition: transform 300ms cubic-bezier(.16,1,.3,1);
+.app {
+  width: min(1120px, 100%);
+  height: min(880px, 100%);
+  display: grid;
+  grid-template-columns: 258px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "bar  bar"
+    "rail pane"
+    "rail foot";
+  background: var(--surface);
+  border: 1px solid rgba(20, 20, 20, .12);
+  border-radius: 16px;
+  /* Clips the rail and both bars to the radius. Without it their square
+     corners poke out through the rounded frame. */
+  overflow: hidden;
+  box-shadow:
+    0 2px 4px rgba(20, 20, 20, .05),
+    0 12px 28px -12px rgba(20, 20, 20, .22),
+    0 40px 80px -24px rgba(20, 20, 20, .30);
 }
-.steps { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 10px 0 22px; }
-.steps__count { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
-.steps__dots { list-style: none; display: flex; gap: 7px; margin: 0; padding: 0; }
-.steps__dots li { width: 8px; height: 8px; border-radius: 999px; background: var(--line); transition: background 200ms ease, transform 200ms ease; }
-.steps__dots li.is-done { background: var(--accent-text); }
-.steps__dots li.is-at { background: var(--accent-text); transform: scale(1.5); }
+
+/* ---------- title bar ---------- */
+
+.app__bar {
+  grid-area: bar;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  height: 46px; padding: 0 14px;
+  background: linear-gradient(#fbfbfc, #f4f5f7);
+  border-bottom: 1px solid var(--line);
+  user-select: none;           /* furniture, not content */
+}
+.app__id { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.app__mark {
+  width: 17px; height: 17px; border-radius: 6px; flex: none;
+  align-self: center;
+  background: linear-gradient(135deg, var(--accent), var(--accent-text));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+.app__name { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.app__sub  { font-size: 13.5px; color: var(--muted); }
+.app__badge {
+  flex: none; font-size: 11.5px; font-weight: 600;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(180, 105, 14, .13); color: #8a4f0a;
+}
+
+/* ---------- step rail ---------- */
+
+.app__rail {
+  grid-area: rail;
+  background: #f6f7f9;
+  border-right: 1px solid var(--line);
+  padding: 12px 9px;
+  overflow-y: auto;
+}
+.rail { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.rail__item {
+  display: flex; align-items: flex-start; gap: 10px;
+  width: 100%; padding: 9px 10px;
+  border: 0; border-radius: 9px; background: none;
+  font-family: inherit; font-size: 13.5px; line-height: 1.35; text-align: left;
+  color: var(--muted); cursor: default;
+}
+.rail__item.is-done { color: var(--ink); cursor: pointer; }
+.rail__item.is-done:hover { background: rgba(20, 20, 20, .05); }
+.rail__item.is-at {
+  background: var(--surface); color: var(--ink); font-weight: 600;
+  box-shadow: 0 1px 2px rgba(20, 20, 20, .08);
+}
+.rail__item:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; }
+.rail__n {
+  flex: none; width: 20px; height: 20px; margin-top: 1px;
+  display: grid; place-items: center; border-radius: 999px;
+  font-size: 11px; font-weight: 700;
+  background: var(--line); color: var(--muted);
+}
+.rail__item.is-at .rail__n   { background: var(--accent-text); color: #fff; }
+.rail__item.is-done .rail__n { background: #107a4e; color: #fff; }
+
+/* ---------- the one part that scrolls ---------- */
+
+.app__pane { grid-area: pane; overflow-y: auto; overscroll-behavior: contain; }
+.pane__in { padding: 26px 34px 34px; max-width: 700px; }
+.pane__head { margin-bottom: 20px; }
+.pane__head h1 { margin: 0 0 3px; font-size: 26px; letter-spacing: -0.015em; }
+.pane__count {
+  margin: 0; font-size: 12px; font-weight: 600;
+  letter-spacing: .03em; text-transform: uppercase; color: var(--muted);
+}
+
+/* A slim scrollbar rather than the browser's default slab. */
+.app__pane::-webkit-scrollbar { width: 12px; }
+.app__pane::-webkit-scrollbar-thumb {
+  background: rgba(20, 20, 20, .20); border-radius: 999px;
+  border: 4px solid transparent; background-clip: content-box;
+}
+.app__pane::-webkit-scrollbar-thumb:hover {
+  background: rgba(20, 20, 20, .32); background-clip: content-box;
+}
+
+/* ---------- action bar ---------- */
+
+.app__foot {
+  grid-area: foot;
+  display: flex; align-items: center; gap: 14px;
+  padding: 11px 16px;
+  border-top: 1px solid var(--line);
+  background: linear-gradient(#fbfbfc, #f4f5f7);
+}
+.foot__note { margin: 0; font-size: 13.5px; color: var(--muted); min-width: 0; }
+.foot__note.is-error { color: var(--error); font-weight: 600; }
+.foot__acts { display: flex; gap: 9px; margin-left: auto; flex: none; }
+
+/* ---------- form furniture ---------- */
 
 .step { border: 0; padding: 0; margin: 0; min-width: 0; }
 .step__legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .step__hint { margin: 0 0 20px; color: var(--muted); max-width: 60ch; }
-
-/* The one step you would not read out to the client. */
 .step__mine {
   margin: 0 0 20px; padding: 10px 14px; border-radius: 10px;
-  background: rgba(180,105,14,.12); color: #8a4f0a; font-weight: 600; font-size: 14px;
+  background: rgba(180, 105, 14, .12); color: #8a4f0a;
+  font-weight: 600; font-size: 14px;
 }
 
 .group { border: 0; padding: 0; margin: 0 0 22px; min-width: 0; }
 .group legend { padding: 0; font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 9px; }
 .opts { display: grid; gap: 8px; }
-@media (min-width: 760px) { .opts--grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1040px) { .opts--grid { grid-template-columns: repeat(2, 1fr); } }
 .opt {
   display: flex; align-items: center; gap: 11px; min-height: 44px;
   padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px;
@@ -59,72 +178,87 @@
 .opt input { flex: none; width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
 .opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
 .opt:focus-within { outline: 2px solid var(--accent-text); outline-offset: 1px; }
-.opt__ref { display: inline-block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--vault); margin-right: 7px; }
+.opt__ref {
+  display: inline-block; margin-right: 7px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--vault);
+}
 
-.review { border: 1px solid var(--line); border-radius: 14px; padding: 4px 22px 18px; margin-bottom: 20px; background: var(--bg); }
-.review__head { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent-text); margin: 20px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
-.review__list { display: grid; grid-template-columns: minmax(0,14em) minmax(0,1fr); gap: 7px 20px; margin: 0; font-size: 15px; }
+.review { border: 1px solid var(--line); border-radius: 12px; padding: 4px 20px 16px; background: var(--bg); }
+.review__head {
+  font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--accent-text); margin: 18px 0 9px; padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.review__list { display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr); gap: 7px 18px; margin: 0; font-size: 15px; }
 .review__list dt { color: var(--muted); }
 .review__list dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 
-.stepnav { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
-
-.btn--intake { background: var(--accent-text); color: #fff; font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.24), 0 8px 20px -10px var(--accent-text); }
-.btn--intake:hover { background: #155e87; color: #fff; }
-.btn--quiet { background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
-.btn--quiet:hover { background: var(--bg); border-color: var(--muted); box-shadow: none; }
-
-.saved { margin-top: 22px; border: 1px solid #107a4e; border-radius: 14px; background: rgba(16,122,78,.07); padding: 20px 22px; }
-.saved h2 { margin: 0 0 6px; font-size: 19px; color: #0d6440; }
+.saved { margin-top: 18px; border: 1px solid #107a4e; border-radius: 12px; background: rgba(16, 122, 78, .07); padding: 18px 20px; }
+.saved h2 { margin: 0 0 6px; font-size: 18px; color: #0d6440; }
+.saved p { margin: 0 0 8px; }
 .saved code {
   display: block; margin: 12px 0 0; padding: 12px 14px; border-radius: 8px;
   background: #14304a; color: #eaf2f8; font-size: 13px; overflow-wrap: anywhere;
   font-family: ui-monospace, Menlo, Consolas, monospace;
+  user-select: all;            /* one click selects the whole command */
 }
 
-/* Desktop only, as the form is meant to be filled beside a client. */
-#narrow { display: none; }
+.btn--intake { background: var(--accent-text); color: #fff; font-weight: 700; box-shadow: 0 1px 2px rgba(0, 0, 0, .24), 0 8px 20px -10px var(--accent-text); }
+.btn--intake:hover { background: #155e87; color: #fff; }
+.btn--quiet { background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+.btn--quiet:hover { background: var(--bg); border-color: var(--muted); box-shadow: none; }
+.btn--ghost { background: none; color: var(--muted); border: 0; box-shadow: none; }
+.btn--ghost:hover { background: rgba(20, 20, 20, .06); color: var(--ink); box-shadow: none; transform: none; }
+
+/* ---------- too small to be a window ---------- */
+
+#narrow { display: none; max-width: 52ch; text-align: center; }
+#narrow h1 { margin-top: 0; }
+#narrow p { color: var(--muted); }
+
 @media (max-width: 899px) {
+  .app { display: none; }
   #narrow { display: block; }
-  .intake { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opt, .btn { transition: none !important; }
+  .btn:hover { transform: none; }
 }
 </style>
 </head>
 <body>
 
-<p class="toolbar">
-  <strong>Local tool — not part of the website</strong>
-  <span>Nothing here is published. Saving writes a file to your computer.</span>
-</p>
+<div id="narrow">
+  <h1>Open this on a computer</h1>
+  <p>This is meant to be filled in beside a client, or on a shared screen over
+     a call, so it is built for a desktop window.</p>
+</div>
 
-<main class="window window--card">
-  <div class="window__body">
+<div class="app">
 
-    <div id="narrow">
-      <h1>Open this on a computer</h1>
-      <p>This form is meant to be filled in beside a client, or on a shared screen over a call.</p>
+  <header class="app__bar">
+    <div class="app__id">
+      <span class="app__mark" aria-hidden="true"></span>
+      <span class="app__name">New client</span>
+      <span class="app__sub">Orbit Studio</span>
     </div>
+    <span class="app__badge">Local · nothing is published</span>
+  </header>
 
-    <div class="intake">
-      <div class="intakehead">
-        <div>
-          <h1>New client</h1>
-          <p class="lede" id="step-of">The business</p>
-        </div>
-      </div>
+  <nav class="app__rail" aria-label="Steps">
+    <ol class="rail" id="rail"></ol>
+  </nav>
 
-      <div class="progress" role="progressbar" id="step-bar"
-           aria-valuemin="1" aria-valuemax="7" aria-valuenow="1" aria-label="Progress">
-        <span class="progress__fill"></span>
-      </div>
-      <div class="steps">
-        <p class="steps__count" id="step-count">Step 1 of 7</p>
-        <ol class="steps__dots" id="step-dots" aria-hidden="true">
-          <li class="is-at"></li><li></li><li></li><li></li><li></li><li></li><li></li>
-        </ol>
-      </div>
-
+  <main class="app__pane" id="pane">
+    <div class="pane__in">
+      <header class="pane__head">
+        <h1 id="step-of">The business</h1>
+        <p class="pane__count" id="step-count">Step 1 of 7</p>
+      </header>
       <form id="intake-form" novalidate>
+
 
         <fieldset class="step" data-title="The business">
           <legend class="step__legend">The business</legend>
@@ -318,10 +452,6 @@
           <legend class="step__legend">Review and save</legend>
           <p class="step__hint">Read this back to them before saving — it is the fastest way to catch a wrong phone number.</p>
           <div class="review" id="review"></div>
-          <div class="actions">
-            <button type="button" class="btn btn--intake" id="save">Save client file</button>
-            <button type="button" class="btn btn--quiet" id="clear">Start again</button>
-          </div>
           <div class="saved" id="saved" hidden>
             <h2>Saved</h2>
             <p id="saved-where"></p>
@@ -329,25 +459,31 @@
             <code id="saved-cmd"></code>
           </div>
         </fieldset>
-      </form>
-
-      <p class="formnote" id="step-note" role="alert" aria-live="polite"></p>
-
-      <div class="stepnav">
-        <button type="button" class="btn btn--quiet" id="back" disabled>Back</button>
-        <button type="button" class="btn btn--intake" id="next">Next</button>
-      </div>
+            </form>
     </div>
-  </div>
-</main>
+  </main>
+
+  <footer class="app__foot">
+    <p class="foot__note" id="step-note" role="alert" aria-live="polite"></p>
+    <div class="foot__acts">
+      <button type="button" class="btn btn--sm btn--ghost" id="clear">Start again</button>
+      <button type="button" class="btn btn--quiet" id="back" disabled>Back</button>
+      <button type="button" class="btn btn--intake" id="next">Next</button>
+      <button type="button" class="btn btn--intake" id="save" hidden>Save client file</button>
+    </div>
+  </footer>
+</div>
 
 <script>
 (function () {
   "use strict";
 
-  var form = document.getElementById("intake-form");
+  var form  = document.getElementById("intake-form");
   var steps = [].slice.call(document.querySelectorAll(".step"));
+  var rail  = document.getElementById("rail");
+  var pane  = document.getElementById("pane");
   var at = 0;
+  var reached = 0;            // the furthest step opened so far
 
   function el(id) { return document.getElementById(id); }
 
@@ -357,13 +493,43 @@
     n.classList.toggle("is-error", !!text);
   }
 
+  /* The rail is built from the steps themselves, so it cannot drift out of
+     step with the form the way a hand-written list would. */
+  steps.forEach(function (s, i) {
+    var li = document.createElement("li");
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "rail__item";
+
+    var n = document.createElement("span");
+    n.className = "rail__n";
+    n.textContent = String(i + 1);
+
+    var t = document.createElement("span");
+    t.textContent = s.dataset.title || ("Step " + (i + 1));
+
+    b.appendChild(n);
+    b.appendChild(t);
+    b.addEventListener("click", function () {
+      /* Going back to something already filled in is free. Going forward
+         still has to get past the step being left. */
+      if (i > reached) return;
+      if (i > at && !valid(at)) return;
+      goTo(i);
+    });
+    li.appendChild(b);
+    rail.appendChild(li);
+  });
+
   function valid(i) {
     var req = steps[i].querySelectorAll("[required]");
     for (var n = 0; n < req.length; n++) {
       if (!req[n].value.trim()) {
         var lab = steps[i].querySelector('label[for="' + req[n].id + '"]');
-        note("Fill in " + (lab ? lab.textContent.replace(/\s*\*$/, "").toLowerCase() : "that field") + " to go on.");
-        req[n].focus();
+        note("Fill in " +
+             (lab ? lab.textContent.replace(/\s*\*$/, "").toLowerCase() : "that field") +
+             " to go on.");
+        if (i === at) req[n].focus();
         return false;
       }
     }
@@ -373,26 +539,34 @@
 
   function goTo(i) {
     at = Math.max(0, Math.min(steps.length - 1, i));
+    if (at > reached) reached = at;
+    var last = at === steps.length - 1;
+
     steps.forEach(function (s, n) { s.hidden = n !== at; });
-    el("back").disabled = at === 0;
-    el("next").hidden = at === steps.length - 1;
-    el("step-count").textContent = "Step " + (at + 1) + " of " + steps.length;
     el("step-of").textContent = steps[at].dataset.title || "";
-    el("step-bar").style.setProperty("--at", (at + 1) / steps.length);
-    el("step-bar").setAttribute("aria-valuenow", String(at + 1));
-    [].forEach.call(el("step-dots").children, function (d, n) {
-      d.classList.toggle("is-at", n === at);
-      d.classList.toggle("is-done", n < at);
+    el("step-count").textContent = "Step " + (at + 1) + " of " + steps.length;
+
+    el("back").disabled = at === 0;
+    el("next").hidden = last;
+    el("save").hidden = !last;
+
+    [].forEach.call(rail.children, function (li, n) {
+      var b = li.firstChild;
+      var done = n !== at && n <= reached;
+      b.classList.toggle("is-at", n === at);
+      b.classList.toggle("is-done", done);
+      b.firstChild.textContent = done ? "\u2713" : String(n + 1);
     });
+
     note("");
-    if (at === steps.length - 1) review();
-    window.scrollTo(0, 0);
+    if (last) review();
+    pane.scrollTop = 0;        /* the window stays put; only the pane moves */
   }
 
   el("next").addEventListener("click", function () { if (valid(at)) goTo(at + 1); });
   el("back").addEventListener("click", function () { goTo(at - 1); });
 
-  /* Enter moves on rather than submitting. On a form filled while talking,
+  /* Enter moves on rather than submitting. On a form filled in while talking,
      a stray Enter that ends the thing early is the failure worth designing
      out. Textareas keep their newlines. */
   form.addEventListener("keydown", function (e) {
@@ -404,6 +578,7 @@
   function review() {
     var out = el("review");
     out.textContent = "";
+
     steps.slice(0, -1).forEach(function (step) {
       var rows = [];
       step.querySelectorAll(".field, fieldset.group").forEach(function (f) {
@@ -411,25 +586,40 @@
         if (!label) return;
         var name = label.textContent.replace(/\s*\*$/, "").trim();
         var value = "";
+        var input = null;
+
         var boxes = f.querySelectorAll('input[type="checkbox"], input[type="radio"]');
         if (boxes.length) {
           var on = [];
           [].forEach.call(boxes, function (b) { if (b.checked) on.push(b.value); });
           value = on.join(", ");
         } else {
-          var input = f.querySelector("input, textarea, select");
-          if (input) value = input.value.trim();
+          input = f.querySelector("input, textarea, select");
+          if (input) {
+            value = input.value.trim();
+            /* A dropdown is read back by what it says, not by the value
+               behind it: "In build" is what you say out loud, "build" is
+               only what the portal stores. An empty pick stays empty so
+               the row drops out altogether. */
+            if (value && input.tagName === "SELECT" && input.selectedIndex >= 0) {
+              value = input.options[input.selectedIndex].text.trim();
+            }
+          }
         }
-        /* The password is not read back on screen: this step is often the
-           one still up when the screen share is still running. */
+
+        /* The password is not read back on screen: this is often the step
+           still up while a screen share is still running. */
         if (input && input.id === "i-password" && value) value = "(set)";
         if (value) rows.push([name, value]);
       });
+
       if (!rows.length) return;
+
       var h = document.createElement("h3");
       h.className = "review__head";
       h.textContent = step.dataset.title || "";
       out.appendChild(h);
+
       var dl = document.createElement("dl");
       dl.className = "review__list";
       rows.forEach(function (r) {
@@ -439,9 +629,10 @@
       });
       out.appendChild(dl);
     });
+
     if (!out.children.length) {
       var p = document.createElement("p");
-      p.className = "formnote";
+      p.className = "step__hint";
       p.textContent = "Nothing filled in yet.";
       out.appendChild(p);
     }
@@ -455,9 +646,9 @@
     var business = el("i-business").value.trim();
     if (!business) { note("The business needs a name before this can be saved."); goTo(0); return; }
 
-    /* Collect every answer, then lift out the handful the portal entry is
-       built from. add-client.js reads the top-level keys and ignores the
-       rest; the rest is kept in the file so the call is not lost. */
+    /* Every answer, with the handful the portal entry is built from lifted
+       to the top. add-client.js reads those and ignores the rest; the rest
+       rides along so the call is not lost. */
     var answers = {};
     [].forEach.call(form.elements, function (f) {
       if (!f.name) return;
@@ -476,27 +667,29 @@
       status: answers.status || "build",
       note: answers.note || "",
       password: answers.password || "",
-      intake: answers,
+      intake: answers
     };
 
     var name = "client-" + slug(business) + ".json";
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = name;
+    link.click();
+    URL.revokeObjectURL(link.href);
 
     el("saved-where").textContent =
       "Your browser has saved " + name + ", most likely in Downloads.";
     el("saved-cmd").textContent = 'node tools/add-client.js "' + name + '"';
     el("saved").hidden = false;
+    el("saved").scrollIntoView({ block: "nearest" });
   });
 
   el("clear").addEventListener("click", function () {
     if (!window.confirm("Clear every answer and start again?")) return;
     form.reset();
     el("saved").hidden = true;
+    reached = 0;
     goTo(0);
   });
 
