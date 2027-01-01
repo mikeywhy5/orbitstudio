@@ -262,14 +262,19 @@ body {
 
         <fieldset class="step" data-title="The business">
           <legend class="step__legend">The business</legend>
-          <p class="step__hint">Who they are and how to reach them.</p>
           <div class="field">
             <label for="i-business">Business name *</label>
             <input type="text" id="i-business" name="business" required autocomplete="off" spellcheck="false">
           </div>
-          <div class="field">
-            <label for="i-contact">Who we are talking to</label>
-            <input type="text" id="i-contact" name="contact" autocomplete="off" spellcheck="false">
+          <div class="field__row">
+            <div class="field">
+              <label for="i-first">First name</label>
+              <input type="text" id="i-first" name="first_name" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field">
+              <label for="i-last">Last name</label>
+              <input type="text" id="i-last" name="last_name" autocomplete="off" spellcheck="false">
+            </div>
           </div>
           <div class="field__row">
             <div class="field">
