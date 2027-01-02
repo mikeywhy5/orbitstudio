@@ -109,6 +109,25 @@
   if (feed) { feed.style.strokeDasharray = FEEDLEN; feedGlow.style.strokeDasharray = FEEDLEN; }
   var feedPart = svg.querySelector('[data-part="feed"]');
 
+  /* The gold stretch: the same route, shown only from the junction on. */
+  var gold = document.getElementById("pcb-gold");
+  var goldGlow = document.getElementById("pcb-gold-glow");
+
+  /* A dash of exactly the length wanted, where it is wanted, with a gap
+     long enough that the pattern cannot repeat along the path. Used for
+     any stroke that needs both of its ends driven rather than one. */
+  function segment(el, total, from, to) {
+    var lit = Math.max(0, to - from) * total;
+    el.style.strokeDasharray = lit.toFixed(1) + " " + (total + 10).toFixed(1);
+    el.style.strokeDashoffset = (-from * total).toFixed(1);
+  }
+
+  function paintGold(from, to) {
+    if (!gold) return;
+    segment(gold, LEN, from, to);
+    segment(goldGlow, LEN, from, to);
+  }
+
   var stops = [];
   try { stops = JSON.parse(svg.dataset.stops || "[]"); } catch (err) { stops = []; }
 
@@ -186,14 +205,26 @@
 
     rig.classList.toggle("is-past", p > 0.055);
 
+    /* joinAt is how far along the main run the computer is. Dividing by it
+       stretches the feed's own progress so the two heads meet there rather
+       than one idling while the other catches up. It is also where the run
+       turns gold, the second supply having arrived. */
+    var joinAt = stopAt.length > 2 ? stopAt[2] : 1;
+
+    /* While the hint is playing it owns every one of these, and two
+       writers on one dash means each frame undoes the last. Everything
+       below this guard is the line; everything after it is the hero, which
+       the hint does not touch. */
+    if (!teasing) {
+
     live.style.strokeDashoffset = (LEN * (1 - t)).toFixed(1);
     glow.style.strokeDashoffset = (LEN * (1 - t)).toFixed(1);
 
-    /* joinAt is how far along the main run the computer is. Dividing by it
-       stretches the feed's own progress so the two heads meet there rather
-       than one idling while the other catches up. */
+    /* Only the stretch past the junction, and only once reached. */
+    paintGold(joinAt, Math.max(joinAt, t));
+    if (spark) spark.classList.toggle("is-gold", t > joinAt);
+
     if (feed) {
-      var joinAt = stopAt.length > 2 ? stopAt[2] : 1;
       var tf = joinAt > 0 ? Math.min(1, t / joinAt) : 1;
       feed.style.strokeDashoffset = (FEEDLEN * (1 - tf)).toFixed(1);
       feedGlow.style.strokeDashoffset = (FEEDLEN * (1 - tf)).toFixed(1);
@@ -225,10 +256,16 @@
       }
     }
 
-    /* Which stage is open: the last one the power has reached. */
+    for (var j = 0; j < stopAt.length; j++) {
+      if (parts[j]) parts[j].classList.toggle("is-live", t >= stopAt[j] - 0.004);
+    }
+
+    }   /* end of the guard: the hint owns the line above this */
+
+    /* Which stage is open: the last one the power has reached. Outside the
+       guard because the steps are the hero's, not the line's. */
     var at = -1;
     for (var i = 0; i < stopAt.length; i++) {
-      if (parts[i]) parts[i].classList.toggle("is-live", t >= stopAt[i] - 0.004);
       if (t >= stopAt[i] - 0.004) at = i;
     }
     if (at < 0) at = 0;
@@ -304,6 +341,7 @@
        draw() expects to be working with. */
     live.style.strokeDasharray = LEN;
     glow.style.strokeDasharray = LEN;
+    if (spark) spark.classList.remove("is-gold");
     if (feed) {
       feed.style.strokeDasharray = FEEDLEN;
       feedGlow.style.strokeDasharray = FEEDLEN;
@@ -364,6 +402,11 @@
       seg(live, LEN, tail, head);
       seg(glow, LEN, tail, head);
 
+      /* The gold begins at the junction, or at the tail once the tail has
+         passed it, so the colour drains away with everything else. */
+      paintGold(Math.max(joinAt, tail), Math.max(joinAt, head));
+      if (spark) spark.classList.toggle("is-gold", head > joinAt);
+
       /* The second supply is paced against the fraction of the main run
          that reaches the computer, exactly as draw() paces it. */
       if (feed) {
@@ -419,7 +462,12 @@
        scrubbing up and down does not set it flickering, and only once the
        reader has actually come to rest there. */
     var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-    if (y > AT_TOP) {
+    if (y > 0) {
+      /* Any movement at all, not "more than the tolerance". AT_TOP is a
+         tolerance for coming BACK — a pixel of scroll is still the top as
+         far as re-arming goes. It is not a licence to keep playing: at one
+         pixel down, draw() is live and would be writing the same dash that
+         the hint is, every frame, each undoing the other. */
       stopTease();
     } else if (!teasing && !teaseTimer) {
       teaseTimer = setTimeout(startTease, SETTLE);
@@ -460,7 +508,8 @@
       if (feed) { feed.style.strokeDashoffset = "0"; feedGlow.style.strokeDashoffset = "0"; }
       if (feedSpark) feedSpark.style.opacity = "0";
       if (feedPart) feedPart.classList.add("is-live");
-      if (spark) spark.style.opacity = "0";
+      if (spark) { spark.style.opacity = "0"; spark.classList.remove("is-gold"); }
+      if (gold) paintGold(0, 0);
       steps.forEach(function (el) { el.classList.remove("is-at", "is-done"); });
       parts.concat([source]).forEach(function (el) { if (el) el.classList.add("is-live"); });
     }

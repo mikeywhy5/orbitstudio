@@ -358,6 +358,17 @@ liveOut.push('<path class="pcb-live pcb-live--core" id="pcb-live" d="' + runD + 
 liveOut.push('<path class="pcb-live pcb-live--glow" id="pcb-feed-glow" d="' + feedD + '"/>');
 liveOut.push('<path class="pcb-live pcb-live--core" id="pcb-feed" d="' + feedD + '"/>');
 
+/* The same route again, in gold, laid over the blue and drawn only from
+   the junction onwards. Past the point where the second supply arrives the
+   run is carrying both, and it changes colour to say so.
+
+   An overlay rather than a second, shorter path: the join is a fraction
+   along the route, not a vertex, so there is no clean place to cut one
+   path into two. The gold is a touch wider than the blue it covers, or
+   the antialiased edge of the blue shows through along the seam. */
+liveOut.push('<path class="pcb-live pcb-gold--glow" id="pcb-gold-glow" d="' + runD + '"/>');
+liveOut.push('<path class="pcb-live pcb-gold--core" id="pcb-gold" d="' + runD + '"/>');
+
 /* a marker at the head of each run */
 liveOut.push('<circle class="pcb-spark" id="pcb-spark" r="3.4" cx="0" cy="0"/>');
 liveOut.push('<circle class="pcb-spark" id="pcb-feed-spark" r="3.4" cx="0" cy="0"/>');

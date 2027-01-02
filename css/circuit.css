@@ -243,7 +243,21 @@ body.home .siteheader.is-clear {
 .pcb-live--glow { stroke: rgba(62, 162, 224, .22); stroke-width: 5.5; }
 .pcb-live--core { stroke: #2f93d4; stroke-width: 2; }
 
+/* Past the junction the run carries both supplies and goes yellow. Wider
+   than the blue underneath it — 2.3 against 2, and 6.4 against 5.5 — so
+   the antialiased edge of the blue does not show along the seam.
+
+   The glow is kept a shade warmer and more orange than the core. A bright
+   yellow on a pale blue board has little of its own to push against, and
+   that warmer surround is most of what stops it reading as a flat
+   highlighter line rather than as current in a wire. */
+.pcb-gold--glow { stroke: rgba(255, 190, 40, .34); stroke-width: 6.4; }
+.pcb-gold--core { stroke: #ffd119; stroke-width: 2.3; }
+
 .pcb-spark { fill: #ffffff; stroke: #2f93d4; stroke-width: 1.2; opacity: 0; }
+
+/* The head of the line belongs to whichever stretch it is on. */
+.pcb-spark.is-gold { fill: #fffbe3; stroke: #ffd119; }
 
 /* a part wakes up as the power reaches it */
 .pcb-box { transition: none; }
@@ -254,6 +268,32 @@ body.home .siteheader.is-clear {
 .pcb-box.is-live .pcb-screen.pcb-f--r { fill: #2f93d4; }
 .pcb-box.is-live .pcb-screen.pcb-f--l { fill: #2b7fb6; }
 .pcb-box.is-live .pcb-screen.pcb-f--t { fill: #bcdcf3; }
+
+/* ---------- the junction, in yellow ----------
+
+   This is the chip the second supply arrives at, and the point the run
+   changes colour. Lighting it blue like the two before it said nothing
+   about that; in yellow it is obvious which part of the board is the one
+   doing the combining.
+
+   The values are the blue lit palette walked across to the path's hue with
+   its relative lightness kept: the top face stays the brightest of the
+   three, the right the darkest, and the lid brighter than all of them.
+   Matching that ordering is what keeps the package reading as a solid
+   under one light rather than as three unrelated faces.
+
+   Addressed by data-part, which the generator already writes and the
+   script already uses to find these four — so nothing here needs to know
+   about the junction twice. */
+.pcb-box[data-part="build"].is-live .pcb-f--t { fill: #fff6df; }
+.pcb-box[data-part="build"].is-live .pcb-f--l { fill: #f3dea6; }
+.pcb-box[data-part="build"].is-live .pcb-f--r { fill: #e4c374; }
+
+.pcb-box[data-part="build"].is-live .pcb-chip.pcb-f--t { fill: #f5c430; }
+.pcb-box[data-part="build"].is-live .pcb-chip.pcb-f--l { fill: #d9a61c; }
+.pcb-box[data-part="build"].is-live .pcb-chip.pcb-f--r { fill: #bf8e11; }
+.pcb-box[data-part="build"].is-live .pcb-lid.pcb-f--t { fill: #ffdc5e; }
+.pcb-box[data-part="build"].is-live .pcb-dot { fill: #fffaea; }
 
 @media (prefers-reduced-motion: no-preference) {
   .pcb-box .pcb-f { transition: fill 420ms ease; }
