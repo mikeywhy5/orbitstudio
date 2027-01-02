@@ -372,14 +372,36 @@ part({ x: L.x - 2, y: L.y - 26, w: 3.5, d: 52, h: 34, z: BH + 20,
 
    Each piece carries its own index in --w, and css/circuit.css fades them
    in one after another as --wb crosses it. */
-var CX = 186, CY = 103;                /* a clear 30 x 26 patch */
+/* The machine at the end of the line, every dimension taken to 78% — a
+   34.3 x 25 desk against its 44 x 32, and so on down. Same machine, same
+   proportions, read as standing further off. At full size it was too
+   heavy for this spot; below about 65% it stops reading as the same
+   object. The tower and the keyboard are the two extra pieces, so there
+   are five things to arrive rather than three.
+
+   Positioned so it does not stand in front of the run. It is 34 units
+   tall, so its silhouette projects UP the screen and hides whatever is
+   behind it on the board — at 235,101 that was four segments: the last
+   of the approach, the leg into the corner, and the feed joining it.
+   Clearance here is measured against the drawn paths' true silhouettes,
+   not a bounding box: the screen is a thin plane and a box test says it
+   covers far more than it does.
+
+   It is also bounded by where it can be SEEN. It stands 84 svg units
+   tall once the screen is up, and the pieces start landing at p 0.46,
+   when the visible band is svg y 44 to 248. This sits at 163 to 247 —
+   clear of every path and still arriving whole, with nothing to spare
+   at the bottom. Further left and down does exist, but the nearest such
+   spot bottoms out at svg 275 and would not be in frame until p 0.56,
+   most of the way through the pause. */
+var CX = 241, CY = 119;
 var CZ = BH;
 
-[ { x: 0,  y: 0,  w: 26, d: 20, h: 2.5, z: CZ,       cls: "pcb-desk"   },
-  { x: 2,  y: 2,  w: 5,  d: 7,  h: 9,   z: CZ + 2.5, cls: "pcb-part"   },
-  { x: 10, y: 8,  w: 4,  d: 4,  h: 6,   z: CZ + 2.5, cls: "pcb-stand"  },
-  { x: 9,  y: 0,  w: 3,  d: 20, h: 14,  z: CZ + 8.5, cls: "pcb-screen" },
-  { x: 17, y: 3,  w: 5,  d: 14, h: 1.2, z: CZ + 2.5, cls: "pcb-part"   }
+[ { x: -17.2, y: -12.5, w: 34.3, d: 25,   h: 3.1,  z: CZ,        cls: "pcb-desk"   },
+  { x: -14,   y: -7.8,  w: 6.2,  d: 7.8,  h: 9.4,  z: CZ + 3.1,  cls: "pcb-part"   },
+  { x: -3.9,  y: -2.3,  w: 7.8,  d: 7.8,  h: 12.5, z: CZ + 3.1,  cls: "pcb-stand"  },
+  { x: -1.6,  y: -20.3, w: 2.7,  d: 40.6, h: 26.5, z: CZ + 15.6, cls: "pcb-screen" },
+  { x: 6.2,   y: -6.2,  w: 6.2,  d: 12.5, h: 1.6,  z: CZ + 3.1,  cls: "pcb-part"   }
 ].forEach(function (b, i) {
   part({ x: CX + b.x, y: CY + b.y, w: b.w, d: b.d, h: b.h, z: b.z,
          cls: "pcb-part " + b.cls + " pcb-web", style: "--w:" + i });
@@ -390,10 +412,12 @@ var SMALL = [
   /* capacitors: the tall cans that give a board its skyline */
   [100, 52, 9, 9, 26], [76, 32, 7, 7, 19], [140, 48, 8, 8, 22],
   [196, 18, 9, 9, 28], [262, 66, 8, 8, 24], [30, 92, 8, 8, 20],
-  [166, 124, 9, 9, 17], [222, 96, 7, 7, 15],
+  /* 88,30 and not 222,96: the machine built during the pause stands where
+     this used to, and it is a texture part, so it moved rather than went. */
+  [166, 124, 9, 9, 17], [88, 30, 7, 7, 15],
   /* flat surface-mount parts, for texture between them */
   [88, 148, 9, 5, 3], [152, 140, 9, 5, 3], [34, 70, 5, 9, 3],
-  [244, 130, 5, 9, 3], [118, 126, 8, 4, 2.5], [276, 34, 6, 10, 3],
+  [246, 138, 5, 9, 3], [118, 126, 8, 4, 2.5], [276, 34, 6, 10, 3],
   [206, 146, 7, 4, 2.5], [58, 58, 4, 8, 3], [128, 16, 8, 4, 2.5],
   /* a heatsink: a row of fins beside the biggest chip */
   [192, 52, 3, 20, 14], [197, 52, 3, 20, 14], [202, 52, 3, 20, 14],
@@ -469,6 +493,42 @@ liveOut.push('<path class="pcb-live pcb-live--core" id="pcb-feed" d="' + feedD +
 liveOut.push('<path class="pcb-live pcb-merge--glow" id="pcb-merge-glow" d="' + runD + '"/>');
 liveOut.push('<path class="pcb-live pcb-merge--core" id="pcb-merge" d="' + runD + '"/>');
 
+/* The head's trail: three strokes of one light blue on the same path,
+   all spanning the same stretch, each a different width.
+
+   The fade along the length is a real gradient, not a stack of bands.
+   That is possible here and nowhere else on this path: everything past
+   the corner is ONE straight leg — (242,66) to (242,-93) to (242,-133),
+   all at x 242 — so a linear gradient drawn from the tail point to the
+   head point follows the line exactly. The script sets those two points
+   every frame. Anywhere before the corner the path turns and this would
+   come adrift, which is the other reason the trail starts there.
+
+   The width taper comes from the three stops profiles: the narrow one
+   runs the whole length, the wider two stay at zero until late, so they
+   only swell near the head. Widths cannot vary along one stroke, so the
+   swelling has to be made of strokes that start later. */
+liveOut.push('<defs>' +
+  '<linearGradient id="pcb-trail-a" gradientUnits="userSpaceOnUse">' +
+    '<stop offset="0" stop-color="#8fe3ff" stop-opacity="0"/>' +
+    '<stop offset="1" stop-color="#8fe3ff" stop-opacity=".34"/>' +
+  '</linearGradient>' +
+  '<linearGradient id="pcb-trail-b" gradientUnits="userSpaceOnUse">' +
+    '<stop offset="0" stop-color="#8fe3ff" stop-opacity="0"/>' +
+    '<stop offset=".45" stop-color="#8fe3ff" stop-opacity="0"/>' +
+    '<stop offset="1" stop-color="#8fe3ff" stop-opacity=".26"/>' +
+  '</linearGradient>' +
+  '<linearGradient id="pcb-trail-c" gradientUnits="userSpaceOnUse">' +
+    '<stop offset="0" stop-color="#8fe3ff" stop-opacity="0"/>' +
+    '<stop offset=".72" stop-color="#8fe3ff" stop-opacity="0"/>' +
+    '<stop offset="1" stop-color="#8fe3ff" stop-opacity=".22"/>' +
+  '</linearGradient>' +
+'</defs>');
+["a", "b", "c"].forEach(function (k, ti) {
+  liveOut.push('<path class="pcb-trail pcb-trail--' + k +
+               '" id="pcb-trail-' + ti + '" d="' + runD + '"/>');
+});
+
 /* The head of each run glows. Two circles rather than one: a wide halo
    filled with a radial gradient that fades to nothing at its rim, and the
    bright tip itself on top of it.
@@ -498,6 +558,11 @@ liveOut.push('<circle class="pcb-halo" id="pcb-halo" r="11" cx="0" cy="0"/>');
 liveOut.push('<circle class="pcb-halo" id="pcb-feed-halo" r="8" cx="0" cy="0"/>');
 
 /* a marker at the head of each run */
+/* The send-off ring. Sits below the spark in paint order so the spark
+   stays the brightest thing at the corner while the ring travels out
+   from under it. Parked at 0,0 with no radius until the script places
+   it — the animation supplies the radius. */
+liveOut.push('<circle class="pcb-ring" id="pcb-ring" r="0" cx="0" cy="0"/>');
 liveOut.push('<circle class="pcb-spark" id="pcb-spark" r="3.4" cx="0" cy="0"/>');
 liveOut.push('<circle class="pcb-spark" id="pcb-feed-spark" r="3.4" cx="0" cy="0"/>');
 

@@ -75,10 +75,25 @@
                 window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduced) return;
 
+  /* The corner, and how long the line waits there, both in p. PAUSE_AT is
+     the same 0.439 css/circuit.css turns the camera at. PAUSE is the width
+     of the build itself. The wait is longer than the build now — the line
+     also waits on the screen coming on — so HOLD_MAX bounds how far it can
+     grow, which keeps scroll left over for the rest of the run and stops
+     the remap below dividing by nothing. */
+  var PAUSE_AT = 0.439, PAUSE = 0.10, HOLD_MAX = 0.30;
+
+  /* state for the built machine's screen; see where --wb is written */
+  var webDone = false, webTimer = null, webLit = false, webHold = PAUSE;
+  var curP = 0;
+  /* how long the dot's send-off gets before the line lets go of the corner */
+  var SEND_OFF = 380;
+
   var svg = document.getElementById("pcb");
   var live = document.getElementById("pcb-live");
   var glow = document.getElementById("pcb-live-glow");
   var spark = document.getElementById("pcb-spark");
+  var ring = document.getElementById("pcb-ring");
   var steps = [].slice.call(rig.querySelectorAll(".rig__step"));
   if (!svg || !live || !steps.length) return;
 
@@ -125,6 +140,46 @@
     var lit = Math.max(0, to - from) * total;
     el.style.strokeDasharray = lit.toFixed(1) + " " + (total + 10).toFixed(1);
     el.style.strokeDashoffset = (-from * total).toFixed(1);
+  }
+
+  var trail = [
+    document.getElementById("pcb-trail-0"),
+    document.getElementById("pcb-trail-1"),
+    document.getElementById("pcb-trail-2")
+  ];
+  var trailGrad = [
+    document.getElementById("pcb-trail-a"),
+    document.getElementById("pcb-trail-b"),
+    document.getElementById("pcb-trail-c")
+  ];
+  /* how far back the tail reaches, as a fraction of the whole run */
+  var TRAIL = 0.075;
+
+  /* All three strokes cover the same stretch; the fade and the swelling
+     both come from the gradients. The gradient runs from the tail point
+     to the head point in the path's own coordinates, which tracks the
+     line exactly because everything past the corner is straight. */
+  function paintTrail(from, to) {
+    var i;
+    if (to <= from) {
+      for (i = 0; i < trail.length; i++) if (trail[i]) trail[i].style.opacity = "0";
+      return;
+    }
+    var a = Math.max(from, to - TRAIL);
+    var pa = live.getPointAtLength(a * LEN);
+    var pb = live.getPointAtLength(to * LEN);
+    for (i = 0; i < trailGrad.length; i++) {
+      if (!trailGrad[i]) continue;
+      trailGrad[i].setAttribute("x1", pa.x.toFixed(1));
+      trailGrad[i].setAttribute("y1", pa.y.toFixed(1));
+      trailGrad[i].setAttribute("x2", pb.x.toFixed(1));
+      trailGrad[i].setAttribute("y2", pb.y.toFixed(1));
+    }
+    for (i = 0; i < trail.length; i++) {
+      if (!trail[i]) continue;
+      segment(trail[i], LEN, a, to);
+      trail[i].style.opacity = "1";
+    }
   }
 
   function paintMerge(from, to) {
@@ -192,6 +247,7 @@
     var p = raw < 0 ? 0 : raw > 1 ? 1 : raw;
     if (Math.abs(p - lastP) < 0.0005) return;
     lastP = p;
+    curP = p;
 
     rig.style.setProperty("--p", p.toFixed(4));
 
@@ -215,13 +271,26 @@
        the camera at. The camera is NOT paused with it: carrying on down
        while the line waits is what brings the board's bottom edge into
        view, which is the other half of why the pause is here. */
-    var PAUSE_AT = 0.439, PAUSE = 0.10;
+
+    /* The wait is not a fixed width of scroll any more. The line holds at
+       the corner until the machine's screen comes on — five pieces, then
+       the half second, then the light — and only then carries on out past
+       the board.
+
+       While it waits the hold grows with the scroll, which is what keeps q
+       pinned to exactly PAUSE_AT however far the page has moved meanwhile.
+       When the light fires the hold freezes at what it had reached, so the
+       line resumes FROM the corner rather than jumping ahead to catch up
+       with the scroll that happened while it was waiting. Past HOLD_MAX it
+       gives up and goes anyway: better a line that moves than one stranded
+       at the corner because the reader scrolled faster than the timer. */
+    var hold = webLit ? webHold : Math.max(PAUSE, Math.min(HOLD_MAX, p - PAUSE_AT));
 
     var q = p;
     if (p > PAUSE_AT) {
-      q = p < PAUSE_AT + PAUSE
+      q = p < PAUSE_AT + hold
         ? PAUSE_AT
-        : PAUSE_AT + (p - PAUSE_AT - PAUSE) * (1 - PAUSE_AT) / (1 - PAUSE_AT - PAUSE);
+        : PAUSE_AT + (p - PAUSE_AT - hold) * (1 - PAUSE_AT) / (1 - PAUSE_AT - hold);
     }
 
     var t = q <= HOLD ? 0 : (q - HOLD) / (1 - HOLD);
@@ -231,6 +300,53 @@
     /* How far through the pause, for the page to build against. */
     var wb = (p - PAUSE_AT) / PAUSE;
     rig.style.setProperty("--wb", (wb < 0 ? 0 : wb > 1 ? 1 : wb).toFixed(3));
+
+    /* The screen comes on half a second after the last piece lands.
+       wb >= 1 is exactly that moment: the fifth block's opacity is
+       clamp(0, wb * 5 - 4, 1), which reaches 1 there and not before.
+
+       Driven off a change in state rather than set every frame, or the
+       timer would restart on every scroll event and the screen would
+       never come on while the wheel was moving. Scrolling back up takes
+       it off again and cancels a pending one, so the build runs backwards
+       as cleanly as it runs forwards. */
+    var done = wb >= 1;
+    if (done !== webDone) {
+      webDone = done;
+      clearTimeout(webTimer);
+      if (done) {
+        /* Two beats, not one. First the screen comes on and the dot
+           answers it with a pulse and a ring; only once that has read does
+           the line let go of the corner. Releasing on the same tick as the
+           light would have the dot leaving during its own send-off. */
+        webTimer = setTimeout(function () {
+          /* The ring starts where the dot is standing. Reading it off the
+             spark rather than recomputing the corner means it is right
+             even if the hold released somewhere else. */
+          if (ring && spark) {
+            ring.setAttribute("cx", spark.getAttribute("cx"));
+            ring.setAttribute("cy", spark.getAttribute("cy"));
+          }
+          rig.classList.add("is-web-lit");
+
+          webTimer = setTimeout(function () {
+            webLit = true;
+            /* Freeze the hold at what it grew to while waiting, so the
+               line picks up from the corner instead of snapping forward. */
+            webHold = Math.max(PAUSE, Math.min(HOLD_MAX, curP - PAUSE_AT));
+            /* draw() declines to repaint when the scroll has not moved,
+               and at a standstill it will not have: clear the guard so the
+               line actually starts moving again on this one. */
+            lastP = -1;
+            draw();
+          }, SEND_OFF);
+        }, 500);
+      } else {
+        webLit = false;
+        webHold = PAUSE;
+        rig.classList.remove("is-web-lit");
+      }
+    }
 
     rig.classList.toggle("is-past", p > 0.055);
 
@@ -296,6 +412,21 @@
         spark.style.opacity = "0";
         if (halo) halo.style.opacity = "0";
       }
+
+      /* The trail belongs to the stretch past the corner. Before it the
+         dot is still crossing the board with the line being drawn right
+         behind it, and a tail there just reads as the line drawn twice.
+
+         cornerT is the corner in the line's own progress: where q sits
+         while the hold is on, put through the same mapping as everything
+         else. Derived rather than written down, so it follows if HOLD,
+         FINISH or PAUSE_AT ever move.
+
+         Clipped at cornerT as well as at the head, so the tail grows out
+         of the corner on release instead of appearing at full length. */
+      var cornerT = ((PAUSE_AT - HOLD) / (1 - HOLD)) / FINISH;
+      if (t > cornerT && t > 0.002 && t < 0.999) paintTrail(cornerT, t);
+      else paintTrail(0, 0);
     }
 
     for (var j = 0; j < stopAt.length; j++) {
@@ -563,6 +694,7 @@
       if (halo) { halo.style.opacity = "0"; halo.classList.remove("is-merged"); }
       if (feedHalo) feedHalo.style.opacity = "0";
       if (merge) paintMerge(0, 0);
+      paintTrail(0, 0);
       steps.forEach(function (el) { el.classList.remove("is-at", "is-done"); });
       parts.concat([source]).forEach(function (el) { if (el) el.classList.add("is-live"); });
     }

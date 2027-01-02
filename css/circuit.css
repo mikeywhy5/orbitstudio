@@ -336,6 +336,35 @@ body.home .siteheader.is-clear {
 
    Both take their colour from the stretch the head is on: red while the
    two supplies are still separate, light blue once they have merged. */
+/* ---------- the head's trail ----------
+
+   Light blue, on the merged stretch only — see paintTrail in
+   js/circuit.js for where it starts and why.
+
+   The colour and the fade are in the gradients, not here — see the
+   generator for the three stop profiles and why a gradient can follow
+   this part of the path at all.
+
+   What is here is the width, and every one of them is WIDER than the
+   merged core's 2.3. That is the whole trick: a stroke narrower than the
+   line it follows is drawn inside it and cannot be seen, which is what
+   the first attempt at this did. A trail has to stand proud of its line.
+
+   --a is the long thin tail, --c the short fat swelling at the head.
+
+   No glow filter. Three translucent strokes already cost nothing and a
+   blur here would be the only filtered thing on the board. */
+.pcb-trail {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  pointer-events: none;
+}
+.pcb-trail--a { stroke: url(#pcb-trail-a); stroke-width: 3.0; }
+.pcb-trail--b { stroke: url(#pcb-trail-b); stroke-width: 4.8; }
+.pcb-trail--c { stroke: url(#pcb-trail-c); stroke-width: 6.6; }
+
 .pcb-halo { fill: url(#pcb-halo-red); opacity: 0; pointer-events: none; }
 .pcb-halo.is-merged { fill: url(#pcb-halo-blue); }
 
@@ -403,6 +432,71 @@ body.home .siteheader.is-clear {
 .pcb-box[data-part="build"].is-live .pcb-chip.pcb-f--r { fill: #bf8e11; }
 .pcb-box[data-part="build"].is-live .pcb-lid.pcb-f--t { fill: #ffdc5e; }
 .pcb-box[data-part="build"].is-live .pcb-dot { fill: #fffaea; }
+
+/* ---------- the built machine's screen, once it comes on ----------
+
+   Added by the script half a second after the fifth piece lands, so the
+   machine is assembled and still for a beat before the screen lights.
+   The fill transition below carries it, so it fades up rather than
+   snapping.
+
+   The colour is derived, not chosen: a screen reads as glass only by its
+   relationship to the body around it. The lit blue screen at the end of
+   the line sits at 0.759 / 0.279 / 0.498 of its own body's luminance for
+   top, left and right, and those ratios against this machine's white
+   body, solved at the junction accent's hue of 45deg, give these. The
+   contrast of screen against body lands at 1.30 / 3.10 / 1.87 where the
+   blue machine reads 1.30 / 3.05 / 1.85 — the same screen, in the Build
+   step's colour.
+
+   The side faces look olive, which is right rather than a slip: green
+   carries 72% of luminance, so yellow cannot reach those figures and
+   stay yellow. It is the hue held while the value drops.
+
+   Four classes, so it beats .pcb-screen.pcb-f--r further up the sheet —
+   box() writes every class onto the faces as well as the group, so the
+   shorter form would tie and lose on order. */
+.rig.is-web-lit .pcb-box.pcb-web .pcb-screen.pcb-f--t { fill: #fae092; }
+.rig.is-web-lit .pcb-box.pcb-web .pcb-screen.pcb-f--l { fill: #a17c0c; }
+.rig.is-web-lit .pcb-box.pcb-web .pcb-screen.pcb-f--r { fill: #c1940c; }
+
+/* ---------- the send-off at the corner ----------
+
+   The screen comes on, the dot answers it, and only then does the line
+   let go. The gap between the two is SEND_OFF in js/circuit.js; these
+   want to read inside it, which is why the pulse is the shorter of the
+   two — the ring is still travelling outward as the dot moves off, which
+   is what it would do.
+
+   #pcb-spark and not .pcb-spark: the feed's head carries that class too,
+   and it has no reason to pulse here.
+
+   Radius is animated rather than a transform. On an SVG circle a scale
+   needs a transform-box and origin to behave, and animating r directly
+   is both simpler and what the shape is actually doing. */
+.pcb-ring {
+  fill: none;
+  stroke: #8fe3ff;
+  stroke-width: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.rig.is-web-lit .pcb-ring { animation: pcb-ring 820ms cubic-bezier(.16, 1, .3, 1) both; }
+
+@keyframes pcb-ring {
+  from { r: 3.4; stroke-width: 2.6; opacity: .85; }
+  to   { r: 30;  stroke-width: 0.5; opacity: 0; }
+}
+
+/* Only the radius. Opacity on this element belongs to the script, which
+   uses it to show and hide the head, and an animation would take it. */
+.rig.is-web-lit #pcb-spark { animation: pcb-spark-pulse 520ms ease-out both; }
+
+@keyframes pcb-spark-pulse {
+  0%   { r: 3.4; }
+  30%  { r: 6.6; }
+  100% { r: 3.4; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .pcb-box .pcb-f { transition: fill 420ms ease; }
@@ -892,6 +986,16 @@ html.rig-pinned .rig__steps { opacity: 0; }
   .pcb-screen.pcb-f--l { fill: #2f93d4; }
   .pcb-screen.pcb-f--r { fill: #2b7fb6; }
   .pcb-screen.pcb-f--t { fill: #bcdcf3; }
+
+  /* --wb is only ever set by the script, and the script does not run
+     here, so the machine built at the pause was resolving to opacity 0
+     and vanishing from the one view that is meant to show the whole
+     journey finished. It is part of that journey: show it, built —
+     and with its screen on, since nothing here will switch it on later. */
+  .pcb-box.pcb-web { opacity: 1; }
+  .pcb-box.pcb-web .pcb-screen.pcb-f--t { fill: #fae092; }
+  .pcb-box.pcb-web .pcb-screen.pcb-f--l { fill: #a17c0c; }
+  .pcb-box.pcb-web .pcb-screen.pcb-f--r { fill: #c1940c; }
 
   /* No pin, no camera, no travelling spark. The board is shown lit from end
      to end and every stage is open, because the point of the section is the
