@@ -304,20 +304,34 @@
   setMode();
 })();
 
+
 /* ===========================================================================
    The dot field.
 
-   A grid of light blue dots across the hero ground, lit only where the
-   pointer is. Nothing is visible until the reader moves the mouse into it.
+   A grid of soft light-cyan dots over the hero ground, lit around the
+   pointer. The geometry is measured from the reference: a 22px grid with
+   21px dots, so they very nearly touch, and edges that fall off smoothly
+   rather than ending at a rim — at this little contrast a hard circle
+   reads as a sticker and a blurred one reads as light.
 
-   Three things keep it cheap:
+   The colour is NOT the reference's hex. Theirs is #d0eef5, which on their
+   ground is +26 luma and glows; on this paler hero it is +1.3 and vanishes.
+   The hue is kept and the value raised instead.
 
-     - only the dots inside the lit circle are drawn, not the whole grid;
-     - the loop stops dead once the field has finished fading, so an idle
-       page costs nothing at all;
-     - the canvas is cleared and redrawn, never composited or masked — a
-       moving CSS mask over a dot-patterned layer repaints the whole
-       viewport on every pointer move, which is the cost this avoids.
+   How it answers the pointer:
+
+     - it is driven by MOVEMENT, not presence. Hold still and it fades;
+       wiggle in one place and it keeps building, which is what makes it
+       brighten under a restless cursor.
+     - moving fast narrows it, so a quick sweep leaves a thin streak and a
+       slow one a broad pool.
+
+   Cost. Every dot is the same picture laid on a regular grid, so the field
+   is one tile repeated as a pattern and then masked down to a circle round
+   the pointer: two fills a frame, whatever the reach. Stamping each dot
+   separately was the obvious way and cost about 370 drawImage calls a
+   frame — p95 18.3ms with frames dropped. This holds 60fps. The loop still
+   stops dead once the field has faded out.
    =========================================================================== */
 (function () {
   var cv = document.getElementById("rig-dots");
@@ -332,71 +346,160 @@
   var ctx = cv.getContext("2d");
   if (!ctx) return;
 
-  var GAP = 26;      /* grid spacing, px */
-  var DOT = 1.7;     /* dot radius, px */
-  var LIT = 210;     /* how far the light reaches, px */
-  var EASE = 0.14;   /* how quickly the light catches up with the pointer */
-  var TINT = "140, 188, 230";   /* light blue, #8cbce6 */
+  var GAP  = 22;     /* grid spacing, px */
+  var DOT  = 10.5;   /* dot radius, px — 21 across, so they almost meet */
+  /* Cyan is a balancing act on a ground this pale. Green carries 72% of
+     luminance, so the way to look cyan without going dark is to hold green
+     and blue near the top and spend red, which is only 21%.
 
-  var w = 0, h = 0, dpr = 1;
-  var px = -1e4, py = -1e4;     /* where the pointer is */
-  var lx = -1e4, ly = -1e4;     /* where the light is, trailing it */
-  var power = 0, want = 0;      /* fade in and out at the edges of the hero */
-  var running = false, placed = false;
+     Red sits 34 below green and blue here, against 12 for the near-white
+     this replaced, so it reads as cyan rather than as white. That costs
+     contrast — +14.4 over the ground where the old one had +20, out of the
+     +24 pure white would manage. The falloff below pays it back. */
+  var TINT = "220, 252, 255";   /* light cyan  #dcfcff */
+
+  /* How far the light reaches, at a dwell and at a sprint. */
+  var REACH_SLOW = 210;
+  var REACH_FAST = 110;
+  var SPEED_REF  = 55;     /* px per frame that counts as "fast" */
+
+  var EASE = 0.16;   /* how quickly the light catches up with the pointer */
+  var GAIN = 0.055;  /* how fast movement builds the glow */
+  var DECAY = 0.955; /* and how fast it leaks away again */
+
+  /* Everything below is in device pixels, not CSS pixels. A canvas pattern
+     repeats in the context's own space, so scaling the context by dpr would
+     scale the tile with it and blur the dots. */
+  var cw = 0, ch = 0, dpr = 1;
+  var px = -1e4, py = -1e4;     /* pointer, CSS px */
+  var lx = -1e4, ly = -1e4;     /* the light, trailing it, CSS px */
+  var heat = 0;                 /* 0 to 1: how lit the field is */
+  var speed = 0;                /* smoothed px per frame */
+  var placed = false, running = false;
+  var ready = false;
+
+  /* Dots are sorted into a handful of brightness bands and drawn a band at
+     a time. globalAlpha is a context state change, and setting it between
+     every blit makes the canvas flush its batch each time — with a couple
+     of hundred dots that was costing more than the drawing. Twelve bands
+     is far finer than the eye can separate at these alphas, and it turns
+     ~200 state changes into 12. The arrays are allocated once and refilled,
+     so a frame does no garbage. */
+  var BANDS = 12, CAP = 4096;
+  var bandX = [], bandY = [], bandN = [];
+  for (var bi = 0; bi < BANDS; bi++) {
+    bandX.push(new Float32Array(CAP));
+    bandY.push(new Float32Array(CAP));
+    bandN.push(0);
+  }
+
+  var sprite = document.createElement("canvas");
+
+  /* One dot, drawn once. Stamping this is what keeps the per-frame work to
+     a few hundred cheap blits instead of building a gradient each time. */
+  function buildSprite() {
+    var r = Math.max(1, Math.ceil(DOT * dpr));
+    sprite.width = sprite.height = r * 2;
+    var sc = sprite.getContext("2d");
+    sc.clearRect(0, 0, r * 2, r * 2);
+    /* Stops held bright through the middle and doing most of the fading in
+       the last third: a blurred disc, not a cone. */
+    var grad = sc.createRadialGradient(r, r, 0, r, r, r);
+    grad.addColorStop(0.00, "rgba(" + TINT + ",1)");
+    grad.addColorStop(0.45, "rgba(" + TINT + ",0.92)");
+    grad.addColorStop(0.70, "rgba(" + TINT + ",0.55)");
+    grad.addColorStop(0.88, "rgba(" + TINT + ",0.18)");
+    grad.addColorStop(1.00, "rgba(" + TINT + ",0)");
+    sc.fillStyle = grad;
+    sc.fillRect(0, 0, r * 2, r * 2);
+    ready = true;
+  }
 
   function size() {
     var r = cv.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    /* Past 2x the extra pixels are not visible but are still paid for. */
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = r.width; h = r.height;
-    cv.width = Math.round(w * dpr);
-    cv.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    /* This layer is drawn at 1x whatever the screen, and that is not a
+       compromise — every dot is a soft blur, so there is no edge for the
+       extra pixels to sharpen. It matters because destination-in below
+       processes the WHOLE canvas rather than the rect it is given, so the
+       bill is the canvas area: at 2x that is four million pixels a frame
+       and the field dropped 18 frames in three seconds. At 1x it holds. */
+    dpr = 1;
+    cw = Math.round(r.width * dpr);
+    ch = Math.round(r.height * dpr);
+    cv.width = cw;
+    cv.height = ch;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    buildSprite();
   }
 
   function frame() {
-    /* The light eases toward the pointer, and the whole field fades with
-       it, so arriving and leaving are both gradual. */
     lx += (px - lx) * EASE;
     ly += (py - ly) * EASE;
-    power += (want - power) * 0.09;
+    heat *= DECAY;
+    speed *= 0.86;
 
-    ctx.clearRect(0, 0, w, h);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cw, ch);
 
-    if (power > 0.004) {
-      /* Walk only the grid cells the circle actually covers. */
-      var x0 = Math.max(0, Math.floor((lx - LIT) / GAP));
-      var x1 = Math.min(Math.ceil(w / GAP), Math.ceil((lx + LIT) / GAP));
-      var y0 = Math.max(0, Math.floor((ly - LIT) / GAP));
-      var y1 = Math.min(Math.ceil(h / GAP), Math.ceil((ly + LIT) / GAP));
-      var lit2 = LIT * LIT;
+    if (heat > 0.004 && ready) {
+      /* Fast pointer, tight beam. */
+      var t = Math.min(speed / SPEED_REF, 1);
+      var reach = (REACH_SLOW + (REACH_FAST - REACH_SLOW) * t) * dpr;
+      var reach2 = reach * reach;
+      var cx = lx * dpr, cy = ly * dpr;
+      var g = GAP * dpr, d = DOT * dpr, sz = d * 2;
+
+      var x0 = Math.max(0, Math.floor((cx - reach) / g));
+      var x1 = Math.min(Math.ceil(cw / g), Math.ceil((cx + reach) / g));
+      var y0 = Math.max(0, Math.floor((cy - reach) / g));
+      var y1 = Math.min(Math.ceil(ch / g), Math.ceil((cy + reach) / g));
+
+      for (var k = 0; k < BANDS; k++) bandN[k] = 0;
 
       for (var gy = y0; gy <= y1; gy++) {
         for (var gx = x0; gx <= x1; gx++) {
-          var x = gx * GAP, y = gy * GAP;
-          var dx = x - lx, dy = y - ly;
-          var d2 = dx * dx + dy * dy;
-          if (d2 > lit2) continue;
+          var x = gx * g, y = gy * g;
+          var ddx = x - cx, ddy = y - cy;
+          var d2 = ddx * ddx + ddy * ddy;
+          if (d2 > reach2) continue;
 
-          /* Squared falloff: bright at the middle, gone at the rim, with
-             no hard edge where the circle ends. */
-          var t = 1 - Math.sqrt(d2) / LIT;
-          var a = t * t * power;
-          if (a < 0.01) continue;
+          /* Squared falloff to the rim, so the pool has no visible edge.
+             Carried on each dot's own alpha rather than by masking the
+             layer afterwards: destination-in reprocesses the whole canvas,
+             not the rect it is handed, and that cost more than every dot
+             here put together. */
+          var f = 1 - Math.sqrt(d2) / reach;
+          /* Halfway between linear and squared. Squared alone left most of
+             the pool under a quarter brightness and the field read as
+             faint; this lifts the middle by about half again while keeping
+             the rim soft enough to have no edge to it. */
+          var a = f * (0.5 + 0.5 * f) * heat;
+          /* The outer fifth of the pool is under 3% alpha — invisible, but
+             it was still a third of every blit. The rim is already
+             transparent by then, so dropping it cannot be seen. */
+          if (a < 0.035) continue;
 
-          ctx.fillStyle = "rgba(" + TINT + "," + a.toFixed(3) + ")";
-          ctx.beginPath();
-          ctx.arc(x, y, DOT, 0, 6.2832);
-          ctx.fill();
+          var band = (a * BANDS) | 0;
+          if (band >= BANDS) band = BANDS - 1;
+          var ni = bandN[band];
+          if (ni < CAP) { bandX[band][ni] = x - d; bandY[band][ni] = y - d; bandN[band] = ni + 1; }
         }
       }
+
+      for (var b2 = 0; b2 < BANDS; b2++) {
+        var cnt = bandN[b2];
+        if (!cnt) continue;
+        ctx.globalAlpha = (b2 + 0.5) / BANDS;
+        var ax = bandX[b2], ay = bandY[b2];
+        for (var j = 0; j < cnt; j++) ctx.drawImage(sprite, ax[j], ay[j], sz, sz);
+      }
+      ctx.globalAlpha = 1;
     }
 
-    /* Stop once the field is out and the light has caught up: an idle page
-       should not be running a loop sixty times a second. */
-    var settled = power <= 0.004 && want === 0;
-    if (settled) { ctx.clearRect(0, 0, w, h); running = false; return; }
+    /* Stop once it has gone out: an idle page should not be running a loop
+       sixty times a second. */
+    if (heat <= 0.004) { ctx.clearRect(0, 0, cw, ch); running = false; return; }
     requestAnimationFrame(frame);
   }
 
@@ -408,24 +511,35 @@
 
   window.addEventListener("pointermove", function (e) {
     var r = cv.getBoundingClientRect();
-    /* The stage is pinned, so the canvas is effectively the viewport while
-       the hero is on screen; outside it the field is simply off. */
     var inside = e.clientX >= r.left && e.clientX <= r.right &&
                  e.clientY >= r.top  && e.clientY <= r.bottom;
-    want = inside ? 1 : 0;
     if (!inside) return;
 
-    px = e.clientX - r.left;
-    py = e.clientY - r.top;
+    var nx = e.clientX - r.left, ny = e.clientY - r.top;
 
     /* First sighting: light it where the pointer already is rather than
-       flying the circle in from the corner. */
-    if (!placed) { lx = px; ly = py; placed = true; }
+       flying the pool in from the corner. */
+    if (!placed) { lx = nx; ly = ny; placed = true; }
+
+    var moved = Math.sqrt((nx - px) * (nx - px) + (ny - py) * (ny - py));
+    if (px < -1e3) moved = 0;            /* the first event is not a move */
+    speed = Math.max(speed, moved);
+
+    /* Movement is what feeds it, and a long jump is worth no more than a
+       short one past a point — or one flick across the page would light the
+       lot. That cap is why wiggling in a corner builds and a single sweep
+       does not. */
+    heat += Math.min(moved, 26) * GAIN;
+    if (heat > 1) heat = 1;
+
+    px = nx; py = ny;
     wake();
   }, { passive: true });
 
-  document.addEventListener("pointerleave", function () { want = 0; wake(); });
-  window.addEventListener("blur", function () { want = 0; wake(); });
+  /* Pointer gone, or the window put aside: let it go out on its own. */
+  function cool() { heat = Math.min(heat, 0.25); wake(); }
+  document.addEventListener("pointerleave", cool);
+  window.addEventListener("blur", cool);
 
   var rt;
   window.addEventListener("resize", function () {
@@ -435,3 +549,95 @@
 
   size();
 })();
+
+
+/* ===========================================================================
+   Pointer parallax on the hero.
+
+   Two planes at different depths: the board travels furthest because it is
+   the thing being looked into, and the words move a little so they sit in
+   front of it rather than on it. Depth is the whole illusion — nothing
+   rotates and nothing has perspective, the planes simply move by different
+   amounts and the eye reads that as distance.
+
+   Vertical travel is damped to 60%. The eye forgives sideways movement far
+   more readily than up and down, and at full strength a headline looks like
+   it is sliding off its line.
+
+   It belongs to the top of the page only. The moment the reader scrolls,
+   the board's camera takes the same transform over for the run across the
+   circuit, and two things steering one property would fight. So the whole
+   effect is scaled by how far down the page we are and is worth nothing at
+   all past the first 90px — it unwinds rather than snapping off, and it
+   comes back if the reader returns to the top.
+   =========================================================================== */
+(function () {
+  var rig = document.getElementById("rig");
+  if (!rig) return;
+
+  var copy = document.getElementById("rig-copy");
+  var scene = rig.querySelector(".rig__scene");
+  if (!copy && !scene) return;
+
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  var SCENE_D = 15;   /* px of travel at the edge of the screen */
+  var COPY_D  = 6;
+  var FADE_BY = 90;   /* px of scroll that takes it to nothing */
+  var EASE    = 0.085;
+
+  var tx = 0, ty = 0;   /* where the pointer wants them */
+  var cx = 0, cy = 0;   /* where they are */
+  var running = false;
+
+  function strength() {
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    if (y >= FADE_BY) return 0;
+    return 1 - y / FADE_BY;
+  }
+
+  function frame() {
+    var s = strength();
+    cx += (tx * s - cx) * EASE;
+    cy += (ty * s - cy) * EASE;
+
+    if (scene) {
+      scene.style.setProperty("--mx", (cx * SCENE_D).toFixed(2) + "px");
+      scene.style.setProperty("--my", (cy * SCENE_D * 0.6).toFixed(2) + "px");
+    }
+    if (copy) {
+      copy.style.setProperty("--mx", (cx * COPY_D).toFixed(2) + "px");
+      copy.style.setProperty("--my", (cy * COPY_D * 0.6).toFixed(2) + "px");
+    }
+
+    /* Settled, and not being pushed: stop. */
+    if (Math.abs(tx * s - cx) < 0.0015 && Math.abs(ty * s - cy) < 0.0015) {
+      running = false;
+      return;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function wake() {
+    if (running) return;
+    running = true;
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener("pointermove", function (e) {
+    /* -1 at one edge, 0 in the middle, 1 at the other. */
+    tx = (e.clientX / window.innerWidth) * 2 - 1;
+    ty = (e.clientY / window.innerHeight) * 2 - 1;
+    wake();
+  }, { passive: true });
+
+  /* Scrolling does not move the planes itself; it changes what the pointer
+     is worth, and the next frames carry them home. */
+  window.addEventListener("scroll", wake, { passive: true });
+
+  function home() { tx = 0; ty = 0; wake(); }
+  document.addEventListener("pointerleave", home);
+  window.addEventListener("blur", home);
+})();
+

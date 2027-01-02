@@ -380,13 +380,36 @@ var minX = Math.min.apply(null, xs) - pad, maxX = Math.max.apply(null, xs) + pad
 var minY = Math.min.apply(null, ys) - pad, maxY = Math.max.apply(null, ys) + pad;
 var vb = [minX, minY, maxX - minX, maxY - minY].map(function (n) { return n.toFixed(1); }).join(" ");
 
+/* ---------------------------------------------------------------------- */
+/* banding, so the board can build itself                                  */
+/* ---------------------------------------------------------------------- */
+
+/* out[] is already in the order the board has to be drawn: the slab, then
+   its traces and pads and vias, then every part back-to-front by x + y,
+   then the two power runs last. That is also the order a board is made in,
+   so slicing it into consecutive bands and bringing them in one after
+   another reads as the thing assembling rather than as an effect laid on
+   top of it.
+
+   Consecutive slices, so the painter order inside is untouched and the
+   finished board is identical to before. A <g> with no attributes of its
+   own changes nothing about how its contents render. */
+var BANDS = 16;
+var perBand = Math.ceil(out.length / BANDS);
+var banded = [];
+for (var bi = 0; bi * perBand < out.length; bi++) {
+  var slice = out.slice(bi * perBand, (bi + 1) * perBand);
+  if (!slice.length) continue;
+  banded.push('<g class="pcb-band" style="--b:' + bi + '">\n' + slice.join("\n") + "\n</g>");
+}
+
 /* Two elements, same viewBox, stacked by the stylesheet so their
    coordinate spaces line up exactly. */
 var svg =
   '<svg class="pcb pcb--art" id="pcb" viewBox="' + vb + '" aria-hidden="true" ' +
   'preserveAspectRatio="xMidYMid meet" ' +
   "data-stops='" + JSON.stringify(marks) + "'>\n" +
-  out.join("\n") + "\n</svg>\n" +
+  banded.join("\n") + "\n</svg>\n" +
   '<svg class="pcb pcb--live" viewBox="' + vb + '" aria-hidden="true" ' +
   'preserveAspectRatio="xMidYMid meet">\n' +
   liveOut.join("\n") + "\n</svg>";
@@ -407,5 +430,5 @@ fs.writeFileSync(INDEX, html);
 console.log("Drew the board into index.html.");
 console.log("  viewBox " + vb);
 console.log("  " + parts.length + " parts, " + DECO.length + " decorative runs, " + VIA.length + " vias");
-console.log("  artwork " + out.length + " shapes, live layer " + liveOut.length + " shapes");
+console.log("  artwork " + out.length + " shapes in " + banded.length + " bands, live layer " + liveOut.length + " shapes");
 console.log("  stops: " + marks.map(function (m) { return m.label + " (" + m.x + "," + m.y + ")"; }).join("  "));

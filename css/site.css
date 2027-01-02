@@ -130,6 +130,23 @@ html.arrives-circle::view-transition-old(root) { animation: none; }
   to   { clip-path: circle(71% at 50% 50%); }
 }
 
+/* ---------- the wordmark sits out the transition ----------
+
+   Naming an element lifts it out of the root snapshot and gives it a group
+   of its own, so it is no longer part of the page being swung or wiped —
+   it simply stays where it is. Every page puts it in the same place in the
+   same bar, so there is nothing for it to travel between, and the result
+   is a mark that holds still while the page changes behind it.
+
+   The old copy is hidden and the new one shown outright rather than
+   cross-faded: they are the same five letters in the same spot, so fading
+   between them could only ever show as a flicker. */
+.wordmark { view-transition-name: orbit-wordmark; }
+
+::view-transition-group(orbit-wordmark) { animation: none; }
+::view-transition-old(orbit-wordmark) { animation: none; opacity: 0; }
+::view-transition-new(orbit-wordmark) { animation: none; opacity: 1; }
+
 @media (prefers-reduced-motion: reduce) {
   /* Straight to the new page. The navigation still happens; it just has no
      movement in front of it. */
@@ -158,6 +175,10 @@ html.arrives-circle::view-transition-old(root) { animation: none; }
   --muted:   #5f5f5f;
   --line:    #e0e0db;
   --line-soft: #ededea;
+  /* The mark's blue — the favicon and the nav hover, nothing else.
+     Deliberately not --accent: that one is tuned to carry dark text on a
+     fill, this one is only ever ink on a light ground. */
+  --mark:    #0f32dc;
   --accent:  #3ea2e0;
   --accent-text: #1a6b9e;
   --accent-hover: #228fd3;
@@ -358,11 +379,18 @@ body {
 
 .navlinks { display: flex; align-items: center; gap: clamp(16px, 2.2vw, 30px); }
 
-.navlinks a {
+.navlinks a,
+/* :visited as well, and this is not belt and braces. These two links go to
+   pages of this site, so they are visited for anyone who has looked round
+   it once. "a:visited" further down is (0,1,1) and so is ".navlinks a" —
+   an exact tie, settled by source order, and that rule is the later one.
+   Without this the nav turns --accent-text the moment a reader has been to
+   Services or About, and only for them, which is as confusing to see as it
+   is to debug: getComputedStyle reports the unvisited colour either way. */
+.navlinks a:visited {
   /* 12px at 700, not 11.5 at 500. body sets -webkit-font-smoothing:
      antialiased, which drops subpixel rendering and thins every stroke;
-     at this size and tracking that made pure black render visibly grey.
-     The colour was already #000 — weight is what makes it look it. */
+     at this size and tracking that made pure black render visibly grey. */
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.09em;
@@ -373,7 +401,11 @@ body {
   text-decoration: none;
   white-space: nowrap;
 }
-.navlinks a:hover { color: var(--accent-text); text-decoration: none; }
+/* The hover is the mark's own blue, not the site accent — the favicon
+   and these two words are the only places it appears, and it is meant to
+   read as the brand flashing rather than as a generic link colour.
+   8.37:1 on white, 6.19:1 on the darkest part of the hero. */
+.navlinks a:hover { color: var(--mark); text-decoration: none; }
 
 /* ---------- the wordmark ---------- */
 
@@ -433,7 +465,10 @@ a.wordmark:hover { opacity: 0.7; }
   box-shadow: none;
 }
 .btn.btn--ghost:hover { background: rgba(20, 20, 20, 0.14); box-shadow: none; }
-a.btn--ghost, a.btn--ghost:visited, a.btn--ghost:hover, a.btn--ghost:active { color: var(--ink); }
+/* .btn as well as the variant, so this outranks the generic a.btn:visited
+   further down rather than merely tying with it. See the note there. */
+a.btn.btn--ghost, a.btn.btn--ghost:visited,
+a.btn.btn--ghost:hover, a.btn.btn--ghost:active { color: var(--ink); }
 
 /* The loud one. Near-black rather than the site blue, which is tuned to
    carry dark text and cannot carry white — 2.82:1. White on the ink is
@@ -444,7 +479,8 @@ a.btn--ghost, a.btn--ghost:visited, a.btn--ghost:hover, a.btn--ghost:active { co
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
 }
 .btn.btn--ink:hover { background: #2b2b2b; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.24); }
-a.btn--ink, a.btn--ink:visited, a.btn--ink:hover, a.btn--ink:active { color: #ffffff; }
+a.btn.btn--ink, a.btn.btn--ink:visited,
+a.btn.btn--ink:hover, a.btn.btn--ink:active { color: #ffffff; }
 
 /* ---------- narrow ---------- */
 
@@ -456,7 +492,10 @@ a.btn--ink, a.btn--ink:visited, a.btn--ink:hover, a.btn--ink:active { color: #ff
   .siteheader--split .siteheader__in { grid-template-columns: auto 1fr; }
   .siteheader--split .navlinks { display: none; }
   .siteheader--split .brand { justify-self: start; }
-  .siteheader--split .btn--pill { display: none; }
+  /* Only the bar's own two, by direct descent. The menu panel carries a
+     copy of each, and those are deeper in — without the > they were hidden
+     too, and the panel opened with nothing below its links. */
+  .siteheader--split .siteheader__actions > .btn--pill { display: none; }
   .siteheader--split .menu { display: block; }
 }
 
@@ -465,79 +504,165 @@ a.btn--ink, a.btn--ink:visited, a.btn--ink:hover, a.btn--ink:active { color: #ff
 
 .menu { position: relative; display: flex; justify-content: flex-end; }
 
+/* A plain burger. The bars are 2px on a 2px gap in a 30x10 box, which is
+   the proportion that reads as a burger rather than as three stripes, and
+   they sit in a 56px square so the thing can be hit with a thumb — the
+   drawing is small, the target is not.
+
+   Ink, not the accent: every other thing in this bar is black now, and a
+   blue burger beside a black wordmark read as a leftover. */
 .menu__btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  /* the same face, weight and colour as the wordmark it sits beside; the
-     chevron is on currentColor, so it follows */
-  font-family: var(--display);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--accent-text);
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  color: var(--ink);
   background: none;
   border: 0;
-  padding: 6px 2px;
   cursor: pointer;
   transition: color 140ms ease;
 }
 
 /* nothing left to outline, so the hover lives in the colour */
-.menu__btn:hover { color: var(--accent-hover); }
+.menu__btn:hover { color: #000000; }
 
-.menu__chev { width: 13px; height: 9px; transition: transform 200ms cubic-bezier(.2,.8,.2,1); }
-.menu__btn[aria-expanded="true"] .menu__chev { transform: rotate(180deg); }
+.menu__bars { position: relative; display: block; width: 30px; height: 10px; }
 
-.menu__list {
+.menu__bars span {
   position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 10;
-  min-width: 204px;
-  margin: 0;
-  padding: 7px;
-  list-style: none;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: var(--lift-hi);
-  transform-origin: top right;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  /* Square ends. A radius at 2px tall only makes the bar look shorter. */
+  background: currentColor;
+}
+
+/* 0, 4, 8 in a 10px box: three 2px bars with a 2px gap between them. */
+.menu__bars span:nth-child(1) { top: 0; }
+.menu__bars span:nth-child(2) { top: 4px; }
+.menu__bars span:nth-child(3) { top: 8px; }
+
+/* ---------- the mobile menu panel ----------
+
+   A card inset from every edge rather than a dropdown hung off the button,
+   over a dimmed and blurred page. Both are fixed to the viewport, so the
+   card stays put and the blur covers everything however far down the
+   reader had scrolled.
+
+   They live inside .menu, which is display:none above 880px, so neither
+   can be reached on a wide screen — nothing here needs its own query. */
+.menu__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(5, 4, 25, 0.30);
+  -webkit-backdrop-filter: blur(25px);
+          backdrop-filter: blur(25px);
+}
+
+.menu__panel {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 31;
+  padding: 12px;
+  background: #fcfcfc;
+  border-radius: 24px;
+  /* No shadow. The blurred page behind is separation enough, and a shadow
+     on top of it only muddies the edge. */
+  box-shadow: none;
+  transform-origin: top center;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .menu__list:not([hidden]) { animation: menu-in 160ms cubic-bezier(.2,.8,.2,1) both; }
+  .menu__panel:not([hidden]) { animation: menu-in 200ms cubic-bezier(.2,.8,.2,1) both; }
+  .menu__scrim:not([hidden]) { animation: menu-fade 200ms ease both; }
   @keyframes menu-in {
-    from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+    from { opacity: 0; transform: translateY(-10px) scale(0.985); }
     to   { opacity: 1; transform: none; }
   }
+  @keyframes menu-fade { from { opacity: 0; } to { opacity: 1; } }
 }
 
-.menu__list a {
-  display: block;
-  padding: 10px 12px;
-  border-radius: 9px;
+/* The wordmark and the close, on one row. 12px here on top of the panel's
+   own 12px puts them 24px in from its edge. */
+.menu__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 12px 6px;
+}
+
+.menu__mark {
+  font-family: var(--font);
   font-size: 15px;
-  font-weight: 500;
-  color: var(--accent-text);
-  transition: background 120ms ease;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  /* tracking is added after the last letter too */
+  text-indent: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink);
 }
 
-.menu__list a:hover { background: var(--accent-soft); text-decoration: none; }
+.menu__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-right: -6px;
+  padding: 0;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
 
-/* The two rows that go somewhere other than a page of the site: the vault
-   and a client's own build. Set bolder than the rest so they read as the
-   two destinations rather than four pages and a list. */
-.menu__list a.menu__key { font-weight: 700; }
+.menu__close svg { width: 16px; height: 16px; }
 
-/* The vault carries its colour into the menu, so the row and the button
-   read as the same door. */
-.menu__list a.menu__vault { color: var(--vault); }
-.menu__list a.menu__vault:hover { background: rgba(85, 28, 171, 0.10); }
-.menu__btn[aria-expanded="true"] .menu__chev { transform: rotate(180deg); }
+.menu__links {
+  margin: 6px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+/* :visited for the same reason as .navlinks — every row here goes to a
+   page of this site. */
+.menu__links a,
+.menu__links a:visited {
+  display: block;
+  padding: 10px 0;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--ink);
+}
+
+.menu__links a:hover { text-decoration: none; opacity: 0.6; }
+
+/* The two pills, full width and stacked. Bigger and less tracked than the
+   same pills in the wide bar: there they are 11.5px because they sit in a
+   row of other things, here each one owns a line of its own. 700 stays —
+   they are the same two labels, and they were set bold on purpose. */
+/* Three classes: .btn.btn--pill sets 11.5px at two, and a single class
+   here would lose to it. */
+.btn.btn--pill.menu__pill {
+  display: flex;
+  width: 100%;
+  height: 48px;
+  padding: 0;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+
+.menu__pill + .menu__pill { margin-top: 10px; }
 
 .siteheader .menu { position: static; }
-.siteheader .menu__list { top: calc(100% + 8px); right: 20px; }
 .siteheader /* clear the pinned bar, not just the viewport edge */
 [id] { scroll-margin-top: 92px; }
 
@@ -790,7 +915,17 @@ a:hover { text-decoration: underline; }
 /* A button stays a button in every link state. Without this the label is
    repainted the moment the link has been followed: "a:visited" carries one
    element more than ".btn", so it wins on specificity and the text turns the
-   visited-link colour — indigo on an indigo button. */
+   visited-link colour — indigo on an indigo button.
+
+   This rule is the default for a button that names no colour of its own.
+   Every variant that does name one — ghost, ink, vault — must outrank it,
+   and "a.btn--ink:visited" does not: it ties at (0,2,1) and loses to this
+   one on source order, which is why each of them carries .btn as well.
+
+   The tie was invisible from a script. getComputedStyle reports the
+   unvisited colour whatever the link's real state, so history cannot be
+   read out of a page — which means a :visited bug can only be caught by
+   looking at the screen in a browser that has actually been there. */
 a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
 
 .btn[disabled] { background: var(--line); color: var(--muted); cursor: default; box-shadow: none; }
@@ -1225,8 +1360,6 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
   .siteheader__in { padding: 12px 14px; }
   .siteheader h1 { font-size: 19px; }
   .siteheader .brand__logo { height: 25px; }
-  .siteheader .menu__list { right: 14px; }
-  .menu__list a { padding: 12px; }
   [id] { scroll-margin-top: 76px; }
   .brand { gap: 10px; }
   h1 { font-size: 30px; }
@@ -1445,8 +1578,8 @@ a.btn, a.btn:visited, a.btn:hover, a.btn:active { color: var(--on-accent); }
 
 /* Beats the a.btn:visited rule above, which is one element more specific
    than a bare class and would otherwise repaint the label. */
-a.btn--vault, a.btn--vault:visited,
-a.btn--vault:hover, a.btn--vault:active { color: var(--on-vault); }
+a.btn.btn--vault, a.btn.btn--vault:visited,
+a.btn.btn--vault:hover, a.btn.btn--vault:active { color: var(--on-vault); }
 
 /* A header-sized button. The page-level .btn is built for a line of its own
    and is too heavy beside a 23px wordmark. */
@@ -1466,6 +1599,63 @@ a.btn--vault:hover, a.btn--vault:active { color: var(--on-vault); }
   /* ...except on the portal, which has no menu to fall back on. Hiding it
      there would leave the header with no way out at all on a phone. */
   .siteheader--portal .siteheader__actions .btn--sm { display: inline-flex; }
+}
+
+/* ---------- client portal: the homepage's clothes ----------
+
+   The portal was the one place with a blue of its own. Every blue thing in
+   it — four buttons, both section headings, the small labels, the links —
+   takes its colour from the accent tokens, so redefining those here turns
+   all eleven at once and no other page can feel it.
+
+   The buttons keep their size and sentence case rather than taking the
+   header pills' 11.5px tracked-out caps. These are controls a client uses,
+   not a masthead, and "Open in New Tab" set in capitals is slower to find
+   in a hurry. Shape and colour match; the label stays readable. */
+body.portal {
+  --accent: var(--ink);
+  --accent-text: var(--ink);
+  --accent-hover: #2b2b2b;
+  --accent-soft: rgba(20, 20, 20, 0.07);
+  /* The accent is ink now, so what sits on it has to be white. It was the
+     near-black, because white on that blue was 2.82:1. */
+  --on-accent: #ffffff;
+
+  /* The hero's ground, the same three stops. Fixed, because a gradient on
+     a page this tall would stretch with the content and the card would sit
+     on a different blue each time the build sheet grew. */
+  background: linear-gradient(180deg, #eef3f9 0%, #dfe8f2 55%, #d3dfec 100%);
+  background-attachment: fixed;
+}
+
+/* Pill-shaped, like everything the homepage asks you to press. */
+body.portal .btn { border-radius: 999px; }
+
+/* A <p> carries margins an <h1> did not, and the grid centres the column,
+   not the text inside it. */
+body.portal .brand { margin: 0; justify-content: center; }
+
+/* Over the hero the homepage's bar is not there at all, and the blue runs
+   behind it. The same here — but this bar is sticky, so once it is over
+   content it has to become something, or the words would scroll through
+   the wordmark. Frosted, exactly as the homepage does it. */
+body.portal .siteheader {
+  background: transparent;
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+
+@supports (backdrop-filter: blur(10px)) {
+  body.portal .siteheader.is-stuck {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(14px) saturate(1.3);
+  }
+}
+
+/* No frosting to fall back on, so it takes a solid white instead of
+   staying see-through with text running under it. */
+@supports not (backdrop-filter: blur(10px)) {
+  body.portal .siteheader.is-stuck { background: var(--surface); }
 }
 
 /* ---------- client portal: the build sheet ----------
@@ -1742,6 +1932,11 @@ h2.sheet__head + .actions { margin-top: 0; }
 
 .statusflag {
   margin: 0;
+  /* inline-flex so the icon sits on the text's own line and the parent's
+     text-align: right still places the whole thing. */
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -1754,6 +1949,59 @@ h2.sheet__head + .actions { margin-top: 0; }
 /* Lightened for the dark card: the old green was 3.2:1 on it. */
 /* Darkened for a light card: the old #3DDC97 was 1.77:1 on white. */
 .statusflag.is-live { color: #107A4E; }
+
+/* Sized in em so it tracks the label, here and at the smaller phone size.
+   Larger than the cap height on purpose: the barrier carries stripes, and
+   below about 18px they merge into one amber block. */
+.statusflag__icon {
+  width: 1.3em;
+  height: 1.3em;
+  flex: none;
+  /* Caps have no descender, so the optical centre of the word sits a
+     shade above the box's centre. */
+  margin-top: -1px;
+}
+
+.statusflag.is-live .statusflag__icon { display: none; }
+
+/* The live dot. One of these two is showing at any time, never both: the
+   barrier while it is being built, this once it is up. */
+.statusflag__pulse {
+  display: none;
+  position: relative;
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  /* currentColor, so it is the same green as the word beside it and only
+     one rule has to know what that green is. */
+  background: currentColor;
+}
+
+.statusflag.is-live .statusflag__pulse { display: block; }
+
+/* The ring is a second circle over the first, growing and fading out.
+   transform and opacity only: it animates on the compositor and never
+   asks the page for another layout. */
+.statusflag__pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: currentColor;
+  animation: statusflag-pulse 1900ms cubic-bezier(.2, .6, .35, 1) infinite;
+}
+
+@keyframes statusflag-pulse {
+  from { transform: scale(1);   opacity: .55; }
+  to   { transform: scale(2.8); opacity: 0; }
+}
+
+/* A dot that will not stop moving is a poor thing to put beside text for
+   a reader who asked for less of it. The dot stays, the ring goes. */
+@media (prefers-reduced-motion: reduce) {
+  .statusflag__pulse::after { animation: none; display: none; }
+}
 
 @media (max-width: 560px) {
   .projecthead { gap: 14px; }

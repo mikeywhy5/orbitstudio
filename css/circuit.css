@@ -90,20 +90,24 @@ body.home .siteheader.is-clear {
    A grid of light blue dots over the ground, invisible until the pointer
    is near them. Sized and drawn in js/circuit.js.
 
-   The field lies over the board, not behind it. Behind, the board's top
-   face — one large opaque polygon — hides most of it, and the reader would
-   move the pointer across the middle of the hero and see nothing.
+   The field lies BEHIND the board, which is deliberate: the board's top
+   face is one large opaque polygon, so it masks the dots wherever it sits
+   and they show only on the open ground around it. Passing the pointer
+   over the board leaves it alone; passing it over the ground lights it.
 
-   z-index 2 reads as "above the board" but not above the words: the copy,
-   the cue and the steps are all z-index 2 as well, and they come after
-   this canvas in the document, so they still paint over it. There is no
-   value between the board's 1 and their 2 to use instead. */
+   z-index 0 is the same level as the vignette on ::before, and tree order
+   settles the rest — a pseudo-element paints before the real children, so
+   the dots land on top of the vignette and under the board at z-index 1.
+
+   This was briefly the other way round, with the field at z-index 2 and
+   lying over the board. That does show more dots, which is why it was
+   tried, but it also paints them across the artwork. */
 .rig__dots {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 2;
+  z-index: 0;
   pointer-events: none;
 }
 
@@ -125,9 +129,14 @@ body.home .siteheader.is-clear {
      These four offsets are what carry one to the near side of the screen
      at the start and the other to it at the end. No scale — growing the
      element moves both and the numbers stop meaning anything. */
+  /* --mx/--my are the pointer parallax, folded into the camera rather than
+     set on top of it: one element cannot carry two transforms, and this is
+     already carrying the one that matters. js/circuit.js writes them, and
+     writes 0 once the reader starts scrolling, so past the top of the page
+     these two terms simply vanish and the camera is exactly as it was. */
   transform: translate3d(
-    calc(-43% - (var(--p) * 21%)),
-    calc(-19% - (var(--p) * 47%)),
+    calc(-43% - (var(--p) * 21%) + var(--mx, 0px)),
+    calc(-19% - (var(--p) * 47%) + var(--my, 0px)),
     0);
   transform-origin: 50% 50%;
   will-change: transform;
@@ -290,7 +299,8 @@ body.home .siteheader.is-clear {
   transform:
     perspective(1000px)
     translateX(-50%)
-    translate(calc(var(--exit) * -127px), calc(var(--exit) * -120px))
+    translate(calc(var(--exit) * -127px + var(--mx, 0px)),
+              calc(var(--exit) * -120px + var(--my, 0px)))
     rotateY(calc(var(--exit) * -60deg))
     rotateX(calc(var(--exit) * -35deg));
 }
@@ -313,7 +323,9 @@ body.home .siteheader.is-clear {
 ::view-transition-new(root) {
   animation:
     orbit-swing-in 520ms ease-in-out both,
-    orbit-swing-reveal-blue 130ms cubic-bezier(.3, 1, .4, 1) 390ms both;
+    /* steps(1), not an ease. See the note on the keyframes: anything that
+       interpolates this filter chain travels through green. */
+    orbit-swing-reveal-blue 130ms steps(1, jump-end) 390ms both;
 }
 
 @keyframes orbit-swing-reveal-blue {
@@ -324,8 +336,15 @@ body.home .siteheader.is-clear {
      that clamping the chain comes out pink, because saturate pushes the
      colour far out of range before the hue ever acts on it.
 
-     Every function has its identity at the other end, which is what lets
-     the whole chain interpolate to the real page. */
+     These two states must never be interpolated, which is why the rule
+     above runs them through steps(1) rather than an easing curve.
+     Interpolating a filter list walks every function to its identity at
+     once, and the path is not a straight line in colour: halfway along,
+     sepia(0.4) saturate(4.45) hue-rotate(87deg) is a saturated warm tone
+     swung most of the way round the wheel, which lands on green. That was
+     the flash at the end of the wipe. With steps the card holds its blue
+     for the whole swing and the real page arrives in one frame, as the
+     swing settles. */
   from {
     filter: brightness(0) invert(1) sepia(0.8) saturate(7.9) hue-rotate(174deg) brightness(0.96);
   }
@@ -359,6 +378,10 @@ body.home .siteheader.is-clear {
     animation: orbit-intro-settle 900ms var(--ease-out, cubic-bezier(.16, 1, .3, 1)) 240ms both;
   }
 
+  /* The board builds itself, band by band — see .pcb-band below. The scene
+     itself is not animated: its transform is the scroll camera, and the
+     arriving is done by what is inside it. */
+
   body.home .rig__title {
     animation: orbit-intro-rise 1500ms var(--ease-out, cubic-bezier(.16, 1, .3, 1)) 380ms both;
   }
@@ -379,6 +402,67 @@ body.home .siteheader.is-clear {
 
 @keyframes orbit-intro-rise {
   from { opacity: 0; transform: translate3d(0, 38px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes orbit-intro-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ---------- arriving through the wipe ----------
+
+   The card covers the page until about 520ms. An entrance that starts at
+   380ms therefore plays its first third behind the card and is uncovered
+   halfway through its own move, which is what made the arrival stutter.
+   Pushed past the reveal, the whole move is seen.
+
+   The bar is not animated at all on this path: the wordmark inside it is
+   held still by its own transition group, so settling the bar underneath
+   would slide the rest of the header out from under a mark that is not
+   moving. On a fresh load, where there is no card and no group, the
+   original timings still apply. */
+html.via-wipe body.home .siteheader__in { animation: none; }
+html.via-wipe body.home .rig__title     { animation-delay: 560ms; }
+html.via-wipe body.home .rig__lede      { animation-delay: 700ms; }
+html.via-wipe body.home .rig__cue-in    { animation-delay: 840ms; }
+
+/* One number the whole hero is timed from, so the board and the words
+   cannot drift apart when the arrival is shifted past the wipe. */
+body.home .rig { --intro-at: 380ms; }
+html.via-wipe body.home .rig { --intro-at: 560ms; }
+
+/* ---------- the board building itself ----------
+
+   The generator cuts the artwork into 16 bands in the order a board is
+   actually made: the slab first, then its traces and pads, then every
+   component back-to-front, then the power runs last. Bringing them in one
+   after another is the build — nothing here decides the order, it is
+   already in the file.
+
+   translateY and opacity only, so each band is a compositor move. The
+   distance is in user units, not pixels: 3 against a 297-wide viewBox is
+   a small lift at any screen size, which is what keeps it from looking
+   like the parts are falling in from off-screen.
+
+   52ms apart over 16 bands is ~780ms of stagger against a 560ms band, so
+   the far corner has settled before the near one starts to arrive and the
+   sweep reads as one motion rather than sixteen. */
+@media (prefers-reduced-motion: no-preference) {
+  body.home .pcb-band {
+    animation: pcb-build 560ms var(--ease-out, cubic-bezier(.16, 1, .3, 1))
+               calc(var(--intro-at, 380ms) + var(--b, 0) * 52ms) both;
+  }
+
+  /* The lit layer comes up once the board it runs across exists. */
+  body.home .pcb--live {
+    animation: orbit-intro-fade 520ms linear
+               calc(var(--intro-at, 380ms) + 620ms) both;
+  }
+}
+
+@keyframes pcb-build {
+  from { opacity: 0; transform: translateY(3px); }
   to   { opacity: 1; transform: none; }
 }
 
@@ -561,7 +645,14 @@ body.home .siteheader.is-clear {
   margin-top: 0;
 }
 
-/* Nothing but the hero until the reader has started moving. */
+/* Nothing but the hero until the reader has started moving.
+
+   Two selectors for one state, because there is a gap between them: the
+   html one covers the moment before circuit.js has run, the .rig one
+   every moment after. Neither can do both — the script is not there yet
+   for the first, and the flag in the head cannot know about a resize for
+   the second. is-past, at one class more, lifts them both. */
+html.rig-pinned .rig__steps { opacity: 0; }
 .rig.is-live .rig__steps { opacity: 0; }
 .rig.is-live.is-past .rig__steps { opacity: 1; }
 

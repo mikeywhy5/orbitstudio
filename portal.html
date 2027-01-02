@@ -16,17 +16,25 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="css/site.css">
 </head>
-<body>
+<body class="portal">
 
-<header class="siteheader siteheader--portal" id="siteheader">
+<!-- The homepage's bar: three columns with the wordmark in the middle, so
+     it is centred on the page rather than on whatever space is left over.
+     The left column is empty and the right carries the way out; the middle
+     stays centred on the page either way, which is the point of 1fr auto 1fr.
+
+     A <p>, not an <h1>: "Sign in" is this page's heading and there should
+     only be one. -->
+<header class="siteheader siteheader--split siteheader--portal" id="siteheader">
   <div class="siteheader__in">
-    <p class="siteheader__title">Client Portal</p>
+    <div class="navlinks" aria-hidden="true"></div>
+    <p class="brand"><span class="wordmark">Orbit</span></p>
     <div class="siteheader__actions">
-      <!-- The way back to the site is closed while the site is not public.
-           Put this line back, and the one in js/portal.js that hides the
-           footer link, on the day it opens.
-      <a class="btn btn--sm" href="index.html">&#8592; Back to site</a>
-      -->
+      <!-- A ghost pill rather than the old small button: this bar is the
+           homepage's now, and that is what a secondary action looks like
+           on it. Ghost and not ink, so the way out is not the loudest
+           thing on a page whose job is the build below it. -->
+      <a class="btn btn--pill btn--ghost" href="index.html">&#8592; Back to site</a>
     </div>
   </div>
 </header>
@@ -64,7 +72,39 @@
 
         <div class="projecthead__status">
           <p class="projectlabel">Status</p>
-          <p class="statusflag" id="build-status">Offline</p>
+          <p class="statusflag" id="build-status">
+            <!-- A barrier, drawn rather than an emoji so its size comes from
+                 the font and its colours are ours rather than the platform's
+                 — 🚧 is a different picture on every operating system.
+
+                 Amber board, white stripes, grey legs: the colours a real
+                 barrier has, which is what makes it readable at this size
+                 when the shape alone is only a few pixels of detail. The
+                 stripes are clipped to the board, or they would run off its
+                 corners. Hidden once the build is live — a construction sign
+                 beside LIVE makes no sense. -->
+            <svg class="statusflag__icon" viewBox="0 0 16 16" aria-hidden="true">
+              <defs>
+                <clipPath id="statusflag-board">
+                  <rect x="1.3" y="3.5" width="13.4" height="5.3" rx="0.8"/>
+                </clipPath>
+              </defs>
+              <path d="M3.9 8.6 3.1 14M12.1 8.6 12.9 14" fill="none"
+                    stroke="#6A7380" stroke-width="1.5" stroke-linecap="round"/>
+              <g clip-path="url(#statusflag-board)">
+                <rect x="1.3" y="3.5" width="13.4" height="5.3" fill="#F0A020"/>
+                <path d="M5.2 2.6 2.2 9.7M9.6 2.6 6.6 9.7M14 2.6 11 9.7"
+                      stroke="#FFFFFF" stroke-width="1.9"/>
+              </g>
+              <rect x="1.3" y="3.5" width="13.4" height="5.3" rx="0.8"
+                    fill="none" stroke="#9A6207" stroke-width="1.1"/>
+            </svg>
+            <!-- Shown in the live state in place of the barrier. Nothing
+                 switches it on but entry.status === "live" in the data, so
+                 the day a build goes up the label changes by itself. -->
+            <span class="statusflag__pulse" aria-hidden="true"></span>
+            <span class="statusflag__text">Build in progress</span>
+          </p>
         </div>
       </div>
 
@@ -305,16 +345,10 @@
 
   <div class="statusbar">
     <p id="status">Enter your password to continue.</p>
-    <!-- One destination now, not two. The way out of a build is still the
-         sign-in. The way out of the sign-in used to be the main site, which
-         is shut until the site is public.
-
-         It ships hidden and already pointing at the portal, rather than
-         visible and pointing at the site, so there is no moment before the
-         script runs where the closed door is on screen — and if the script
-         never runs at all, what is there goes somewhere harmless.
-         js/portal.js shows it again once a build is open. -->
-    <p><a id="gate-back" href="portal.html" hidden>Back to Client Portal</a></p>
+    <!-- Two destinations, one link: the way out of the sign-in is the main
+         site, and the way out of a build is the sign-in. Set here for the
+         gate, rewritten by the script once a build is open. -->
+    <p><a id="gate-back" href="index.html">Home</a></p>
   </div>
 </main>
 

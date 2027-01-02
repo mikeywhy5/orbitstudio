@@ -118,10 +118,17 @@
   if (!btn) return;
 
   var list = document.getElementById("menu-list");
+  var scrim = document.getElementById("menu-scrim");
+  var closeBtn = document.getElementById("menu-close");
 
   function open(yes) {
     btn.setAttribute("aria-expanded", yes ? "true" : "false");
     list.hidden = !yes;
+    if (scrim) scrim.hidden = !yes;
+
+    /* The panel covers the page, so the page behind should not scroll
+       under it while it is open. */
+    document.documentElement.style.overflow = yes ? "hidden" : "";
   }
 
   btn.addEventListener("click", function (e) {
@@ -129,7 +136,17 @@
     open(btn.getAttribute("aria-expanded") !== "true");
   });
 
-  /* A menu that only closes by its own button is a menu you have to fight. */
+  if (closeBtn) {
+    closeBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      open(false);
+      btn.focus();
+    });
+  }
+
+  /* A menu that only closes by its own button is a menu you have to fight.
+     The scrim is not inside the panel, so tapping the dimmed page counts
+     as outside and shuts it, which is what tapping it looks like it does. */
   document.addEventListener("click", function (e) {
     if (!list.hidden && !list.contains(e.target)) open(false);
   });

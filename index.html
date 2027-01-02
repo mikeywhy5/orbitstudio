@@ -26,6 +26,37 @@
 <link rel="stylesheet" href="css/home.css">
 <!-- The hero's circuit board and the scroll it runs on. Homepage only. -->
 <link rel="stylesheet" href="css/circuit.css">
+<!-- The steps are hidden by .rig.is-live, and js/circuit.js is the last
+     thing on the page, so between the first paint and the script running
+     they showed — all four expanded, for a frame or two, on every reload.
+
+     This sets the same flag the script will, from the head, so the
+     stylesheet can hide them before anything is drawn. It mirrors the two
+     conditions in circuit.js exactly: 901px, and not reduced motion. If
+     either is false, or scripting is off, no class is set and the steps
+     stay visible, which is right — nothing is going to reveal them. -->
+<script>
+  (function () {
+    try {
+      var wide = window.innerWidth >= 901;
+      var still = window.matchMedia &&
+                  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (wide && !still) {
+        document.documentElement.className += " rig-pinned";
+      }
+
+      /* Arriving through a cross-document transition rather than a plain
+         load. pagereveal fires before the first frame, so the class is in
+         place in time for the entrance timings keyed off it. */
+      window.addEventListener("pagereveal", function (ev) {
+        if (ev && ev.viewTransition) {
+          document.documentElement.className += " via-wipe";
+        }
+      });
+    } catch (e) { /* leave them visible */ }
+  })();
+</script>
+
 </head>
 <body class="home">
 
@@ -43,22 +74,43 @@
       <a class="btn btn--pill btn--ink" href="portal.html">Client Portal</a>
 
       <nav class="menu" aria-label="Site">
+        <!-- Three bars, not the word "Menu". aria-label carries the name the
+             word used to, so nothing is lost to a screen reader. -->
         <button type="button" class="menu__btn" id="menu-btn"
-                aria-expanded="false" aria-controls="menu-list">
-          Menu
-          <svg class="menu__chev" viewBox="0 0 12 8" aria-hidden="true">
-            <path d="M1 1.5 6 6.5l5-5" fill="none" stroke="currentColor"
-                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+                aria-expanded="false" aria-controls="menu-list" aria-label="Menu">
+          <span class="menu__bars" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
         </button>
 
-        <ul class="menu__list" id="menu-list" hidden>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="services.html">Services</a></li>
-          <li><a href="about.html">Contact / About</a></li>
-          <li><a class="menu__key menu__vault" href="the-vault.html">Features Vault</a></li>
-          <li><a class="menu__key" href="portal.html">Client Portal</a></li>
-        </ul>
+        <!-- The dim and blur behind the card. Its own element rather than a
+             pseudo on the panel, because it has to cover the page while the
+             panel sits on top of it. -->
+        <div class="menu__scrim" id="menu-scrim" hidden></div>
+
+        <div class="menu__panel" id="menu-list" hidden>
+          <div class="menu__top">
+            <span class="menu__mark" aria-hidden="true">Orbit</span>
+            <button type="button" class="menu__close" id="menu-close"
+                    aria-label="Close menu">
+              <svg viewBox="0 0 16 16" aria-hidden="true" fill="none"
+                   stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <path d="M3.8 3.8 12.2 12.2M12.2 3.8 3.8 12.2"/>
+              </svg>
+            </button>
+          </div>
+
+          <ul class="menu__links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="about.html">Contact / About</a></li>
+          </ul>
+
+          <!-- The same two pills as the wide bar, full width. They are the
+               two destinations; the three above are pages. -->
+          <a class="btn btn--pill btn--ghost menu__pill" href="the-vault.html">Features Vault</a>
+          <a class="btn btn--pill btn--ink menu__pill" href="portal.html">Client Portal</a>
+        </div>
       </nav>
     </div>
   </div>
@@ -90,7 +142,7 @@
          and the sentence second. Stacking is set by z-index, not by source
          order, so moving it changes nothing on screen. -->
     <div class="rig__copy" id="rig-copy">
-      <h2 class="rig__title">The new standard<br>in website building</h2>
+      <h2 class="rig__title">The New Standard<br>in Website Building</h2>
       <p class="rig__lede">Leading edge design and technology utilizing AI to
          create breathtaking websites that will launch your business to Orbit</p>
     </div>
@@ -104,6 +156,7 @@
     <div class="rig__scene">
       <!-- CIRCUIT_START -->
 <svg class="pcb pcb--art" id="pcb" viewBox="-97.5 -18.6 297.5 322.6" aria-hidden="true" preserveAspectRatio="xMidYMid meet" data-stops='[{"id":"plan","label":"Plan","x":-19,"y":67.1},{"id":"design","label":"Design","x":28.4,"y":111.2},{"id":"build","label":"Build","x":79.2,"y":158.3},{"id":"launch","label":"Launch","x":132.7,"y":206.6}]'>
+<g class="pcb-band" style="--b:0">
 <g class="pcb-box pcb-board"><polygon class="pcb-f pcb-f--r pcb-board" points="186.0,251.7 3.0,290.0 3.0,286.0 186.0,247.7"/><polygon class="pcb-f pcb-f--l pcb-board" points="-83.5,37.7 3.0,290.0 3.0,286.0 -83.5,33.7"/><polygon class="pcb-f pcb-f--t pcb-board" points="99.5,-4.6 186.0,247.7 3.0,286.0 -83.5,33.7"/></g>
 <path class="pcb-trace pcb-trace--faint" d="M72.9,21.8 L93.1,80.6 L58.7,87.8 L73.1,129.9" />
 <path class="pcb-trace pcb-trace--faint" d="M129.8,127.0 L95.4,134.2 L112.7,184.7" />
@@ -127,6 +180,8 @@
 <ellipse class="pcb-via" cx="59.1" cy="180.5" rx="2.2" ry="1.3"/>
 <ellipse class="pcb-via" cx="9.9" cy="205.2" rx="2.2" ry="1.3"/>
 <ellipse class="pcb-via" cx="-10.7" cy="50.9" rx="2.2" ry="1.3"/>
+</g>
+<g class="pcb-band" style="--b:1">
 <ellipse class="pcb-via" cx="117.4" cy="249.4" rx="2.2" ry="1.3"/>
 <ellipse class="pcb-via" cx="-27.7" cy="115.7" rx="2.2" ry="1.3"/>
 <polygon class="pcb-pad" points="-34.0,60.4 -33.5,62.0 -37.6,62.8 -38.1,61.3"/>
@@ -150,6 +205,8 @@
 <polygon class="pcb-pad" points="-13.7,75.8 -12.6,79.0 -14.5,79.5 -15.6,76.3"/>
 <polygon class="pcb-pad" points="-21.1,54.2 -20.0,57.3 -22.0,57.8 -23.1,54.6"/>
 <polygon class="pcb-pad" points="-30.8,69.7 -30.3,71.2 -34.4,72.1 -34.9,70.5"/>
+</g>
+<g class="pcb-band" style="--b:2">
 <polygon class="pcb-pad" points="-3.0,63.9 -2.5,65.4 -6.6,66.3 -7.1,64.7"/>
 <polygon class="pcb-pad" points="-16.1,76.3 -15.0,79.5 -16.9,79.9 -18.0,76.8"/>
 <polygon class="pcb-pad" points="-23.5,54.6 -22.4,57.8 -24.4,58.3 -25.5,55.1"/>
@@ -173,6 +230,8 @@
 <polygon class="pcb-pad" points="42.8,96.6 43.3,98.1 39.2,99.0 38.7,97.5"/>
 <polygon class="pcb-pad" points="46.0,119.2 47.1,122.4 45.1,122.8 44.0,119.7"/>
 <polygon class="pcb-pad" points="37.4,94.2 38.5,97.4 36.5,97.8 35.4,94.6"/>
+</g>
+<g class="pcb-band" style="--b:3">
 <polygon class="pcb-pad" points="11.4,105.2 11.9,106.7 7.8,107.5 7.3,106.0"/>
 <polygon class="pcb-pad" points="43.4,98.5 44.0,100.0 39.9,100.8 39.3,99.3"/>
 <polygon class="pcb-pad" points="43.6,119.7 44.7,122.9 42.8,123.3 41.7,120.1"/>
@@ -196,6 +255,8 @@
 <polygon class="pcb-pad" points="14.5,114.3 15.0,115.8 10.9,116.7 10.4,115.1"/>
 <polygon class="pcb-pad" points="46.6,107.6 47.1,109.1 43.0,109.9 42.5,108.4"/>
 <polygon class="pcb-pad" points="32.0,122.2 33.1,125.4 31.1,125.8 30.0,122.6"/>
+</g>
+<g class="pcb-band" style="--b:4">
 <polygon class="pcb-pad" points="23.4,97.1 24.5,100.3 22.5,100.7 21.4,97.5"/>
 <polygon class="pcb-pad" points="15.1,116.1 15.6,117.6 11.5,118.5 11.0,117.0"/>
 <polygon class="pcb-pad" points="47.2,109.4 47.7,110.9 43.6,111.8 43.1,110.2"/>
@@ -219,6 +280,8 @@
 <polygon class="pcb-pad" points="11.7,99.6 12.8,102.8 10.9,103.2 9.8,100.0"/>
 <polygon class="pcb-pad" points="58.8,149.2 59.3,150.7 55.2,151.5 54.7,150.0"/>
 <polygon class="pcb-pad" points="95.1,141.6 95.6,143.1 91.6,143.9 91.0,142.4"/>
+</g>
+<g class="pcb-band" style="--b:5">
 <polygon class="pcb-pad" points="99.5,167.5 100.5,170.7 98.6,171.1 97.5,167.9"/>
 <polygon class="pcb-pad" points="89.7,139.1 90.8,142.3 88.9,142.7 87.8,139.5"/>
 <polygon class="pcb-pad" points="59.4,151.0 59.9,152.5 55.8,153.3 55.3,151.8"/>
@@ -242,6 +305,8 @@
 <polygon class="pcb-pad" points="87.9,170.0 89.0,173.2 87.1,173.6 86.0,170.4"/>
 <polygon class="pcb-pad" points="78.2,141.5 79.3,144.7 77.3,145.1 76.2,141.9"/>
 <polygon class="pcb-pad" points="62.5,160.0 63.0,161.5 58.9,162.4 58.4,160.8"/>
+</g>
+<g class="pcb-band" style="--b:6">
 <polygon class="pcb-pad" points="98.8,152.4 99.4,153.9 95.3,154.7 94.8,153.2"/>
 <polygon class="pcb-pad" points="85.6,170.4 86.7,173.6 84.8,174.0 83.7,170.8"/>
 <polygon class="pcb-pad" points="75.9,142.0 77.0,145.2 75.0,145.6 73.9,142.4"/>
@@ -265,6 +330,8 @@
 <polygon class="pcb-pad" points="101.9,161.4 102.4,162.9 98.4,163.7 97.8,162.2"/>
 <polygon class="pcb-pad" points="74.1,172.9 75.2,176.0 73.3,176.5 72.2,173.3"/>
 <polygon class="pcb-pad" points="64.3,144.4 65.4,147.6 63.5,148.0 62.4,144.8"/>
+</g>
+<g class="pcb-band" style="--b:7">
 <polygon class="pcb-pad" points="66.2,170.8 66.7,172.3 62.6,173.2 62.1,171.7"/>
 <polygon class="pcb-pad" points="102.6,163.2 103.1,164.7 99.0,165.5 98.5,164.0"/>
 <polygon class="pcb-pad" points="71.8,173.3 72.9,176.5 70.9,176.9 69.9,173.7"/>
@@ -288,6 +355,8 @@
 <g class="pcb-box pcb-part pcb-part--conn" data-part="source"><polygon class="pcb-f pcb-f--r pcb-part pcb-part--conn" points="-44.5,39.9 -63.9,44.0 -63.9,29.0 -44.5,24.9"/><polygon class="pcb-f pcb-f--l pcb-part pcb-part--conn" points="-67.9,32.2 -63.9,44.0 -63.9,29.0 -67.9,17.2"/><polygon class="pcb-f pcb-f--t pcb-part pcb-part--conn" points="-48.5,13.2 -44.5,24.9 -63.9,29.0 -67.9,17.2"/></g>
 <g class="pcb-box pcb-part pcb-smd"><polygon class="pcb-f pcb-f--r pcb-part pcb-smd" points="121.5,113.4 117.2,114.3 117.2,111.8 121.5,110.9"/><polygon class="pcb-f pcb-f--l pcb-part pcb-smd" points="114.8,107.5 117.2,114.3 117.2,111.8 114.8,105.0"/><polygon class="pcb-f pcb-f--t pcb-part pcb-smd" points="119.1,104.1 121.5,110.9 117.2,111.8 114.8,105.0"/></g>
 <g class="pcb-box pcb-part pcb-part--pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-part--pin" points="-50.3,33.0 -63.2,35.7 -63.2,16.7 -50.3,14.0"/><polygon class="pcb-f pcb-f--l pcb-part pcb-part--pin" points="-64.1,33.2 -63.2,35.7 -63.2,16.7 -64.1,14.2"/><polygon class="pcb-f pcb-f--t pcb-part pcb-part--pin" points="-51.2,11.5 -50.3,14.0 -63.2,16.7 -64.1,14.2"/></g>
+</g>
+<g class="pcb-band" style="--b:8">
 <g class="pcb-box pcb-part pcb-part--pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-part--pin" points="-48.9,37.2 -61.8,39.9 -61.8,20.9 -48.9,18.2"/><polygon class="pcb-f pcb-f--l pcb-part pcb-part--pin" points="-62.6,37.4 -61.8,39.9 -61.8,20.9 -62.6,18.4"/><polygon class="pcb-f pcb-f--t pcb-part pcb-part--pin" points="-49.7,15.7 -48.9,18.2 -61.8,20.9 -62.6,18.4"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="-6.5,55.9 -9.9,56.7 -9.9,55.8 -6.5,55.0"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="-10.2,55.8 -9.9,56.7 -9.9,55.8 -10.2,54.9"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="-6.7,54.2 -6.5,55.0 -9.9,55.8 -10.2,54.9"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="-11.0,55.5 -12.1,55.7 -12.1,54.8 -11.0,54.6"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="-13.0,53.0 -12.1,55.7 -12.1,54.8 -13.0,52.1"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="-11.9,51.9 -11.0,54.6 -12.1,54.8 -13.0,52.1"/></g>
@@ -311,6 +380,8 @@
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="-27.6,58.9 -28.7,59.2 -28.7,58.3 -27.6,58.0"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="-29.6,56.5 -28.7,59.2 -28.7,58.3 -29.6,55.6"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="-28.5,55.3 -27.6,58.0 -28.7,58.3 -29.6,55.6"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="-29.9,59.4 -31.0,59.6 -31.0,58.7 -29.9,58.5"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="-32.0,57.0 -31.0,59.6 -31.0,58.7 -32.0,56.1"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="-30.9,55.8 -29.9,58.5 -31.0,58.7 -32.0,56.1"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="-1.4,70.8 -4.8,71.5 -4.8,70.6 -1.4,69.9"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="-5.1,70.6 -4.8,71.5 -4.8,70.6 -5.1,69.7"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="-1.7,69.0 -1.4,69.9 -4.8,70.6 -5.1,69.7"/></g>
+</g>
+<g class="pcb-band" style="--b:9">
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="-0.7,72.6 -4.2,73.3 -4.2,72.4 -0.7,71.7"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="-4.5,72.5 -4.2,73.3 -4.2,72.4 -4.5,71.6"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="-1.0,70.9 -0.7,71.7 -4.2,72.4 -4.5,71.6"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="-32.3,59.9 -33.4,60.1 -33.4,59.2 -32.3,59.0"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="-34.3,57.5 -33.4,60.1 -33.4,59.2 -34.3,56.6"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="-33.2,56.3 -32.3,59.0 -33.4,59.2 -34.3,56.6"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="-33.6,61.6 -37.0,62.3 -37.0,61.4 -33.6,60.7"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="-37.3,61.5 -37.0,62.3 -37.0,61.4 -37.3,60.6"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="-33.9,59.9 -33.6,60.7 -37.0,61.4 -37.3,60.6"/></g>
@@ -334,6 +405,8 @@
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="31.0,98.9 30.0,99.2 30.0,98.3 31.0,98.0"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="29.0,96.5 30.0,99.2 30.0,98.3 29.0,95.6"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="30.1,95.3 31.0,98.0 30.0,98.3 29.0,95.6"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="-30.4,70.9 -33.8,71.6 -33.8,70.7 -30.4,70.0"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="-34.1,70.7 -33.8,71.6 -33.8,70.7 -34.1,69.8"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="-30.7,69.1 -30.4,70.0 -33.8,70.7 -34.1,69.8"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="-15.6,79.1 -16.7,79.4 -16.7,78.5 -15.6,78.2"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="-17.6,76.7 -16.7,79.4 -16.7,78.5 -17.6,75.8"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="-16.5,75.5 -15.6,78.2 -16.7,78.5 -17.6,75.8"/></g>
+</g>
+<g class="pcb-band" style="--b:10">
 <g class="pcb-box pcb-part pcb-cap"><polygon class="pcb-f pcb-f--r pcb-part pcb-cap" points="90.5,130.7 81.9,132.5 81.9,110.5 90.5,108.7"/><polygon class="pcb-f pcb-f--l pcb-part pcb-cap" points="79.6,125.7 81.9,132.5 81.9,110.5 79.6,103.7"/><polygon class="pcb-f pcb-f--t pcb-part pcb-cap" points="88.2,101.9 90.5,108.7 81.9,110.5 79.6,103.7"/></g>
 <g class="pcb-box pcb-part pcb-cap"><polygon class="pcb-f pcb-f--r pcb-part pcb-cap" points="136.6,150.8 129.1,152.3 129.1,129.3 136.6,127.8"/><polygon class="pcb-f pcb-f--l pcb-part pcb-cap" points="127.0,146.4 129.1,152.3 129.1,129.3 127.0,123.4"/><polygon class="pcb-f pcb-f--t pcb-part pcb-cap" points="134.6,121.9 136.6,127.8 129.1,129.3 127.0,123.4"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="45.1,105.2 41.6,106.0 41.6,105.1 45.1,104.3"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="41.3,105.1 41.6,106.0 41.6,105.1 41.3,104.2"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="44.8,103.5 45.1,104.3 41.6,105.1 41.3,104.2"/></g>
@@ -357,6 +430,8 @@
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="48.2,114.3 44.7,115.1 44.7,114.2 48.2,113.4"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="44.5,114.2 44.7,115.1 44.7,114.2 44.5,113.3"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="47.9,112.6 48.2,113.4 44.7,114.2 44.5,113.3"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="17.0,101.9 16.0,102.1 16.0,101.2 17.0,101.0"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="15.0,99.4 16.0,102.1 16.0,101.2 15.0,98.5"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="16.1,98.3 17.0,101.0 16.0,101.2 15.0,98.5"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="48.8,116.2 45.4,116.9 45.4,116.0 48.8,115.3"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="45.1,116.1 45.4,116.9 45.4,116.0 45.1,115.2"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="48.5,114.4 48.8,115.3 45.4,116.0 45.1,115.2"/></g>
+</g>
+<g class="pcb-band" style="--b:11">
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="14.7,102.4 13.6,102.6 13.6,101.7 14.7,101.5"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="12.7,99.9 13.6,102.6 13.6,101.7 12.7,99.0"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="13.8,98.8 14.7,101.5 13.6,101.7 12.7,99.0"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="49.4,118.0 46.0,118.7 46.0,117.8 49.4,117.1"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="45.7,117.9 46.0,118.7 46.0,117.8 45.7,117.0"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="49.2,116.3 49.4,117.1 46.0,117.8 45.7,117.0"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="12.4,102.8 11.3,103.1 11.3,102.2 12.4,101.9"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="10.4,100.4 11.3,103.1 11.3,102.2 10.4,99.5"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="11.5,99.2 12.4,101.9 11.3,102.2 10.4,99.5"/></g>
@@ -380,6 +455,8 @@
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="96.7,148.3 93.3,149.0 93.3,148.1 96.7,147.4"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="93.0,148.2 93.3,149.0 93.3,148.1 93.0,147.3"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="96.5,146.5 96.7,147.4 93.3,148.1 93.0,147.3"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="83.4,143.8 82.4,144.1 82.4,143.2 83.4,142.9"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="81.5,141.4 82.4,144.1 82.4,143.2 81.5,140.5"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="82.5,140.3 83.4,142.9 82.4,143.2 81.5,140.5"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="13.6,111.8 10.2,112.5 10.2,111.6 13.6,110.9"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="9.9,111.7 10.2,112.5 10.2,111.6 9.9,110.8"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="13.3,110.1 13.6,110.9 10.2,111.6 9.9,110.8"/></g>
+</g>
+<g class="pcb-band" style="--b:12">
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="37.1,124.0 36.1,124.2 36.1,123.3 37.1,123.1"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="35.1,121.5 36.1,124.2 36.1,123.3 35.1,120.6"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="36.2,120.4 37.1,123.1 36.1,123.3 35.1,120.6"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="97.4,150.1 93.9,150.8 93.9,149.9 97.4,149.2"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="93.6,150.0 93.9,150.8 93.9,149.9 93.6,149.1"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="97.1,148.3 97.4,149.2 93.9,149.9 93.6,149.1"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="81.1,144.3 80.1,144.6 80.1,143.7 81.1,143.4"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="79.2,141.9 80.1,144.6 80.1,143.7 79.2,141.0"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="80.2,140.7 81.1,143.4 80.1,143.7 79.2,141.0"/></g>
@@ -403,6 +480,8 @@
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="25.5,126.4 24.4,126.6 24.4,125.7 25.5,125.5"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="23.5,124.0 24.4,126.6 24.4,125.7 23.5,123.1"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="24.5,122.8 25.5,125.5 24.4,125.7 23.5,123.1"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="100.5,159.1 97.0,159.8 97.0,158.9 100.5,158.2"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="96.7,159.0 97.0,159.8 97.0,158.9 96.7,158.1"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="100.2,157.4 100.5,158.2 97.0,158.9 96.7,158.1"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="69.6,146.7 68.5,147.0 68.5,146.1 69.6,145.8"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="67.6,144.3 68.5,147.0 68.5,146.1 67.6,143.4"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="68.7,143.2 69.6,145.8 68.5,146.1 67.6,143.4"/></g>
+</g>
+<g class="pcb-band" style="--b:13">
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="17.4,122.7 13.9,123.5 13.9,122.6 17.4,121.8"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="13.6,122.6 13.9,123.5 13.9,122.6 13.6,121.7"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="17.1,121.0 17.4,121.8 13.9,122.6 13.6,121.7"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="23.1,126.9 22.1,127.1 22.1,126.2 23.1,126.0"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="21.1,124.4 22.1,127.1 22.1,126.2 21.1,123.5"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="22.2,123.3 23.1,126.0 22.1,126.2 21.1,123.5"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="101.1,160.9 97.6,161.6 97.6,160.7 101.1,160.0"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="97.3,160.8 97.6,161.6 97.6,160.7 97.3,159.9"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="100.8,159.2 101.1,160.0 97.6,160.7 97.3,159.9"/></g>
@@ -426,6 +505,8 @@
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="60.4,154.0 56.9,154.7 56.9,153.8 60.4,153.1"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="56.7,153.8 56.9,154.7 56.9,153.8 56.7,152.9"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="60.1,152.2 60.4,153.1 56.9,153.8 56.7,152.9"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="95.3,171.3 94.3,171.5 94.3,170.6 95.3,170.4"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="93.3,168.8 94.3,171.5 94.3,170.6 93.3,167.9"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="94.4,167.7 95.3,170.4 94.3,170.6 93.3,167.9"/></g>
 <g class="pcb-box pcb-part pcb-screen" data-part="launch"><polygon class="pcb-f pcb-f--r pcb-part pcb-screen" points="161.1,182.0 105.1,193.7 105.1,159.7 161.1,148.0"/><polygon class="pcb-f pcb-f--l pcb-part pcb-screen" points="104.1,190.7 105.1,193.7 105.1,159.7 104.1,156.7"/><polygon class="pcb-f pcb-f--t pcb-part pcb-screen" points="160.1,145.0 161.1,148.0 105.1,159.7 104.1,156.7"/></g>
+</g>
+<g class="pcb-band" style="--b:14">
 <g class="pcb-box pcb-part pcb-cap"><polygon class="pcb-f pcb-f--r pcb-part pcb-cap" points="101.2,175.3 79.6,179.8 79.6,165.8 101.2,161.3"/><polygon class="pcb-f pcb-f--l pcb-part pcb-cap" points="78.8,177.3 79.6,179.8 79.6,165.8 78.8,163.3"/><polygon class="pcb-f pcb-f--t pcb-part pcb-cap" points="100.3,158.8 101.2,161.3 79.6,165.8 78.8,163.3"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="61.0,155.8 57.6,156.5 57.6,155.6 61.0,154.9"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="57.3,155.6 57.6,156.5 57.6,155.6 57.3,154.7"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="60.7,154.0 61.0,154.9 57.6,155.6 57.3,154.7"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="93.0,171.8 92.0,172.0 92.0,171.1 93.0,170.9"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="91.0,169.3 92.0,172.0 92.0,171.1 91.0,168.4"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="92.1,168.2 93.0,170.9 92.0,171.1 91.0,168.4"/></g>
@@ -449,6 +530,8 @@
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="65.9,170.2 62.5,170.9 62.5,170.0 65.9,169.3"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="62.2,170.1 62.5,170.9 62.5,170.0 62.2,169.2"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="65.7,168.4 65.9,169.3 62.5,170.0 62.2,169.2"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="74.6,175.6 73.5,175.9 73.5,175.0 74.6,174.7"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="72.6,173.2 73.5,175.9 73.5,175.0 72.6,172.3"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="73.6,172.0 74.6,174.7 73.5,175.0 72.6,172.3"/></g>
 <g class="pcb-box pcb-part pcb-stand"><polygon class="pcb-f pcb-f--r pcb-part pcb-stand" points="137.3,206.1 126.6,208.3 126.6,192.3 137.3,190.1"/><polygon class="pcb-f pcb-f--l pcb-part pcb-stand" points="123.7,199.9 126.6,208.3 126.6,192.3 123.7,183.9"/><polygon class="pcb-f pcb-f--t pcb-part pcb-stand" points="134.4,181.7 137.3,190.1 126.6,192.3 123.7,183.9"/></g>
+</g>
+<g class="pcb-band" style="--b:15">
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="66.6,172.0 63.1,172.7 63.1,171.8 66.6,171.1"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="62.8,171.9 63.1,172.7 63.1,171.8 62.8,171.0"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="66.3,170.2 66.6,171.1 63.1,171.8 62.8,171.0"/></g>
 <g class="pcb-box pcb-part pcb-pin"><polygon class="pcb-f pcb-f--r pcb-part pcb-pin" points="72.3,176.1 71.2,176.3 71.2,175.4 72.3,175.2"/><polygon class="pcb-f pcb-f--l pcb-part pcb-pin" points="70.3,173.6 71.2,176.3 71.2,175.4 70.3,172.7"/><polygon class="pcb-f pcb-f--t pcb-part pcb-pin" points="71.3,172.5 72.3,175.2 71.2,175.4 70.3,172.7"/></g>
 <g class="pcb-box pcb-part pcb-cap"><polygon class="pcb-f pcb-f--r pcb-part pcb-cap" points="169.6,226.8 162.0,228.4 162.0,220.4 169.6,218.8"/><polygon class="pcb-f pcb-f--l pcb-part pcb-cap" points="158.9,219.1 162.0,228.4 162.0,220.4 158.9,211.1"/><polygon class="pcb-f pcb-f--t pcb-part pcb-cap" points="166.4,209.5 169.6,218.8 162.0,220.4 158.9,211.1"/></g>
@@ -465,6 +548,7 @@
 <g class="pcb-box pcb-part pcb-smd"><polygon class="pcb-f pcb-f--r pcb-part pcb-smd" points="31.3,234.1 21.6,236.1 21.6,233.1 31.3,231.1"/><polygon class="pcb-f pcb-f--l pcb-part pcb-smd" points="20.2,231.9 21.6,236.1 21.6,233.1 20.2,228.9"/><polygon class="pcb-f pcb-f--t pcb-part pcb-smd" points="29.9,226.9 31.3,231.1 21.6,233.1 20.2,228.9"/></g>
 <path class="pcb-run" d="M-55.4,34.4 L-42.7,71.4 L-19.0,66.5 L-1.7,116.9 L28.4,110.6 L46.9,164.4 L79.2,157.7 L98.2,213.2 L132.7,206.0"/>
 <path class="pcb-run" d="M112.5,46.1 L84.5,52.0 L117.9,149.6 L79.2,157.7"/>
+</g>
 </svg>
 <svg class="pcb pcb--live" viewBox="-97.5 -18.6 297.5 322.6" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
 <path class="pcb-live pcb-live--glow" id="pcb-live-glow" d="M-55.4,34.4 L-42.7,71.4 L-19.0,66.5 L-1.7,116.9 L28.4,110.6 L46.9,164.4 L79.2,157.7 L98.2,213.2 L132.7,206.0"/>

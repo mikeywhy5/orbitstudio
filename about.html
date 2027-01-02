@@ -35,22 +35,43 @@
       <a class="btn btn--pill btn--ink" href="portal.html">Client Portal</a>
 
       <nav class="menu" aria-label="Site">
+        <!-- Three bars, not the word "Menu". aria-label carries the name the
+             word used to, so nothing is lost to a screen reader. -->
         <button type="button" class="menu__btn" id="menu-btn"
-                aria-expanded="false" aria-controls="menu-list">
-          Menu
-          <svg class="menu__chev" viewBox="0 0 12 8" aria-hidden="true">
-            <path d="M1 1.5 6 6.5l5-5" fill="none" stroke="currentColor"
-                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+                aria-expanded="false" aria-controls="menu-list" aria-label="Menu">
+          <span class="menu__bars" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
         </button>
 
-        <ul class="menu__list" id="menu-list" hidden>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="services.html">Services</a></li>
-          <li><a href="about.html">Contact / About</a></li>
-          <li><a class="menu__key menu__vault" href="the-vault.html">Features Vault</a></li>
-          <li><a class="menu__key" href="portal.html">Client Portal</a></li>
-        </ul>
+        <!-- The dim and blur behind the card. Its own element rather than a
+             pseudo on the panel, because it has to cover the page while the
+             panel sits on top of it. -->
+        <div class="menu__scrim" id="menu-scrim" hidden></div>
+
+        <div class="menu__panel" id="menu-list" hidden>
+          <div class="menu__top">
+            <span class="menu__mark" aria-hidden="true">Orbit</span>
+            <button type="button" class="menu__close" id="menu-close"
+                    aria-label="Close menu">
+              <svg viewBox="0 0 16 16" aria-hidden="true" fill="none"
+                   stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <path d="M3.8 3.8 12.2 12.2M12.2 3.8 3.8 12.2"/>
+              </svg>
+            </button>
+          </div>
+
+          <ul class="menu__links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="about.html">Contact / About</a></li>
+          </ul>
+
+          <!-- The same two pills as the wide bar, full width. They are the
+               two destinations; the three above are pages. -->
+          <a class="btn btn--pill btn--ghost menu__pill" href="the-vault.html">Features Vault</a>
+          <a class="btn btn--pill btn--ink menu__pill" href="portal.html">Client Portal</a>
+        </div>
       </nav>
     </div>
   </div>
