@@ -257,8 +257,173 @@
     steps[at].style.setProperty("--fill", within.toFixed(3));
   }
 
+  /* ------------------------------------------------------------------
+     The hint, before anyone has scrolled.
+
+     At rest the run is drawn to zero and the board sits there with no
+     indication that scrolling does anything to it. So the power makes one
+     trip from the source down to the first stage, fades, and goes again —
+     a demonstration of what the wheel is for.
+
+     It writes the same two properties draw() does and nothing else: no
+     stage is lit and no step is opened, because it is a preview of the
+     motion and not of the outcome. The moment anyone actually scrolls it
+     is stopped for good and draw() owns those properties again, which is
+     why stop() puts them back to where a scroll position of zero would
+     have left them rather than wherever the loop had got to.
+     ------------------------------------------------------------------ */
+  /* teasing is a switch, not a latch: the hint belongs to the top of the
+     page, so it stops on the way down and plays again on the way back. */
+  var teaseId = null, teaseTimer = null, teasing = false;
+  var AT_TOP = 2;      /* px of scroll still counted as the top */
+  var SETTLE = 650;    /* time to sit at the top before it plays again */
+
+  function stopTease() {
+    clearTimeout(teaseTimer); teaseTimer = null;
+    if (teaseId) { cancelAnimationFrame(teaseId); teaseId = null; }
+    if (!teasing) return;
+    teasing = false;
+
+    /* Two things have to be handed back, and both were found by catching
+       the loop mid-fade and nudging the wheel one pixel.
+
+       The opacity is borrowed, so it is given back unconditionally. Stop
+       during the fade without this and the line stays half-lit for good.
+
+       And lastP is reset because draw() returns early when the scroll has
+       barely moved — which is exactly the case one pixel in. Without this
+       it declines to repaint and the line is left wherever the loop had
+       got to, part drawn, instead of back at the start where a scroll
+       position of nothing says it belongs. */
+    live.style.removeProperty("opacity");
+    glow.style.removeProperty("opacity");
+    if (spark) spark.style.opacity = "0";
+
+    /* The loop drives both ends of the stroke, so the dash pattern itself
+       is borrowed too and has to go back to the single full-length dash
+       draw() expects to be working with. */
+    live.style.strokeDasharray = LEN;
+    glow.style.strokeDasharray = LEN;
+    if (feed) {
+      feed.style.strokeDasharray = FEEDLEN;
+      feedGlow.style.strokeDasharray = FEEDLEN;
+      if (feedSpark) feedSpark.style.opacity = "0";
+    }
+    lastP = -1;
+  }
+
+  function startTease() {
+    teaseTimer = null;
+    if (teasing || !pinned) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if ((window.pageYOffset || 0) > AT_TOP) return;
+    teasing = true;
+
+    /* The whole route, all four stages, and then away. DRAW walks the head
+       from the source to the machine; DRAIN walks the tail after it, so the
+       line empties from behind and leaves rather than simply switching off.
+       Both ends need driving for that, which a single full-length dash
+       cannot do — hence the two-value dasharray below. */
+    var DRAW = 2800, HOLD = 520, DRAIN = 780, GAP = 900;
+    var CYCLE = DRAW + HOLD + DRAIN + GAP;
+    var joinAt = stopAt.length > 2 ? stopAt[2] : 1;
+    var t0 = null;
+
+    /* A dash of exactly the length we want lit, placed where we want it,
+       with a gap long enough that the pattern never repeats on the path. */
+    function seg(el, total, from, to) {
+      var lit = Math.max(0, to - from) * total;
+      el.style.strokeDasharray = lit.toFixed(1) + " " + (total + 10).toFixed(1);
+      el.style.strokeDashoffset = (-from * total).toFixed(1);
+    }
+
+    function step(now) {
+      if (!teasing) return;
+      if (t0 === null) t0 = now;
+      var ms = (now - t0) % CYCLE;
+
+      var head, tail;
+      if (ms < DRAW) {
+        var k = ms / DRAW;
+        head = 1 - Math.pow(1 - k, 3);   /* brisk away, gentle arrival */
+        tail = 0;
+      } else if (ms < DRAW + HOLD) {
+        head = 1; tail = 0;
+      } else if (ms < DRAW + HOLD + DRAIN) {
+        var d = (ms - DRAW - HOLD) / DRAIN;
+        head = 1;
+        /* Ease-out rather than smoothstep: the tail is off the moment the
+           drain starts instead of creeping for the first third, which is
+           what makes the line read as leaving quickly rather than fading
+           slowly. It still settles gently at the end. */
+        tail = 1 - Math.pow(1 - d, 2.4);
+      } else {
+        head = 0; tail = 0;
+      }
+
+      seg(live, LEN, tail, head);
+      seg(glow, LEN, tail, head);
+
+      /* The second supply is paced against the fraction of the main run
+         that reaches the computer, exactly as draw() paces it. */
+      if (feed) {
+        var fh = joinAt > 0 ? Math.min(1, head / joinAt) : 1;
+        var ft = joinAt > 0 ? Math.min(1, tail / joinAt) : 1;
+        seg(feed, FEEDLEN, ft, fh);
+        seg(feedGlow, FEEDLEN, ft, fh);
+        if (feedPart) feedPart.classList.toggle("is-live", fh > 0.001 && ft < 1);
+        if (feedSpark) {
+          if (fh > 0.002 && fh < 0.999) {
+            var fp = feed.getPointAtLength(fh * FEEDLEN);
+            feedSpark.setAttribute("cx", fp.x.toFixed(1));
+            feedSpark.setAttribute("cy", fp.y.toFixed(1));
+            feedSpark.style.opacity = "1";
+          } else {
+            feedSpark.style.opacity = "0";
+          }
+        }
+      }
+
+      /* Each stage lights as the head passes it and goes out as the tail
+         does, so the preview shows what the scroll will actually do rather
+         than only where the line goes. */
+      if (source) source.classList.toggle("is-live", head > 0.001 && tail < 0.02);
+      for (var i = 0; i < stopAt.length; i++) {
+        if (parts[i]) {
+          parts[i].classList.toggle("is-live",
+            head >= stopAt[i] - 0.004 && tail < stopAt[i]);
+        }
+      }
+
+      if (spark) {
+        if (head > 0.002 && head < 0.999) {
+          var pt = live.getPointAtLength(head * LEN);
+          spark.setAttribute("cx", pt.x.toFixed(1));
+          spark.setAttribute("cy", pt.y.toFixed(1));
+          spark.style.opacity = "1";
+        } else {
+          spark.style.opacity = "0";
+        }
+      }
+
+      teaseId = requestAnimationFrame(step);
+    }
+
+    teaseId = requestAnimationFrame(step);
+  }
+
   var ticking = false;
   function onScroll() {
+    /* Away from the top the hint has no business running, and draw() owns
+       the line. Back at the top it is armed again — on a timer, so that
+       scrubbing up and down does not set it flickering, and only once the
+       reader has actually come to rest there. */
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    if (y > AT_TOP) {
+      stopTease();
+    } else if (!teasing && !teaseTimer) {
+      teaseTimer = setTimeout(startTease, SETTLE);
+    }
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(draw);
@@ -279,8 +444,14 @@
       lastP = -1; lastAt = -1;
       window.addEventListener("scroll", onScroll, { passive: true });
       draw();
+
+      /* After the board has built itself — the last band lands at 1.16s
+         and takes 0.56s — so the hint is not competing with the arrival
+         for the reader's attention. */
+      teaseTimer = setTimeout(startTease, 2100);
     } else {
       /* Hand it back to the stylesheet exactly as it found it. */
+      stopTease();
       window.removeEventListener("scroll", onScroll);
       rig.classList.remove("is-live", "is-past");
       rig.style.removeProperty("--p");
