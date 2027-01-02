@@ -129,14 +129,69 @@ body.home .siteheader.is-clear {
      These four offsets are what carry one to the near side of the screen
      at the start and the other to it at the end. No scale — growing the
      element moves both and the numbers stop meaning anything. */
+  /* The run's last corner, where it stops heading down the board and turns
+     right for the machine. Not a guess: walking the path and watching the
+     heading, it turns from 71 degrees to roughly level at fraction 0.896
+     along the line, and the HOLD/FINISH mapping in js/circuit.js puts that
+     at p = 0.896 x 0.82 x 0.90 + 0.10, which is 0.761.
+
+     At that point the camera turns with it. Until then it has been moving
+     down and right together; from there the downward travel is cancelled
+     and everything goes into the pan, so the view stops descending and
+     starts running sideways along the line.
+
+     Linear, deliberately. An eased ramp would hide the corner, and the
+     corner is the thing worth feeling — the change of direction is meant
+     to land as a change of direction.
+
+     None of these three numbers is a taste figure, and all of them move
+     whenever the route's length does — the run carries on well past the
+     machine now, which put the corner at fraction 0.578 of the line and
+     so at p 0.527, with 0.473 of the scroll left after it.
+
+     Two ramps, not one, because the pan and the levelling finish at
+     different moments and the first attempt at this used a single one.
+
+     --turn is the pan, and it has to keep the line's own schedule. The
+     run is drawn over the middle of the scroll and is complete at p =
+     0.838, not at 1 — so a pan spread all the way to 1 is slower than the
+     line and the head simply runs off the right of the screen, which is
+     what the first attempt at this did. Over that span the head covers
+     114.7% of the scene; the -21% term already carries 8.4% of it, and
+     106.3 is the rest.
+
+     --level is the vertical, and it has to last to the end. The base rate
+     is 47% across the whole run, so 47 x 0.561 is what would otherwise be
+     spent descending after the corner — and it has to go on being given
+     back through the dwell, or the view would start sinking again the
+     moment the line finished.
+
+     All of these move if OVERRUN or the machine's position changes in
+     tools/build-circuit.js. They are measured off the drawn path, not
+     chosen: walk the line, find where its heading breaks, convert with
+     the HOLD and FINISH mapping. */
+  /* The turn does NOT begin at the corner. The line reaches it at p =
+     0.439, but at that moment the corner is still below the fold — the
+     yellow simply runs off the bottom of the screen and the reader never
+     sees it turn. So the descent carries on past it to p = 0.62, by which
+     point the board's bottom edge is in view, and only then does the
+     camera swing across. The beat between the two is the point. */
+  --turn:  clamp(0, calc((var(--p) - 0.620) / 0.218), 1);
+  --level: clamp(0, calc((var(--p) - 0.620) / 0.380), 1);
+
   /* --mx/--my are the pointer parallax, folded into the camera rather than
      set on top of it: one element cannot carry two transforms, and this is
      already carrying the one that matters. js/circuit.js writes them, and
      writes 0 once the reader starts scrolling, so past the top of the page
      these two terms simply vanish and the camera is exactly as it was. */
   transform: translate3d(
-    calc(-43% - (var(--p) * 21%) + var(--mx, 0px)),
-    calc(-19% - (var(--p) * 47%) + var(--my, 0px)),
+    calc(-43% - (var(--p) * 21%) - (var(--turn) * 58.7%) + var(--mx, 0px)),
+    /* 71%, not 47%. The board stands 1263px tall at this width and its
+       bottom edge starts 1353px down; reaching it by p = 0.62 takes that
+       much descent, and the old rate only got there at the very end of
+       the scroll, leaving nowhere to put the pan. 27% is 71 x 0.38, what
+       would otherwise be spent descending after the turn begins. */
+    calc(-19% - (var(--p) * 71%) + (var(--level) * 27%) + var(--my, 0px)),
     0);
   transform-origin: 50% 50%;
   will-change: transform;
@@ -240,24 +295,78 @@ body.home .siteheader.is-clear {
 }
 /* Nine viewBox units was thirty-odd pixels on screen: a blue slab, not a
    light around the wire. */
-.pcb-live--glow { stroke: rgba(62, 162, 224, .22); stroke-width: 5.5; }
-.pcb-live--core { stroke: #2f93d4; stroke-width: 2; }
+/* The two supplies coming in are the reference's red, sampled off its own
+   beams rather than guessed: the core of them reads #ee7175 to #f16e8d and
+   averages #e9798c across the reddest pixels, which is a coral rather than
+   a true red. #ec7582 sits in the middle of that.
 
-/* Past the junction the run carries both supplies and goes yellow. Wider
-   than the blue underneath it — 2.3 against 2, and 6.4 against 5.5 — so
-   the antialiased edge of the blue does not show along the seam.
+   It also sets up what happens at the junction. Red in, blue out — two
+   feeds arriving and one heavier line leaving — which is the same way
+   round as the reference, where red beams come down into the building and
+   blue runs out of it. */
+/* Thinner than the merged line on purpose, 1.4 against 2.3: two fine feeds
+   arriving and one heavier line leaving is the junction's whole point,
+   and matching weights would have said nothing about it.
 
-   The glow is kept a shade warmer and more orange than the core. A bright
-   yellow on a pale blue board has little of its own to push against, and
-   that warmer surround is most of what stops it reading as a flat
-   highlighter line rather than as current in a wire. */
-.pcb-gold--glow { stroke: rgba(255, 190, 40, .34); stroke-width: 6.4; }
-.pcb-gold--core { stroke: #ffd119; stroke-width: 2.3; }
+   Brighter than the sampled #ec7582 too. Note this is more vivid rather
+   than lighter — red cannot be both. Taking green down is what saturates
+   it, and green carries 72% of luminance, so the two pull against each
+   other; red is pinned at 255 to get back what that costs. */
+.pcb-live--glow { stroke: rgba(255, 98, 117, .24); stroke-width: 4; }
+.pcb-live--core { stroke: #ff6275; stroke-width: 1.4; }
 
-.pcb-spark { fill: #ffffff; stroke: #2f93d4; stroke-width: 1.2; opacity: 0; }
+/* Past the junction the run carries both supplies, and changes colour to
+   say so: two thin reds in, one heavier blue out. It is the same way round
+   as the reference, where red beams come down into the building and blue
+   runs out of it.
 
-/* The head of the line belongs to whichever stretch it is on. */
-.pcb-spark.is-gold { fill: #fffbe3; stroke: #ffd119; }
+   Wider than the reds it succeeds — 2.3 against 1.4 — which is most of
+   what makes the junction read as a merge rather than as a colour change.
+   It is also drawn over the top of them, so it has to cover: at equal
+   widths the antialiased edge of the red shows along the seam.
+
+   #2f93d4 is the blue the rest of the board already lights with, so the
+   line and the chips it passes are the same material. */
+.pcb-merge--glow { stroke: rgba(62, 162, 224, .26); stroke-width: 6.4; }
+.pcb-merge--core { stroke: #2f93d4; stroke-width: 2.3; }
+
+/* The tip, and the light around it. The halo carries the glow and the
+   tip is the hot point inside it — a single circle cannot be both, since
+   a hard edge is what makes a dot read as a dot rather than as light.
+
+   Both take their colour from the stretch the head is on: red while the
+   two supplies are still separate, light blue once they have merged. */
+.pcb-halo { fill: url(#pcb-halo-red); opacity: 0; pointer-events: none; }
+.pcb-halo.is-merged { fill: url(#pcb-halo-blue); }
+
+.pcb-spark { fill: #ffffff; stroke: #ff6275; stroke-width: 1.1; opacity: 0; }
+
+/* Past the junction the tip is lit rather than merely white: a pale cyan
+   core inside a lighter ring, which is what gives it the look of being the
+   brightest thing on the board rather than a bead on a wire. */
+.pcb-spark.is-merged { fill: #ddf6ff; stroke: #8fe3ff; stroke-width: 1.4; }
+
+/* ---------- the computer built during the pause ----------
+
+   Five pieces — desk, tower, stand, screen, keyboard — each holding its
+   index in --w, fading in one after another as --wb crosses it.
+   js/circuit.js sets --wb from how far through the pause the scroll is,
+   so the machine assembles while the line waits at the corner and is
+   finished by the time it moves on.
+
+   The pieces keep their own part classes, so the desk, the screen's glass
+   and the rest take the colours those already carry; this rule only
+   decides when each appears.
+
+   One rule does all five. Multiplying --wb by the number of blocks turns
+   it into a position in the sequence; subtracting the block's own index
+   leaves each one to cover its own fifth of that, and the clamp keeps it
+   off before its turn and on afterwards. */
+/* .pcb-box as well, or this catches the faces too — box() puts the
+   class on the group AND on each polygon inside it, so a bare .pcb-web
+   fades the group and then fades every face within the faded group, and
+   the block comes in on the square of the curve instead of the curve. */
+.pcb-box.pcb-web { opacity: clamp(0, calc((var(--wb, 0) * 5) - var(--w, 0)), 1); }
 
 /* a part wakes up as the power reaches it */
 .pcb-box { transition: none; }

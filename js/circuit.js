@@ -109,9 +109,14 @@
   if (feed) { feed.style.strokeDasharray = FEEDLEN; feedGlow.style.strokeDasharray = FEEDLEN; }
   var feedPart = svg.querySelector('[data-part="feed"]');
 
-  /* The gold stretch: the same route, shown only from the junction on. */
-  var gold = document.getElementById("pcb-gold");
-  var goldGlow = document.getElementById("pcb-gold-glow");
+  /* The light around each head. Positioned with its tip and coloured by
+     the same is-merged flag, so there is one idea of where the head is. */
+  var halo = document.getElementById("pcb-halo");
+  var feedHalo = document.getElementById("pcb-feed-halo");
+
+  /* The merged stretch: the same route, shown only from the junction on. */
+  var merge = document.getElementById("pcb-merge");
+  var mergeGlow = document.getElementById("pcb-merge-glow");
 
   /* A dash of exactly the length wanted, where it is wanted, with a gap
      long enough that the pattern cannot repeat along the path. Used for
@@ -122,10 +127,10 @@
     el.style.strokeDashoffset = (-from * total).toFixed(1);
   }
 
-  function paintGold(from, to) {
-    if (!gold) return;
-    segment(gold, LEN, from, to);
-    segment(goldGlow, LEN, from, to);
+  function paintMerge(from, to) {
+    if (!merge) return;
+    segment(merge, LEN, from, to);
+    segment(mergeGlow, LEN, from, to);
   }
 
   var stops = [];
@@ -199,16 +204,40 @@
        is drawn over the middle: nothing until HOLD, finished by FINISH, and
        what is left after that is dwell on the last stage. */
     var HOLD = 0.10, FINISH = 0.82;
-    var t = p <= HOLD ? 0 : (p - HOLD) / (1 - HOLD);
+
+    /* The run stops at the corner while a page is built on the Build chip,
+       then carries on. It is done by holding p still for the width of the
+       pause and compressing what is left of the scroll into what is left
+       of the line — so the line itself knows nothing about any of this and
+       every fraction measured off it still means what it did.
+
+       PAUSE_AT is the corner in p, the same 0.439 css/circuit.css turns
+       the camera at. The camera is NOT paused with it: carrying on down
+       while the line waits is what brings the board's bottom edge into
+       view, which is the other half of why the pause is here. */
+    var PAUSE_AT = 0.439, PAUSE = 0.10;
+
+    var q = p;
+    if (p > PAUSE_AT) {
+      q = p < PAUSE_AT + PAUSE
+        ? PAUSE_AT
+        : PAUSE_AT + (p - PAUSE_AT - PAUSE) * (1 - PAUSE_AT) / (1 - PAUSE_AT - PAUSE);
+    }
+
+    var t = q <= HOLD ? 0 : (q - HOLD) / (1 - HOLD);
     t = t / FINISH;
     if (t > 1) t = 1;
+
+    /* How far through the pause, for the page to build against. */
+    var wb = (p - PAUSE_AT) / PAUSE;
+    rig.style.setProperty("--wb", (wb < 0 ? 0 : wb > 1 ? 1 : wb).toFixed(3));
 
     rig.classList.toggle("is-past", p > 0.055);
 
     /* joinAt is how far along the main run the computer is. Dividing by it
        stretches the feed's own progress so the two heads meet there rather
        than one idling while the other catches up. It is also where the run
-       turns gold, the second supply having arrived. */
+       turns merge, the second supply having arrived. */
     var joinAt = stopAt.length > 2 ? stopAt[2] : 1;
 
     /* While the hint is playing it owns every one of these, and two
@@ -221,8 +250,8 @@
     glow.style.strokeDashoffset = (LEN * (1 - t)).toFixed(1);
 
     /* Only the stretch past the junction, and only once reached. */
-    paintGold(joinAt, Math.max(joinAt, t));
-    if (spark) spark.classList.toggle("is-gold", t > joinAt);
+    paintMerge(joinAt, Math.max(joinAt, t));
+    if (spark) spark.classList.toggle("is-merged", t > joinAt);
 
     if (feed) {
       var tf = joinAt > 0 ? Math.min(1, t / joinAt) : 1;
@@ -236,8 +265,14 @@
           feedSpark.setAttribute("cx", fp.x.toFixed(1));
           feedSpark.setAttribute("cy", fp.y.toFixed(1));
           feedSpark.style.opacity = "1";
+          if (feedHalo) {
+            feedHalo.setAttribute("cx", fp.x.toFixed(1));
+            feedHalo.setAttribute("cy", fp.y.toFixed(1));
+            feedHalo.style.opacity = "1";
+          }
         } else {
           feedSpark.style.opacity = "0";
+          if (feedHalo) feedHalo.style.opacity = "0";
         }
       }
     }
@@ -251,8 +286,15 @@
         spark.setAttribute("cx", pt.x.toFixed(1));
         spark.setAttribute("cy", pt.y.toFixed(1));
         spark.style.opacity = "1";
+        if (halo) {
+          halo.setAttribute("cx", pt.x.toFixed(1));
+          halo.setAttribute("cy", pt.y.toFixed(1));
+          halo.style.opacity = "1";
+          halo.classList.toggle("is-merged", t > joinAt);
+        }
       } else {
         spark.style.opacity = "0";
+        if (halo) halo.style.opacity = "0";
       }
     }
 
@@ -335,13 +377,15 @@
     live.style.removeProperty("opacity");
     glow.style.removeProperty("opacity");
     if (spark) spark.style.opacity = "0";
+    if (halo) { halo.style.opacity = "0"; halo.classList.remove("is-merged"); }
+    if (feedHalo) feedHalo.style.opacity = "0";
 
     /* The loop drives both ends of the stroke, so the dash pattern itself
        is borrowed too and has to go back to the single full-length dash
        draw() expects to be working with. */
     live.style.strokeDasharray = LEN;
     glow.style.strokeDasharray = LEN;
-    if (spark) spark.classList.remove("is-gold");
+    if (spark) spark.classList.remove("is-merged");
     if (feed) {
       feed.style.strokeDasharray = FEEDLEN;
       feedGlow.style.strokeDasharray = FEEDLEN;
@@ -402,10 +446,10 @@
       seg(live, LEN, tail, head);
       seg(glow, LEN, tail, head);
 
-      /* The gold begins at the junction, or at the tail once the tail has
+      /* The merge begins at the junction, or at the tail once the tail has
          passed it, so the colour drains away with everything else. */
-      paintGold(Math.max(joinAt, tail), Math.max(joinAt, head));
-      if (spark) spark.classList.toggle("is-gold", head > joinAt);
+      paintMerge(Math.max(joinAt, tail), Math.max(joinAt, head));
+      if (spark) spark.classList.toggle("is-merged", head > joinAt);
 
       /* The second supply is paced against the fraction of the main run
          that reaches the computer, exactly as draw() paces it. */
@@ -444,8 +488,15 @@
           spark.setAttribute("cx", pt.x.toFixed(1));
           spark.setAttribute("cy", pt.y.toFixed(1));
           spark.style.opacity = "1";
+          if (halo) {
+            halo.setAttribute("cx", pt.x.toFixed(1));
+            halo.setAttribute("cy", pt.y.toFixed(1));
+            halo.style.opacity = "1";
+            halo.classList.toggle("is-merged", head > joinAt);
+          }
         } else {
           spark.style.opacity = "0";
+          if (halo) halo.style.opacity = "0";
         }
       }
 
@@ -508,8 +559,10 @@
       if (feed) { feed.style.strokeDashoffset = "0"; feedGlow.style.strokeDashoffset = "0"; }
       if (feedSpark) feedSpark.style.opacity = "0";
       if (feedPart) feedPart.classList.add("is-live");
-      if (spark) { spark.style.opacity = "0"; spark.classList.remove("is-gold"); }
-      if (gold) paintGold(0, 0);
+      if (spark) { spark.style.opacity = "0"; spark.classList.remove("is-merged"); }
+      if (halo) { halo.style.opacity = "0"; halo.classList.remove("is-merged"); }
+      if (feedHalo) feedHalo.style.opacity = "0";
+      if (merge) paintMerge(0, 0);
       steps.forEach(function (el) { el.classList.remove("is-at", "is-done"); });
       parts.concat([source]).forEach(function (el) { if (el) el.classList.add("is-live"); });
     }

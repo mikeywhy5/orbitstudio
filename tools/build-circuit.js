@@ -70,9 +70,29 @@ function iso(x, y, z) {
 var out = [];          /* svg fragments, painted in the order pushed */
 var pts = [];          /* every projected point, for working out the viewBox */
 
+/* The viewBox is fitted to everything pts holds, and the SVG is drawn at a
+   fixed width — so anything recorded that sits far outside the board makes
+   the box wider and shrinks the board to fit inside it. The machine now
+   stands well off the board at the end of the run, and recording it cost
+   a third of the board's size.
+
+   So recording is a switch. Off, a thing still draws (.pcb is overflow:
+   visible) but has no say in how the board is framed. */
+var recording = true;
+
 function p(x, y, z) {
   var q = iso(x, y, z);
-  pts.push(q);
+  if (recording) pts.push(q);
+  return q[0].toFixed(1) + "," + q[1].toFixed(1);
+}
+
+/* Same projection, but the point is not recorded. The viewBox is fitted
+   to everything pts holds, so anything meant to sit OUTSIDE the box — the
+   run's overrun, which leaves the board entirely — has to be placed with
+   this instead, or the box grows to contain it and the whole board shrinks
+   to fit. .pcb is overflow: visible, so it still draws. */
+function pq(x, y, z) {
+  var q = iso(x, y, z);
   return q[0].toFixed(1) + "," + q[1].toFixed(1);
 }
 
@@ -123,12 +143,13 @@ function box(o) {
      reads as missing. */
   if (o.dot) {
     var q = iso(x + o.dot, y + o.dot, z + h);
-    pts.push(q);
+    if (recording) pts.push(q);
     g.push('<ellipse class="pcb-dot" cx="' + q[0].toFixed(1) + '" cy="' +
            q[1].toFixed(1) + '" rx="1.6" ry="0.95"/>');
   }
 
-  out.push('<g class="pcb-box ' + k + '"' + id + '>' + g.join("") + "</g>");
+  var st = o.style ? ' style="' + o.style + '"' : "";
+  out.push('<g class="pcb-box ' + k + '"' + id + st + '>' + g.join("") + "</g>");
 }
 
 /* A solder pad: flat on the board, no height, so it is printed rather than
@@ -168,7 +189,16 @@ var STOPS = [
   { id: "plan",   x: 52,  y: 124, label: "Plan" },
   { id: "design", x: 112, y: 96,  label: "Design" },
   { id: "build",  x: 176, y: 66,  label: "Build" },
-  { id: "launch", x: 242, y: 34,  label: "Launch" }
+  /* Out at the far end of the run, well off the board. The line travels
+     some 670px past the last chip and the camera goes with it, so leaving
+     the machine back on the board meant arriving nowhere — the board was
+     out of frame before the line had finished and the last thing on screen
+     was bare ground.
+
+     It stands on a pad of its own out here. -93 leaves 40 units of line
+     still running past it, so the power reaches the machine and carries
+     on rather than stopping dead at it. */
+  { id: "launch", x: 242, y: -93, label: "Launch" }
 ];
 
 var SOURCE = { x: 8, y: 146 };
@@ -180,6 +210,24 @@ STOPS.forEach(function (s) {
   route.push([s.x, last[1]]);        /* run along x */
   route.push([s.x, s.y]);            /* then along y into the part */
 });
+
+/* Past the machine and away. The run used to stop dead on Launch, which
+   made the last stage look like a wall rather than a departure — the point
+   of it is that the site goes out into the world, so the power leaves the
+   board rather than arriving at a full stop.
+
+   It carries straight on in the direction it was already going, which on
+   this projection is almost due right across the screen — 1.08 across for
+   every unit, which at this scale is about 4.2 screen pixels.
+
+   159 units is therefore some 670px of travel: 26 of them hidden behind
+   the machine, a few more crossing the board's edge at y = 0, and the rest
+   out over open ground. The camera goes with it, so the length here and
+   the pan in css/circuit.css are two halves of one number — change this
+   and the pan has to be measured again. */
+var OVERRUN = 159;
+var LAST = STOPS[STOPS.length - 1];
+route.push([LAST.x, LAST.y - OVERRUN]);
 
 /* A second supply, dropping in from the top edge of the board and joining
    the main run exactly where it reaches the computer. Both are drawn from
@@ -284,8 +332,15 @@ STOPS.slice(0, 3).forEach(function (s, i) {
 
 /* The last stop is the machine the finished site comes up on. */
 var L = STOPS[3];
-part({ x: L.x - 22, y: L.y - 16, w: 44, d: 32, h: 4, z: BH, cls: "pcb-part pcb-desk" });
-part({ x: L.x - 5, y: L.y - 3, w: 10, d: 10, h: 16, z: BH + 4, cls: "pcb-part pcb-stand" });
+
+/* The machine is off the board now, so it is given something to stand on:
+   a slab of the same stuff, sized to clear the screen's own footprint
+   (52 deep about L) with a margin. Drawn as a part so it takes its turn in
+   the painter sort rather than being laid over something it is behind. */
+part({ x: L.x - 32, y: L.y - 34, w: 64, d: 68, h: BH, cls: "pcb-board", offBoard: true });
+
+part({ x: L.x - 22, y: L.y - 16, w: 44, d: 32, h: 4, z: BH, cls: "pcb-part pcb-desk", offBoard: true });
+part({ x: L.x - 5, y: L.y - 3, w: 10, d: 10, h: 16, z: BH + 4, cls: "pcb-part pcb-stand", offBoard: true });
 /* The screen: a thin upright slab, drawn last so it stands over its foot.
 
    Thin across x and wide across y, which is the opposite way round from
@@ -294,7 +349,41 @@ part({ x: L.x - 5, y: L.y - 3, w: 10, d: 10, h: 16, z: BH + 4, cls: "pcb-part pc
    blade. The +x face is the one still square to the camera, so the glass
    is put on that side instead. */
 part({ x: L.x - 2, y: L.y - 26, w: 3.5, d: 52, h: 34, z: BH + 20,
-       cls: "pcb-part pcb-screen", id: "launch" });
+       cls: "pcb-part pcb-screen", id: "launch", offBoard: true });
+
+/* ---------------------------------------------------------------------- */
+/* the page that gets built on the Build chip                             */
+/* ---------------------------------------------------------------------- */
+
+/* The run pauses at the corner and a computer assembles here, a piece at
+   a time: desk, tower, stand, screen, keyboard. It is the Build stage made
+   literal — the thing the whole board is for.
+
+   On open board rather than on the Build chip. It was on the chip first,
+   and on top of a part that is already busy with pins and a lid it read as
+   clutter rather than as a thing being made. This patch was chosen by
+   searching the plan for somewhere genuinely clear: nothing solid within
+   it, the nearest via four units off, the run well clear.
+
+   The screen is thin across x and wide across y, the same way round as the
+   machine at the end of the line — with the board turned, the face whose
+   normal runs along +y has gone edge-on, and a screen seen edge-on is a
+   blade. The +x face is the one still square to the camera.
+
+   Each piece carries its own index in --w, and css/circuit.css fades them
+   in one after another as --wb crosses it. */
+var CX = 186, CY = 103;                /* a clear 30 x 26 patch */
+var CZ = BH;
+
+[ { x: 0,  y: 0,  w: 26, d: 20, h: 2.5, z: CZ,       cls: "pcb-desk"   },
+  { x: 2,  y: 2,  w: 5,  d: 7,  h: 9,   z: CZ + 2.5, cls: "pcb-part"   },
+  { x: 10, y: 8,  w: 4,  d: 4,  h: 6,   z: CZ + 2.5, cls: "pcb-stand"  },
+  { x: 9,  y: 0,  w: 3,  d: 20, h: 14,  z: CZ + 8.5, cls: "pcb-screen" },
+  { x: 17, y: 3,  w: 5,  d: 14, h: 1.2, z: CZ + 2.5, cls: "pcb-part"   }
+].forEach(function (b, i) {
+  part({ x: CX + b.x, y: CY + b.y, w: b.w, d: b.d, h: b.h, z: b.z,
+         cls: "pcb-part " + b.cls + " pcb-web", style: "--w:" + i });
+});
 
 /* capacitors and small parts for texture */
 var SMALL = [
@@ -323,14 +412,24 @@ SMALL.forEach(function (s) {
 });
 
 parts.sort(function (a, b) { return (a.x + a.y) - (b.x + b.y); });
-parts.forEach(box);
+parts.forEach(function (b) {
+  recording = !b.offBoard;
+  box(b);
+  recording = true;
+});
 
 /* ---------------------------------------------------------------------- */
 /* the live run, over the top of everything it passes                      */
 /* ---------------------------------------------------------------------- */
 
 var runD = route.map(function (q, i) {
-  return (i ? "L" : "M") + p(q[0], q[1], BH + 0.6);
+  /* Anything past the board's edge — the machine's stop and the overrun
+     beyond it — draws but is not allowed to size the box. The test is the
+     geometry, not the index: the board starts at y = 0, so a point above
+     that is off it. */
+  var off = q[1] < 0;
+  var at = (off ? pq : p)(q[0], q[1], BH + 0.6);
+  return (i ? "L" : "M") + at;
 }).join(" ");
 
 var feedD = FEED.map(function (q, i) {
@@ -358,16 +457,45 @@ liveOut.push('<path class="pcb-live pcb-live--core" id="pcb-live" d="' + runD + 
 liveOut.push('<path class="pcb-live pcb-live--glow" id="pcb-feed-glow" d="' + feedD + '"/>');
 liveOut.push('<path class="pcb-live pcb-live--core" id="pcb-feed" d="' + feedD + '"/>');
 
-/* The same route again, in gold, laid over the blue and drawn only from
+/* The same route again, in the merge colour, laid over the reds and drawn
+   only from
    the junction onwards. Past the point where the second supply arrives the
    run is carrying both, and it changes colour to say so.
 
    An overlay rather than a second, shorter path: the join is a fraction
    along the route, not a vertex, so there is no clean place to cut one
-   path into two. The gold is a touch wider than the blue it covers, or
-   the antialiased edge of the blue shows through along the seam. */
-liveOut.push('<path class="pcb-live pcb-gold--glow" id="pcb-gold-glow" d="' + runD + '"/>');
-liveOut.push('<path class="pcb-live pcb-gold--core" id="pcb-gold" d="' + runD + '"/>');
+   path into two. It is drawn wider than the reds it covers, or their
+   antialiased edges show through along the seam. */
+liveOut.push('<path class="pcb-live pcb-merge--glow" id="pcb-merge-glow" d="' + runD + '"/>');
+liveOut.push('<path class="pcb-live pcb-merge--core" id="pcb-merge" d="' + runD + '"/>');
+
+/* The head of each run glows. Two circles rather than one: a wide halo
+   filled with a radial gradient that fades to nothing at its rim, and the
+   bright tip itself on top of it.
+
+   A gradient rather than an SVG filter, and that is the whole reason this
+   layer exists. A filter on anything in here is re-rasterised every frame
+   the dash offset moves — the same cost the live run was split out of the
+   board to avoid. A gradient fill is just a fill.
+
+   Drawn before the tips so the tips sit over their own glow. */
+liveOut.push('<defs>' +
+  '<radialGradient id="pcb-halo-blue">' +
+    '<stop offset="0" stop-color="#bdefff" stop-opacity=".95"/>' +
+    '<stop offset=".35" stop-color="#6fd3f7" stop-opacity=".5"/>' +
+    '<stop offset=".7" stop-color="#2f93d4" stop-opacity=".16"/>' +
+    '<stop offset="1" stop-color="#2f93d4" stop-opacity="0"/>' +
+  '</radialGradient>' +
+  '<radialGradient id="pcb-halo-red">' +
+    '<stop offset="0" stop-color="#ffc2ca" stop-opacity=".9"/>' +
+    '<stop offset=".35" stop-color="#ff8b9c" stop-opacity=".45"/>' +
+    '<stop offset=".7" stop-color="#ff6275" stop-opacity=".14"/>' +
+    '<stop offset="1" stop-color="#ff6275" stop-opacity="0"/>' +
+  '</radialGradient>' +
+'</defs>');
+
+liveOut.push('<circle class="pcb-halo" id="pcb-halo" r="11" cx="0" cy="0"/>');
+liveOut.push('<circle class="pcb-halo" id="pcb-feed-halo" r="8" cx="0" cy="0"/>');
 
 /* a marker at the head of each run */
 liveOut.push('<circle class="pcb-spark" id="pcb-spark" r="3.4" cx="0" cy="0"/>');
